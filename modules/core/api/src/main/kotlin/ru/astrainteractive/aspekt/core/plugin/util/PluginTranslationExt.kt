@@ -292,3 +292,7 @@ fun PluginTranslation.Duel.defeat(opponent: String): LocalizableComponent {
 fun PluginTranslation.Duel.pointSaved(point: String): LocalizableComponent {
     return pointSaved.replace("%point%", point)
 }
+
+fun PluginTranslation.Duel.arenaTooLow(minHeight: Int): LocalizableComponent {
+    return arenaTooLow.replace("%blocks%", minHeight.toString())
+}

@@ -5,7 +5,7 @@ import ru.astrainteractive.aspekt.module.duel.model.DuelLocation
 
 internal fun Location.toDuelLocation(): DuelLocation {
     return DuelLocation(
-        world = world.name,
+        world = if (isWorldLoaded) world.name else "",
         x = x,
         y = y,
         z = z,

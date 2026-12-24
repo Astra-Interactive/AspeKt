@@ -4,22 +4,19 @@ package ru.astrainteractive.aspekt.module.duel.model
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 
 class DuelConfigurationCommandsTest {
     @Test
-    fun GIVEN_entries_without_a_command_WHEN_commands_are_built_THEN_they_are_rejected() {
-        val commands = listOf(
+    fun GIVEN_entries_without_a_command_WHEN_commands_are_built_THEN_nothing_is_thrown() {
+        val entries = listOf(
             "/",
             " / ",
             ""
         )
 
-        commands.forEach { command ->
-            assertFailsWith<IllegalArgumentException> {
-                DuelConfiguration.Commands(allowed = listOf(command))
-            }
-        }
+        val commands = DuelConfiguration.Commands(allowed = entries)
+
+        assertEquals(entries, commands.allowed)
     }
 
     @Test

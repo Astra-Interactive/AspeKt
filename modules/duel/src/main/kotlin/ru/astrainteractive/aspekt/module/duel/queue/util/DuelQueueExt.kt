@@ -9,7 +9,7 @@ internal fun DuelQueue.withPlayer(id: PlayerId): DuelQueue = if (id in waiting) 
 internal fun DuelQueue.withoutPlayer(id: PlayerId): DuelQueue = copy(waiting = waiting - id)
 
 internal fun DuelQueue.findNextPair(): PlayerPair? {
-    val first = waiting.getOrNull(0) ?: return null
-    val second = waiting.getOrNull(1) ?: return null
+    val first = waiting.firstOrNull() ?: return null
+    val second = waiting.firstOrNull { id -> id != first } ?: return null
     return PlayerPair(first = first, second = second)
 }

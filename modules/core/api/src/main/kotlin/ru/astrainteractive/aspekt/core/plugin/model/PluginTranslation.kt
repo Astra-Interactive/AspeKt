@@ -1220,10 +1220,13 @@ data class PluginTranslation(
             }
         ),
         @SerialName("arena_too_low")
-        val arenaTooLow: LocalizedText = prefix.concat(
+        internal val arenaTooLow: LocalizedText = prefix.concat(
             LocalizedText.build {
-                translation(MinecraftLocales.EN_US, "&#dbbb18The arena is lower than 3 blocks, raise pos1 or pos2")
-                translation(MinecraftLocales.RU_RU, "&#dbbb18Арена ниже 3 блоков, поднимите pos1 или pos2")
+                translation(
+                    MinecraftLocales.EN_US,
+                    "&#dbbb18The arena is lower than %blocks% blocks, raise pos1 or pos2"
+                )
+                translation(MinecraftLocales.RU_RU, "&#dbbb18Арена ниже %blocks% блоков, поднимите pos1 или pos2")
             }
         ),
         @SerialName("arena_start_outside")

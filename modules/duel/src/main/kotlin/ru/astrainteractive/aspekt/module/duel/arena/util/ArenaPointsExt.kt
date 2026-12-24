@@ -20,7 +20,7 @@ internal fun ArenaPoints.withPoint(kind: ArenaPointKind, location: DuelLocation)
     }
 }
 
-internal fun ArenaPoints.resolveArena(): ArenaResolution {
+internal fun ArenaPoints.resolveArena(minHeight: Int): ArenaResolution {
     val firstCorner = firstCorner ?: return ArenaResolution.PointMissing
     val secondCorner = secondCorner ?: return ArenaResolution.PointMissing
     val firstStart = firstStart ?: return ArenaResolution.PointMissing
@@ -38,7 +38,7 @@ internal fun ArenaPoints.resolveArena(): ArenaResolution {
     val starts = listOf(firstStart, secondStart)
     return when {
         starts.plus(secondCorner).any { point -> point.world != bounds.world } -> ArenaResolution.DifferentWorlds
-        bounds.maxY - bounds.minY < ArenaBounds.MIN_HEIGHT -> ArenaResolution.TooLow
+        bounds.maxY - bounds.minY < minHeight -> ArenaResolution.TooLow(minHeight)
         starts.any { start -> !isInBounds(start, bounds) } -> ArenaResolution.StartOutside
         isInBounds(exit, bounds) -> ArenaResolution.ExitInside
         else -> ArenaResolution.Ready(

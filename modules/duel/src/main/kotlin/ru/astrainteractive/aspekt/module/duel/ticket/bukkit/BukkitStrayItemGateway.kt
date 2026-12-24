@@ -11,11 +11,11 @@ import ru.astrainteractive.aspekt.module.duel.ticket.api.TicketRepository
 import ru.astrainteractive.aspekt.module.duel.ticket.model.StrayItem
 import ru.astrainteractive.aspekt.module.duel.ticket.util.toItemStack
 import ru.astrainteractive.aspekt.module.duel.ticket.util.toStrayItem
+import ru.astrainteractive.aspekt.module.duel.util.findUuid
 import ru.astrainteractive.aspekt.module.pvpguard.api.model.PlayerId
 import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
 import ru.astrainteractive.klibs.mikro.core.logging.Logger
 import ru.astrainteractive.klibs.mikro.core.util.tryCast
-import java.util.UUID
 
 internal class BukkitStrayItemGateway(
     private val ticketRepository: TicketRepository
@@ -30,7 +30,7 @@ internal class BukkitStrayItemGateway(
 
     private fun detachFromWorld(strayItem: StrayItem): StrayItem {
         val entity = strayItem.entityUuid
-            ?.let(UUID::fromString)
+            ?.findUuid()
             ?.let(Bukkit::getEntity)
         val itemStack = when (entity) {
             is Item -> entity.itemStack

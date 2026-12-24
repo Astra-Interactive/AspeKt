@@ -17,10 +17,4 @@ internal data class DuelLocation(
     val yaw: Float,
     @SerialName("pitch")
     val pitch: Float
-) {
-    init {
-        require(world.isNotBlank()) { "world must not be blank" }
-        require(x.isFinite() && y.isFinite() && z.isFinite()) { "x, y and z must be finite" }
-        require(yaw.isFinite() && pitch.isFinite()) { "yaw and pitch must be finite" }
-    }
-}
+)

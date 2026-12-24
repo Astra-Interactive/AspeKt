@@ -6,6 +6,7 @@ import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import ru.astrainteractive.aspekt.module.duel.api.DuelConfigurationRepository
 import ru.astrainteractive.aspekt.module.duel.model.DuelConfiguration
+import ru.astrainteractive.aspekt.module.duel.util.findProblems
 import ru.astrainteractive.aspekt.module.duel.util.isFirstConfiguration
 import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
 import ru.astrainteractive.klibs.mikro.core.logging.Logger
@@ -16,6 +17,13 @@ internal class FileDuelConfigurationRepository(
 ) : DuelConfigurationRepository,
     Logger by JUtiltLogger("AspeKt-FileDuelConfigurationRepository") {
     private val configurationState = MutableStateFlow<DuelConfiguration?>(null)
+
+    private fun isAccepted(configuration: DuelConfiguration): Boolean {
+        val problems = configuration.findProblems()
+        if (problems.isEmpty()) return true
+        error { "duel.yml has an error, duels are closed: ${problems.joinToString()}" }
+        return false
+    }
 
     override fun find(): DuelConfiguration? = configurationState.value
 
@@ -36,6 +44,7 @@ internal class FileDuelConfigurationRepository(
             }
             .onFailure { t -> error(t) { "duel.yml has an error, duels are closed: ${t.message}" } }
             .getOrNull()
+            ?.takeIf(::isAccepted)
         configurationState.value = configuration
         val isFirst = storedText.getOrNull()?.let(::isFirstConfiguration) ?: true
         if (configuration != null && isFirst) save(configuration)

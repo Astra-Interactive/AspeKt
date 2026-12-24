@@ -10,6 +10,7 @@ import ru.astrainteractive.aspekt.module.duel.arena.model.SetPointResult
 import ru.astrainteractive.aspekt.module.duel.arena.util.resolveArena
 import ru.astrainteractive.aspekt.module.duel.arena.util.withPoint
 import ru.astrainteractive.aspekt.module.duel.model.DuelLocation
+import ru.astrainteractive.aspekt.module.duel.util.findProblems
 import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
 import ru.astrainteractive.klibs.mikro.core.logging.Logger
 
@@ -20,6 +21,11 @@ internal class SetArenaPointUseCase(
     private val pointMutex = Mutex()
 
     private suspend fun savePoint(kind: ArenaPointKind, location: DuelLocation): SetPointResult {
+        val problems = location.findProblems("arena.${kind.label}")
+        if (problems.isNotEmpty()) {
+            error { "Could not save the arena point ${kind.label}: ${problems.joinToString()}" }
+            return SetPointResult.NotSaved
+        }
         duelConfigurationRepository.reload()
         val configuration = duelConfigurationRepository.find() ?: return SetPointResult.ConfigurationUnreadable
         val points = configuration.arena.withPoint(kind, location)
@@ -30,7 +36,7 @@ internal class SetArenaPointUseCase(
             .isSuccess
         if (!isWritten) return SetPointResult.NotSaved
         duelConfigurationRepository.reload()
-        return SetPointResult.Saved(points.resolveArena())
+        return SetPointResult.Saved(points.resolveArena(configuration.bounds.minHeight))
     }
 
     suspend operator fun invoke(kind: ArenaPointKind, location: DuelLocation): SetPointResult {

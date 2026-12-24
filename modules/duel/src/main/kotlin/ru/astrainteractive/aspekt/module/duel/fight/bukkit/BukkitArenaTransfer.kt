@@ -27,6 +27,7 @@ import ru.astrainteractive.aspekt.module.duel.ticket.util.selectReleaseDestinati
 import ru.astrainteractive.aspekt.module.duel.ticket.util.toPotionEffect
 import ru.astrainteractive.aspekt.module.duel.ticket.util.toRemovedEffect
 import ru.astrainteractive.aspekt.module.duel.ticket.util.unfoldFromDeepest
+import ru.astrainteractive.aspekt.module.duel.util.findProblems
 import ru.astrainteractive.aspekt.module.duel.util.toDuelLocation
 import ru.astrainteractive.aspekt.module.pvpguard.api.model.PlayerId
 import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
@@ -52,11 +53,11 @@ internal class BukkitArenaTransfer(
         reason: ReleaseReason
     ): Boolean {
         val worldSpawn = Bukkit.getWorlds()
-            .first()
-            .spawnLocation
-            .toDuelLocation()
+            .firstOrNull()
+            ?.spawnLocation
+            ?.toDuelLocation()
         return selectReleaseDestinations(ticket, reason)
-            .plus(listOf(worldSpawn).filterNot { location -> isInBounds(location, ticket.bounds) })
+            .plus(listOfNotNull(worldSpawn).filterNot { location -> isInBounds(location, ticket.bounds) })
             .any { destination ->
                 val isMoved = fighterGateway.moveTo(PlayerId(player.uniqueId), destination)
                 isMoved && !isInBounds(player.location.toDuelLocation(), ticket.bounds)
@@ -144,9 +145,11 @@ internal class BukkitArenaTransfer(
         player.leaveVehicle()
         val gameMode = player.gameMode
         val isFalling = player.isGliding || player.fallDistance > SAFE_FALL_DISTANCE
+        val location = player.location.toDuelLocation()
+        val canReturn = !isFalling && location.findProblems("return_point").isEmpty()
         val ticket = createTicket(
             arena = arena,
-            returnPoint = if (isFalling) arena.exit else player.location.toDuelLocation(),
+            returnPoint = if (canReturn) location else arena.exit,
             effects = player.activePotionEffects.map(PotionEffect::toRemovedEffect),
             absorption = player.absorptionAmount,
             shouldRemoveEffects = rules.shouldRemoveEffects

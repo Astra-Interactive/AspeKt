@@ -9,8 +9,4 @@ internal data class Fight(
     val arena: Arena,
     val rules: DuelConfiguration,
     val stage: FightStage
-) {
-    init {
-        require(first.id != second.id) { "A player does not fight themselves" }
-    }
-}
+)

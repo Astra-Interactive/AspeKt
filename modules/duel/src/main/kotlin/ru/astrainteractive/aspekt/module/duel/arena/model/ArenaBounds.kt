@@ -19,8 +19,4 @@ internal data class ArenaBounds(
     val maxY: Double,
     @SerialName("max_z")
     val maxZ: Double
-) {
-    companion object {
-        const val MIN_HEIGHT = 3
-    }
-}
+)

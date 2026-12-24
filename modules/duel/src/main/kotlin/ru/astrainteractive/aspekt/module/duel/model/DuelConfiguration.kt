@@ -39,16 +39,10 @@ internal data class DuelConfiguration(
         @SerialName("quit_outcome")
         val quitOutcome: QuitOutcome = QuitOutcome.DEFEAT
     ) {
-        init {
-            require(durationSeconds in 0..MAX_COUNTDOWN_SECONDS) {
-                "countdown.duration_seconds must be from 0 to $MAX_COUNTDOWN_SECONDS"
-            }
-        }
-
         enum class QuitOutcome { DEFEAT, NO_RESULT }
 
         companion object {
-            private const val MAX_COUNTDOWN_SECONDS = 60
+            const val MAX_DURATION_SECONDS = 60
         }
     }
 
@@ -59,16 +53,10 @@ internal data class DuelConfiguration(
         @SerialName("outcome")
         val outcome: Outcome = Outcome.DRAW
     ) {
-        init {
-            require(durationSeconds in 1..MAX_LIMIT_SECONDS) {
-                "time_limit.duration_seconds must be from 1 to $MAX_LIMIT_SECONDS"
-            }
-        }
-
         enum class Outcome { DRAW, HEALTHIER_WINS }
 
         companion object {
-            private const val MAX_LIMIT_SECONDS = 3600
+            const val MAX_DURATION_SECONDS = 3600
         }
     }
 
@@ -103,9 +91,15 @@ internal data class DuelConfiguration(
     @Serializable
     data class Bounds(
         @SerialName("behaviour")
-        val behaviour: Behaviour = Behaviour.WALL
+        val behaviour: Behaviour = Behaviour.WALL,
+        @SerialName("min_height")
+        val minHeight: Int = 3
     ) {
         enum class Behaviour { WALL, DEFEAT }
+
+        companion object {
+            const val LOWEST_MIN_HEIGHT = 2
+        }
     }
 
     @Serializable
@@ -151,11 +145,5 @@ internal data class DuelConfiguration(
     data class Commands(
         @SerialName("allowed")
         val allowed: List<String> = listOf("duel leave")
-    ) {
-        init {
-            require(allowed.none { command -> command.trim().removePrefix("/").isBlank() }) {
-                "commands.allowed must not hold an entry without a command"
-            }
-        }
-    }
+    )
 }

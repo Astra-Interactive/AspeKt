@@ -1,6 +1,7 @@
 package ru.astrainteractive.aspekt.module.duel.util
 
 import ru.astrainteractive.aspekt.core.plugin.model.PluginTranslation
+import ru.astrainteractive.aspekt.core.plugin.util.arenaTooLow
 import ru.astrainteractive.aspekt.module.duel.arena.model.ArenaResolution
 import ru.astrainteractive.aspekt.module.duel.queue.model.JoinObstacle
 import ru.astrainteractive.astralibs.localization.component.LocalizableComponent
@@ -22,7 +23,7 @@ internal fun PluginTranslation.Duel.selectResolution(resolution: ArenaResolution
         is ArenaResolution.Ready -> arenaReady
         ArenaResolution.PointMissing -> arenaPointMissing
         ArenaResolution.DifferentWorlds -> arenaDifferentWorlds
-        ArenaResolution.TooLow -> arenaTooLow
+        is ArenaResolution.TooLow -> arenaTooLow(resolution.minHeight)
         ArenaResolution.StartOutside -> arenaStartOutside
         ArenaResolution.ExitInside -> arenaExitInside
     }

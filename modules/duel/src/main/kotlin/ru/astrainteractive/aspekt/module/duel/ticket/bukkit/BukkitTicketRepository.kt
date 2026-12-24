@@ -8,6 +8,7 @@ import org.bukkit.entity.Player
 import org.bukkit.persistence.PersistentDataType
 import ru.astrainteractive.aspekt.module.duel.ticket.api.TicketRepository
 import ru.astrainteractive.aspekt.module.duel.ticket.model.FighterTicket
+import ru.astrainteractive.aspekt.module.duel.ticket.util.findProblems
 import ru.astrainteractive.aspekt.module.duel.ticket.util.hasStrayItem
 import ru.astrainteractive.aspekt.module.pvpguard.api.model.PlayerId
 import ru.astrainteractive.astralibs.persistence.BukkitConstant
@@ -25,7 +26,10 @@ internal class BukkitTicketRepository(private val stringFormat: StringFormat) : 
             .get(ticketConstant.value, ticketConstant.dataType)
             ?.decodeToString()
             ?: return Result.success(null)
-        return runCatching { stringFormat.decodeFromString<FighterTicket>(text) }
+        val decodedTicket = runCatching { stringFormat.decodeFromString<FighterTicket>(text) }
+        val problems = decodedTicket.getOrNull()?.findProblems().orEmpty()
+        if (problems.isEmpty()) return decodedTicket
+        return Result.failure(IllegalStateException("Wrong values in the duel ticket: ${problems.joinToString()}"))
     }
 
     override fun readTicket(id: PlayerId): Result<FighterTicket?> {

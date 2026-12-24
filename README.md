@@ -316,7 +316,7 @@ One-on-one fights in one arena. Two players from the queue are moved into the ar
 ```yaml
 is_enabled: false
 arena: # Written by /duel set
-  pos1: null            # Two opposite corners. The arena is at least 3 blocks high
+  pos1: null            # Two opposite corners. The arena is at least bounds.min_height blocks high
   pos2: null
   start1: null          # Inside the arena
   start2: null
@@ -342,6 +342,7 @@ items:
   can_throw_trident_without_loyalty: false
 bounds:
   behaviour: WALL       # WALL | DEFEAT: whether the border stops a fighter or leaving means defeat
+  min_height: 3         # 2 or more: the least height of the arena in blocks
 teleports: # Only inside the arena; an outward throw is spent for nothing
   can_use_ender_pearl: true
   can_use_chorus_fruit: true
@@ -367,7 +368,7 @@ commands:
 - Leaving the server, a kick and `/duel leave` are a defeat. Fighters cannot use other commands, open containers, place or break blocks, and every teleport by a command or by another plugin is cancelled: to take a player out of a fight, kick them.
 - The game mode of a fighter cannot be changed until the fight is over, and flight switched on in the fight is taken away.
 - Changed points and settings apply from the next fight.
-- `/aesreload` with a broken `duel.yml` or `duel_wins.yml`, switching the module off and stopping the server close the fight without a result and take both players out. The reason is in the log.
+- `/aesreload` with a broken `duel.yml` or `duel_wins.yml`, switching the module off and stopping the server close the fight without a result and take both players out. The reason is in the log: a wrong value is named with its key, duels stay closed until it is corrected, and the file is not changed.
 - After a crash the players keep their items, get their effects back and appear at the exit when they join. This needs the module to be enabled. A player who has left the arena by then, for example while the module was off, stays where they are and keeps the present effects; the effects from before the fight are added to them. With `remove_effects: false` nothing is added, because nothing was removed.
 - If the saved data of an unfinished duel cannot be read, it is kept, the reason is in the log on every join, and the player is not admitted to duels.
 - A player who joins the server inside the arena is moved to the exit.

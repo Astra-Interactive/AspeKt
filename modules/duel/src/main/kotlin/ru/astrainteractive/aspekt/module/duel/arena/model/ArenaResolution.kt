@@ -7,7 +7,7 @@ internal sealed interface ArenaResolution {
 
     data object DifferentWorlds : ArenaResolution
 
-    data object TooLow : ArenaResolution
+    data class TooLow(val minHeight: Int) : ArenaResolution
 
     data object StartOutside : ArenaResolution
 

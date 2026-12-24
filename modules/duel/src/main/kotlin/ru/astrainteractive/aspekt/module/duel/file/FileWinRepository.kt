@@ -8,6 +8,7 @@ import kotlinx.serialization.encodeToString
 import ru.astrainteractive.aspekt.module.duel.api.WinRepository
 import ru.astrainteractive.aspekt.module.duel.model.WinTable
 import ru.astrainteractive.aspekt.module.duel.util.countWins
+import ru.astrainteractive.aspekt.module.duel.util.findProblems
 import ru.astrainteractive.aspekt.module.duel.util.withWin
 import ru.astrainteractive.aspekt.module.pvpguard.api.model.PlayerId
 import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
@@ -19,6 +20,13 @@ internal class FileWinRepository(
 ) : WinRepository,
     Logger by JUtiltLogger("AspeKt-FileWinRepository") {
     private val winTableState = MutableStateFlow<WinTable?>(null)
+
+    private fun isAccepted(winTable: WinTable): Boolean {
+        val problems = winTable.findProblems()
+        if (problems.isEmpty()) return true
+        error { "The wins file has an error, duels are closed: ${problems.joinToString()}" }
+        return false
+    }
 
     override fun isReady(): Boolean = winTableState.value != null
 
@@ -40,5 +48,6 @@ internal class FileWinRepository(
             }
             .onFailure { t -> error(t) { "Could not read the wins file, duels are closed: ${t.message}" } }
             .getOrNull()
+            ?.takeIf(::isAccepted)
     }
 }
