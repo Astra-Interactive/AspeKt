@@ -48,18 +48,22 @@ class KrateClaimsRepositoryTest {
         return folder.listFiles().orEmpty().filter { sibling -> sibling.extension == BROKEN_EXTENSION }
     }
 
+    private fun buildClaimChunk(): ClaimChunk {
+        return ClaimChunk(
+            x = 1,
+            z = 2,
+            worldName = "world",
+            flags = emptyMap(),
+            chunkKey = 3L
+        )
+    }
+
     @Test
     fun GIVEN_broken_claim_file_WHEN_chunk_is_saved_THEN_copy_is_kept_and_owner_is_found_after_reopen(): TestResult {
         return runTest {
             val uuid = UUID.randomUUID()
             folder.resolve("$uuid.yml").writeText(BROKEN_CONTENT)
-            val chunk = ClaimChunk(
-                x = 1,
-                z = 2,
-                worldName = "world",
-                flags = emptyMap(),
-                chunkKey = 3L
-            )
+            val chunk = buildClaimChunk()
 
             val saveResult = repository(this).saveChunk(uuid, chunk)
 
@@ -76,8 +80,28 @@ class KrateClaimsRepositoryTest {
         }
     }
 
+    @Test
+    fun GIVEN_non_uuid_file_WHEN_repository_is_reopened_THEN_claim_is_loaded_and_file_is_kept(): TestResult {
+        return runTest {
+            val uuid = UUID.randomUUID()
+            val chunk = buildClaimChunk()
+            val saveResult = repository(this).saveChunk(uuid, chunk)
+            assertTrue(saveResult.isSuccess)
+            folder.resolve(NOT_UUID_FILE_NAME).writeText(VALID_TEXT)
+
+            val reopenedRepository = repository(this)
+            runCurrent()
+
+            assertEquals(uuid, reopenedRepository.findOwnerUuid(chunk.uniqueWorldKey))
+            assertEquals(1, reopenedRepository.allKrates.size)
+            assertEquals(VALID_TEXT, folder.resolve(NOT_UUID_FILE_NAME).readText())
+        }
+    }
+
     private companion object {
         const val BROKEN_EXTENSION = "broken"
         const val BROKEN_CONTENT = "ownerUUID: [unclosed"
+        const val NOT_UUID_FILE_NAME = "not_a_uuid.yml"
+        const val VALID_TEXT = "a: b"
     }
 }
