@@ -37,7 +37,11 @@ internal class KrateClaimsRepository(
     private val ioScope: CoroutineScope
 ) : ClaimsRepository, Logger by JUtiltLogger("AspeKt-KrateClaimsRepository") {
     private val mutex = Mutex()
-    private val krateFilesStateFlow = MutableStateFlow(folder.listFiles().orEmpty().toList())
+    private val krateFilesStateFlow = MutableStateFlow(
+        folder.listFiles()
+            .orEmpty()
+            .filter { file -> file.extension == "yml" }
+    )
     private val krates = krateFilesStateFlow
         .map { files ->
             files.map { file ->

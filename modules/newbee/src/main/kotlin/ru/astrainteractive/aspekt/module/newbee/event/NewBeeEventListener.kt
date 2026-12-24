@@ -1,148 +1,78 @@
 package ru.astrainteractive.aspekt.module.newbee.event
 
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import net.kyori.adventure.title.Title
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.job
 import org.bukkit.entity.Player
-import org.bukkit.event.EventHandler
-import org.bukkit.event.entity.EntityDamageByEntityEvent
-import org.bukkit.event.entity.EntityDamageEvent
+import org.bukkit.event.Event
 import org.bukkit.event.player.PlayerJoinEvent
-import org.bukkit.event.player.PlayerRespawnEvent
-import org.bukkit.potion.PotionEffect
-import org.bukkit.potion.PotionEffectType
+import org.bukkit.event.player.PlayerQuitEvent
+import org.bukkit.plugin.Plugin
 import ru.astrainteractive.aspekt.core.plugin.model.PluginTranslation
-import ru.astrainteractive.aspekt.module.newbee.util.isNewBee
-import ru.astrainteractive.aspekt.module.newbee.util.newBeeShieldDurationLeft
-import ru.astrainteractive.aspekt.module.newbee.util.ticks
-import ru.astrainteractive.astralibs.event.EventListener
+import ru.astrainteractive.aspekt.core.plugin.util.welcomeBack
+import ru.astrainteractive.aspekt.core.plugin.util.welcomeOther
+import ru.astrainteractive.aspekt.module.newbee.api.NewBeePermission
+import ru.astrainteractive.aspekt.module.newbee.model.NewBeeConfiguration
+import ru.astrainteractive.aspekt.module.newbee.usecase.RefreshNewBeePermissionsUseCase
+import ru.astrainteractive.aspekt.module.newbee.util.isBackAfterDeathGranted
+import ru.astrainteractive.aspekt.module.newbee.util.playDuration
+import ru.astrainteractive.astralibs.event.flowEvent
 import ru.astrainteractive.astralibs.server.util.asKAudience
 import ru.astrainteractive.klibs.kstorage.api.CachedKrate
 import ru.astrainteractive.klibs.kstorage.api.getValue
-import ru.astrainteractive.klibs.mikro.core.dispatchers.KotlinDispatchers
-import kotlin.time.Duration.Companion.seconds
-import kotlin.time.toJavaDuration
+import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
+import ru.astrainteractive.klibs.mikro.core.logging.Logger
 
 internal class NewBeeEventListener(
+    configurationKrate: CachedKrate<NewBeeConfiguration>,
     translationKrate: CachedKrate<PluginTranslation>,
-    private val ioScope: CoroutineScope,
-    private val dispatcher: KotlinDispatchers
-) : EventListener {
+    mainScope: CoroutineScope,
+    private val plugin: Plugin,
+    private val refreshNewBeePermissionsUseCase: RefreshNewBeePermissionsUseCase,
+    private val newBeePermission: NewBeePermission
+) : Logger by JUtiltLogger("AspeKt-NewBeeEventListener") {
+    private val configuration by configurationKrate
     private val translation by translationKrate
+    private val listenerScope = mainScope.coroutineContext.job
+        .let(::SupervisorJob)
+        .let(mainScope.coroutineContext::plus)
+        .let(::CoroutineScope)
 
-    private fun createInfinitePotionEffect(player: Player, type: PotionEffectType, amplifier: Int): PotionEffect {
-        return PotionEffect(
-            type,
-            player.newBeeShieldDurationLeft.ticks,
-            amplifier,
-            false,
-            false,
-            false
-        )
-    }
-
-    @Suppress("MagicNumber")
-    private fun buildNewBeeEffects(player: Player): List<PotionEffect> {
-        return buildList {
-            createInfinitePotionEffect(
-                player,
-                PotionEffectType.REGENERATION,
-                5,
-            ).run(::add)
-            createInfinitePotionEffect(
-                player,
-                PotionEffectType.ABSORPTION,
-                2,
-            ).run(::add)
-            createInfinitePotionEffect(
-                player,
-                PotionEffectType.HASTE,
-                3,
-            ).run(::add)
-            createInfinitePotionEffect(
-                player,
-                PotionEffectType.REGENERATION,
-                4,
-            ).run(::add)
-            createInfinitePotionEffect(
-                player,
-                PotionEffectType.FIRE_RESISTANCE,
-                4,
-            ).run(::add)
-        }
-    }
-
-    private fun Player.giveNewBeeEffects() {
-        ioScope.launch(dispatcher.Main) {
-            withContext(dispatcher.IO) { delay(5.seconds) }
-            val effects = buildNewBeeEffects(this@giveNewBeeEffects)
-            addPotionEffects(effects)
-            asKAudience().sendMessage(translation.newBee.welcome)
-            Title.title(
-                translation.newBee.title.toComponent(locale()),
-                translation.newBee.subtitle.toComponent(locale()),
-                Title.Times.times(
-                    1.seconds.toJavaDuration(),
-                    3.seconds.toJavaDuration(),
-                    1.seconds.toJavaDuration()
-                )
-            ).run(::showTitle)
-        }
-    }
-
-    private fun Player.takeNewBeeEffects() {
-        ioScope.launch(dispatcher.Main) {
-            if (this@takeNewBeeEffects.activePotionEffects.isEmpty()) return@launch
-            buildNewBeeEffects(this@takeNewBeeEffects)
-                .map(PotionEffect::getType)
-                .forEach(::removePotionEffect)
-            asKAudience().sendMessage(translation.newBee.protectionRemoved)
-        }
-    }
-
-    @EventHandler
-    fun onNewBeeAttacked(e: EntityDamageEvent) {
-        val player = e.entity as? Player ?: return
-        if (!player.isNewBee) return
-        e.damage *= NEW_BEE_DAMAGED_PERCENT
-    }
-
-    @EventHandler
-    fun onNewBeeAttackPlayer(e: EntityDamageByEntityEvent) {
-        if (e.entity !is Player) return
-        val attacker = e.damager as? Player ?: return
-        if (!attacker.isNewBee) return
-        attacker.takeNewBeeEffects()
-    }
-
-    @EventHandler
-    fun onPlayerAttackNewBee(e: EntityDamageByEntityEvent) {
-        if (e.damager !is Player) return
-        val newBee = e.entity as? Player ?: return
-        if (!newBee.isNewBee) return
-        newBee.takeNewBeeEffects()
-    }
-
-    @EventHandler
-    fun onNewBeeSpawn(e: PlayerRespawnEvent) {
-        val player = e.player
-        if (!player.isNewBee) return
-        player.giveNewBeeEffects()
-    }
-
-    @EventHandler
-    fun onPlayerJoin(e: PlayerJoinEvent) {
-        val player = e.player
-        if (!player.isNewBee) {
-            player.takeNewBeeEffects()
+    private fun sendWelcome(player: Player) {
+        val message = if (configuration.isBackAfterDeathGranted) {
+            translation.newBee.welcomeBack(configuration.newBeeDuration)
         } else {
-            player.giveNewBeeEffects()
+            translation.newBee.welcomeOther(configuration.newBeeDuration)
+        }
+        player.asKAudience().sendMessage(message)
+    }
+
+    private fun onPlayerJoin(player: Player) {
+        val isGranted = refreshNewBeePermissionsUseCase.invoke(player.uniqueId, player.playDuration)
+        if (isGranted && configuration.isJoinMessageEnabled) sendWelcome(player)
+    }
+
+    private fun updatePermissions(event: Event) {
+        when (event) {
+            is PlayerJoinEvent -> onPlayerJoin(event.player)
+            is PlayerQuitEvent -> newBeePermission.revoke(event.player.uniqueId)
         }
     }
 
-    companion object {
-        private const val NEW_BEE_DAMAGED_PERCENT = 0.7f
+    fun onEnable() {
+        merge(flowEvent<PlayerJoinEvent>(plugin), flowEvent<PlayerQuitEvent>(plugin))
+            .onEach { event ->
+                runCatching { updatePermissions(event) }
+                    .onFailure { t -> error(t) { "Permissions of a new player are not updated on ${event.eventName}" } }
+            }
+            .launchIn(listenerScope)
+    }
+
+    fun onDisable() {
+        listenerScope.cancel()
     }
 }
