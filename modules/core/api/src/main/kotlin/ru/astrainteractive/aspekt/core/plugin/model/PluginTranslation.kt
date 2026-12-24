@@ -41,6 +41,8 @@ data class PluginTranslation(
     val rtp: Rtp = Rtp(),
     @SerialName("playtime_reward")
     val playtimeReward: PlaytimeReward = PlaytimeReward(),
+    @SerialName("gathering")
+    val gathering: Gathering = Gathering(),
 ) {
     @Serializable
     data class CommandError(
@@ -108,6 +110,189 @@ data class PluginTranslation(
                 translation(MinecraftLocales.RU_RU, "&#42f596Перезагрузка успешно завершена")
             }
         ),
+    )
+
+    @Serializable
+    data class Gathering(
+        @SerialName("prefix")
+        val prefix: LocalizedText = LocalizedText.build {
+            translation(MinecraftLocales.EN_US, "&7[&#DBB72BEVENT&7] ")
+            translation(MinecraftLocales.RU_RU, "&7[&#DBB72BСОБЫТИЕ&7] ")
+        },
+        @SerialName("approaching")
+        internal val approaching: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(MinecraftLocales.EN_US, "&6«%name%» &#1D72F2starts in &6%time%")
+                translation(MinecraftLocales.RU_RU, "&6«%name%» &#1D72F2начнётся через &6%time%")
+            }
+        ),
+        @SerialName("started")
+        internal val started: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(MinecraftLocales.EN_US, "&6«%name%» &#42f596has started! It ends in &6%time%")
+                translation(MinecraftLocales.RU_RU, "&6«%name%» &#42f596начинается! До конца &6%time%")
+            }
+        ),
+        @SerialName("ended")
+        internal val ended: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(MinecraftLocales.EN_US, "&6«%name%» &#dbbb18is over")
+                translation(MinecraftLocales.RU_RU, "&6«%name%» &#dbbb18заканчивается")
+            }
+        ),
+        @SerialName("status_running")
+        internal val statusRunning: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(MinecraftLocales.EN_US, "&#42f596Now: &6«%name%»&#42f596, &6%time% &#42f596left")
+                translation(MinecraftLocales.RU_RU, "&#42f596Сейчас идёт &6«%name%»&#42f596, осталось &6%time%")
+            }
+        ),
+        @SerialName("status_idle")
+        val statusIdle: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(MinecraftLocales.EN_US, "&7No event is running")
+                translation(MinecraftLocales.RU_RU, "&7Сейчас событий нет")
+            }
+        ),
+        @SerialName("status_next")
+        internal val statusNext: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(
+                    MinecraftLocales.EN_US,
+                    "&#1D72F2Next: &6«%name%»&#1D72F2, &6%start% &7(%zone%)&#1D72F2, in &6%time%"
+                )
+                translation(
+                    MinecraftLocales.RU_RU,
+                    "&#1D72F2Следующее: &6«%name%»&#1D72F2, &6%start% &7(%zone%)&#1D72F2, через &6%time%"
+                )
+            }
+        ),
+        @SerialName("status_nothing_scheduled")
+        val statusNothingScheduled: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(MinecraftLocales.EN_US, "&7No event is scheduled")
+                translation(MinecraftLocales.RU_RU, "&7Событий по расписанию нет")
+            }
+        ),
+        @SerialName("start_done")
+        internal val startDone: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(MinecraftLocales.EN_US, "&#42f596You started &6«%name%»&#42f596, it ends in &6%time%")
+                translation(MinecraftLocales.RU_RU, "&#42f596Вы запустили &6«%name%»&#42f596, до конца &6%time%")
+            }
+        ),
+        @SerialName("scheduled_start_counted")
+        internal val scheduledStartCounted: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(
+                    MinecraftLocales.EN_US,
+                    "&#dbbb18This counts as the scheduled start at &6%start%&#dbbb18, it will not start again"
+                )
+                translation(
+                    MinecraftLocales.RU_RU,
+                    "&#dbbb18Это засчитано как запуск по расписанию в &6%start%&#dbbb18, второго запуска не будет"
+                )
+            }
+        ),
+        @SerialName("replacement_planned")
+        internal val replacementPlanned: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(
+                    MinecraftLocales.EN_US,
+                    "&#dbbb18It ends early: &6«%name%» &#dbbb18starts by schedule at &6%start% &#dbbb18and takes its place"
+                )
+                translation(
+                    MinecraftLocales.RU_RU,
+                    "&#dbbb18Закончится раньше: в &6%start% &#dbbb18по расписанию начнётся &6«%name%» &#dbbb18и займёт его место"
+                )
+            }
+        ),
+        @SerialName("already_running")
+        internal val alreadyRunning: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(
+                    MinecraftLocales.EN_US,
+                    "&#db2c18The event &6%id% &#db2c18is running, stop it first: &6/gathering stop"
+                )
+                translation(
+                    MinecraftLocales.RU_RU,
+                    "&#db2c18Уже идёт событие &6%id%&#db2c18, сначала остановите его: &6/gathering stop"
+                )
+            }
+        ),
+        @SerialName("not_found")
+        internal val notFound: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(MinecraftLocales.EN_US, "&#db2c18There is no event &6%id%&#db2c18. Events: &6%ids%")
+                translation(MinecraftLocales.RU_RU, "&#db2c18События &6%id% &#db2c18нет. Есть: &6%ids%")
+            }
+        ),
+        @SerialName("overlapped")
+        internal val overlapped: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(
+                    MinecraftLocales.EN_US,
+                    "&6«%name%» &#db2c18starts at &6%start%&#db2c18, give a shorter duration: &6/gathering start <id> 30m"
+                )
+                translation(
+                    MinecraftLocales.RU_RU,
+                    "&#db2c18В &6%start% &#db2c18начнётся &6«%name%»&#db2c18, укажите длительность короче: &6/gathering start <id> 30m"
+                )
+            }
+        ),
+        @SerialName("wrong_duration")
+        internal val wrongDuration: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(
+                    MinecraftLocales.EN_US,
+                    "&6%duration% &#db2c18is not a duration. Write it like &630m&#db2c18, &61h30m &#db2c18or &62h&#db2c18, shorter than 7 days"
+                )
+                translation(
+                    MinecraftLocales.RU_RU,
+                    "&6%duration% &#db2c18— неверная длительность. Пример: &630m&#db2c18, &61h30m &#db2c18или &62h&#db2c18, меньше 7 дней"
+                )
+            }
+        ),
+        @SerialName("stop_done")
+        internal val stopDone: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(MinecraftLocales.EN_US, "&#42f596The event &6%id% &#42f596is stopped")
+                translation(MinecraftLocales.RU_RU, "&#42f596Событие &6%id% &#42f596остановлено")
+            }
+        ),
+        @SerialName("unavailable")
+        val unavailable: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(
+                    MinecraftLocales.EN_US,
+                    "&#db2c18Events are paused: their file could not be read or written, the reason is in the console"
+                )
+                translation(
+                    MinecraftLocales.RU_RU,
+                    "&#db2c18События приостановлены: их файл не удалось прочитать или записать, причина в консоли"
+                )
+            }
+        ),
+        @SerialName("time_days")
+        internal val timeDays: LocalizedText = LocalizedText.build {
+            translation(MinecraftLocales.EN_US, "%count%d")
+            translation(MinecraftLocales.RU_RU, "%count% д")
+        },
+        @SerialName("time_hours")
+        internal val timeHours: LocalizedText = LocalizedText.build {
+            translation(MinecraftLocales.EN_US, "%count%h")
+            translation(MinecraftLocales.RU_RU, "%count% ч")
+        },
+        @SerialName("time_minutes")
+        internal val timeMinutes: LocalizedText = LocalizedText.build {
+            translation(MinecraftLocales.EN_US, "%count%m")
+            translation(MinecraftLocales.RU_RU, "%count% мин")
+        },
+        @SerialName("time_seconds")
+        internal val timeSeconds: LocalizedText = LocalizedText.build {
+            translation(MinecraftLocales.EN_US, "%count%s")
+            translation(MinecraftLocales.RU_RU, "%count% с")
+        },
     )
 
     @Serializable
