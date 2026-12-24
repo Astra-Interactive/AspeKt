@@ -9,6 +9,7 @@ import ru.astrainteractive.aspekt.module.menu.router.bukkit.BukkitMenuRouter
 import ru.astrainteractive.astralibs.lifecycle.Lifecycle
 import ru.astrainteractive.klibs.kstorage.api.asCachedKrate
 import ru.astrainteractive.klibs.kstorage.api.impl.DefaultMutableKrate
+import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
 import java.io.File
 
 class MenuModule(
@@ -19,7 +20,8 @@ class MenuModule(
         loader = {
             readMenuModels(
                 dataFolder = bukkitCoreModule.plugin.dataFolder,
-                yamlFormat = coreModule.yamlFormat
+                yamlFormat = coreModule.yamlFormat,
+                logger = JUtiltLogger("AspeKt-MenuModule")
             )
         },
         factory = { emptyList() }
