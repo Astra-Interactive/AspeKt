@@ -110,3 +110,4 @@ include(
     ":modules:auth:forge",
 )
 include(":modules:invisible-item-frames")
+include(":modules:gathering")
