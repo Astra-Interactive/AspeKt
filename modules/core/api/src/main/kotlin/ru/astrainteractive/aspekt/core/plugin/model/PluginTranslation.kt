@@ -41,6 +41,8 @@ data class PluginTranslation(
     val rtp: Rtp = Rtp(),
     @SerialName("playtime_reward")
     val playtimeReward: PlaytimeReward = PlaytimeReward(),
+    @SerialName("duel")
+    val duel: Duel = Duel(),
     @SerialName("gathering")
     val gathering: Gathering = Gathering(),
 ) {
@@ -1020,6 +1022,225 @@ data class PluginTranslation(
             LocalizedText.build {
                 translation(MinecraftLocales.EN_US, "Swear filter disabled for {player}")
                 translation(MinecraftLocales.RU_RU, "Фильтр плохих слов выключен для {player}")
+            }
+        ),
+    )
+
+    @Serializable
+    data class Duel(
+        @SerialName("prefix")
+        val prefix: LocalizedText = LocalizedText.shared("&7[&#DBB72BDUEL&7] "),
+        @SerialName("queued")
+        internal val queued: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(MinecraftLocales.EN_US, "&#42f596You are in the duel queue. Position: &6%position%")
+                translation(MinecraftLocales.RU_RU, "&#42f596Вы в очереди на дуэль. Место: &6%position%")
+            }
+        ),
+        @SerialName("already_queued")
+        val alreadyQueued: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(MinecraftLocales.EN_US, "&#dbbb18You are already in the queue")
+                translation(MinecraftLocales.RU_RU, "&#dbbb18Вы уже в очереди")
+            }
+        ),
+        @SerialName("already_fighting")
+        val alreadyFighting: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(MinecraftLocales.EN_US, "&#dbbb18You are already in a duel")
+                translation(MinecraftLocales.RU_RU, "&#dbbb18Вы уже в дуэли")
+            }
+        ),
+        @SerialName("not_ready")
+        val notReady: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(MinecraftLocales.EN_US, "&#db2c18The duel arena is not ready")
+                translation(MinecraftLocales.RU_RU, "&#db2c18Арена для дуэлей не готова")
+            }
+        ),
+        @SerialName("queue_left")
+        val queueLeft: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(MinecraftLocales.EN_US, "&#dbbb18You left the duel queue")
+                translation(MinecraftLocales.RU_RU, "&#dbbb18Вы вышли из очереди на дуэль")
+            }
+        ),
+        @SerialName("not_queued")
+        val notQueued: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(MinecraftLocales.EN_US, "&#dbbb18You are neither in the queue nor in a duel")
+                translation(MinecraftLocales.RU_RU, "&#dbbb18Вы не в очереди и не в дуэли")
+            }
+        ),
+        @SerialName("queue_closed")
+        val queueClosed: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(MinecraftLocales.EN_US, "&#db2c18Duels are closed, the queue is cleared")
+                translation(MinecraftLocales.RU_RU, "&#db2c18Дуэли закрыты, очередь очищена")
+            }
+        ),
+        @SerialName("refused_dead")
+        val refusedDead: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(MinecraftLocales.EN_US, "&#db2c18You cannot join a duel while dead")
+                translation(MinecraftLocales.RU_RU, "&#db2c18Мёртвые не могут выйти на дуэль")
+            }
+        ),
+        @SerialName("refused_sleeping")
+        val refusedSleeping: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(MinecraftLocales.EN_US, "&#db2c18You cannot join a duel while sleeping")
+                translation(MinecraftLocales.RU_RU, "&#db2c18Нельзя выйти на дуэль во сне")
+            }
+        ),
+        @SerialName("refused_game_mode")
+        val refusedGameMode: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(MinecraftLocales.EN_US, "&#db2c18Duels are for survival mode only")
+                translation(MinecraftLocales.RU_RU, "&#db2c18Дуэли только для режима выживания")
+            }
+        ),
+        @SerialName("refused_flight")
+        val refusedFlight: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(MinecraftLocales.EN_US, "&#db2c18Turn flight off to join a duel")
+                translation(MinecraftLocales.RU_RU, "&#db2c18Выключите полёт, чтобы выйти на дуэль")
+            }
+        ),
+        @SerialName("refused_god_mode")
+        val refusedGodMode: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(MinecraftLocales.EN_US, "&#db2c18Turn god mode off to join a duel")
+                translation(MinecraftLocales.RU_RU, "&#db2c18Выключите неуязвимость, чтобы выйти на дуэль")
+            }
+        ),
+        @SerialName("refused_ticket")
+        val refusedTicket: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(MinecraftLocales.EN_US, "&#db2c18Your last duel has broken data, tell an admin")
+                translation(MinecraftLocales.RU_RU, "&#db2c18Данные прошлой дуэли повреждены, сообщите админу")
+            }
+        ),
+        @SerialName("start_failed")
+        val startFailed: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(MinecraftLocales.EN_US, "&#db2c18The duel could not start")
+                translation(MinecraftLocales.RU_RU, "&#db2c18Не удалось начать дуэль")
+            }
+        ),
+        @SerialName("countdown")
+        internal val countdown: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(MinecraftLocales.EN_US, "&#dbbb18The duel with &6%player% &#dbbb18starts in &6%seconds%")
+                translation(MinecraftLocales.RU_RU, "&#dbbb18Дуэль с &6%player% &#dbbb18начнётся через &6%seconds%")
+            }
+        ),
+        @SerialName("started")
+        val started: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(MinecraftLocales.EN_US, "&#42f596Fight!")
+                translation(MinecraftLocales.RU_RU, "&#42f596Бой!")
+            }
+        ),
+        @SerialName("victory")
+        internal val victory: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(MinecraftLocales.EN_US, "&#42f596You won the duel against &6%player%")
+                translation(MinecraftLocales.RU_RU, "&#42f596Вы победили в дуэли с &6%player%")
+            }
+        ),
+        @SerialName("defeat")
+        internal val defeat: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(MinecraftLocales.EN_US, "&#db2c18You lost the duel to &6%player%")
+                translation(MinecraftLocales.RU_RU, "&#db2c18Вы проиграли дуэль с &6%player%")
+            }
+        ),
+        @SerialName("draw")
+        val draw: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(MinecraftLocales.EN_US, "&#dbbb18Time is up, the duel is a draw")
+                translation(MinecraftLocales.RU_RU, "&#dbbb18Время вышло, ничья")
+            }
+        ),
+        @SerialName("no_result")
+        val noResult: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(MinecraftLocales.EN_US, "&#dbbb18The duel is closed without a result")
+                translation(MinecraftLocales.RU_RU, "&#dbbb18Дуэль закрыта без результата")
+            }
+        ),
+        @SerialName("command_blocked")
+        val commandBlocked: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(MinecraftLocales.EN_US, "&#db2c18Commands are blocked in a duel. Give up: &6/duel leave")
+                translation(MinecraftLocales.RU_RU, "&#db2c18В дуэли команды недоступны. Сдаться: &6/duel leave")
+            }
+        ),
+        @SerialName("point_saved")
+        internal val pointSaved: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(MinecraftLocales.EN_US, "&#42f596Point &6%point% &#42f596is saved")
+                translation(MinecraftLocales.RU_RU, "&#42f596Точка &6%point% &#42f596сохранена")
+            }
+        ),
+        @SerialName("point_not_saved")
+        val pointNotSaved: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(MinecraftLocales.EN_US, "&#db2c18The point is not saved, see the server log")
+                translation(MinecraftLocales.RU_RU, "&#db2c18Точка не сохранена, причина в логе сервера")
+            }
+        ),
+        @SerialName("configuration_unreadable")
+        val configurationUnreadable: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(MinecraftLocales.EN_US, "&#db2c18duel.yml has an error, fix it and reload the plugin")
+                translation(MinecraftLocales.RU_RU, "&#db2c18В duel.yml ошибка, исправьте её и перезагрузите плагин")
+            }
+        ),
+        @SerialName("arena_ready")
+        val arenaReady: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(MinecraftLocales.EN_US, "&#42f596The arena is ready")
+                translation(MinecraftLocales.RU_RU, "&#42f596Арена готова")
+            }
+        ),
+        @SerialName("arena_point_missing")
+        val arenaPointMissing: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(MinecraftLocales.EN_US, "&#dbbb18Set all points: pos1, pos2, start1, start2, exit")
+                translation(MinecraftLocales.RU_RU, "&#dbbb18Задайте все точки: pos1, pos2, start1, start2, exit")
+            }
+        ),
+        @SerialName("arena_different_worlds")
+        val arenaDifferentWorlds: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(MinecraftLocales.EN_US, "&#dbbb18Corners and starts must be in one world")
+                translation(MinecraftLocales.RU_RU, "&#dbbb18Углы и точки старта должны быть в одном мире")
+            }
+        ),
+        @SerialName("arena_too_low")
+        internal val arenaTooLow: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(
+                    MinecraftLocales.EN_US,
+                    "&#dbbb18The arena is lower than %blocks% blocks, raise pos1 or pos2"
+                )
+                translation(MinecraftLocales.RU_RU, "&#dbbb18Арена ниже %blocks% блоков, поднимите pos1 или pos2")
+            }
+        ),
+        @SerialName("arena_start_outside")
+        val arenaStartOutside: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(MinecraftLocales.EN_US, "&#dbbb18start1 and start2 must be inside the arena")
+                translation(MinecraftLocales.RU_RU, "&#dbbb18start1 и start2 должны быть внутри арены")
+            }
+        ),
+        @SerialName("arena_exit_inside")
+        val arenaExitInside: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(MinecraftLocales.EN_US, "&#dbbb18exit must be outside the arena")
+                translation(MinecraftLocales.RU_RU, "&#dbbb18exit должен быть вне арены")
             }
         ),
     )

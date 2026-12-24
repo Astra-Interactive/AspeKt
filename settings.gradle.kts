@@ -86,6 +86,7 @@ include(
     ":modules:pvp-guard:api",
     ":modules:pvp-guard:bukkit",
 )
+include(":modules:duel")
 include(":modules:moneydrop")
 include(":modules:money-advancements")
 include(":modules:playtime-reward")

@@ -9,6 +9,7 @@ import org.bukkit.event.EventPriority
 import org.bukkit.event.entity.EntityDamageByBlockEvent
 import org.bukkit.event.player.PlayerInteractEvent
 import org.bukkit.plugin.Plugin
+import ru.astrainteractive.aspekt.core.listener.FlowEventListener
 import ru.astrainteractive.aspekt.module.pvpguard.api.model.PlayerId
 import ru.astrainteractive.aspekt.module.pvpguard.bukkit.api.RespawnBlockUseCache
 import ru.astrainteractive.aspekt.module.pvpguard.bukkit.model.HarmOrigin
@@ -28,7 +29,11 @@ internal class RespawnBlockListener(
     private val respawnBlockUseCache: RespawnBlockUseCache,
     mainScope: CoroutineScope,
     plugin: Plugin
-) : FlowEventListener(mainScope, plugin) {
+) : FlowEventListener(
+    mainScope = mainScope,
+    plugin = plugin,
+    loggerName = "AspeKt-PvpGuard"
+) {
 
     private fun isForbidden(source: HarmSource, victim: Player): Boolean {
         val attackerId = findCulpritUseCase.invoke(HarmOrigin.RespawnBlock, Bukkit.getCurrentTick()) ?: return false

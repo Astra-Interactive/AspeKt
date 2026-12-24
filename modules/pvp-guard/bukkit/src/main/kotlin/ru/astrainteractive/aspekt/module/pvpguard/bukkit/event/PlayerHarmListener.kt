@@ -14,6 +14,7 @@ import org.bukkit.event.entity.PotionSplashEvent
 import org.bukkit.event.player.PlayerFishEvent
 import org.bukkit.plugin.Plugin
 import org.bukkit.potion.PotionEffect
+import ru.astrainteractive.aspekt.core.listener.FlowEventListener
 import ru.astrainteractive.aspekt.module.pvpguard.api.model.PlayerId
 import ru.astrainteractive.aspekt.module.pvpguard.bukkit.model.HarmSource
 import ru.astrainteractive.aspekt.module.pvpguard.bukkit.model.PlayerHarm
@@ -30,7 +31,11 @@ internal class PlayerHarmListener(
     private val findCulpritUseCase: FindCulpritUseCase,
     mainScope: CoroutineScope,
     plugin: Plugin
-) : FlowEventListener(mainScope, plugin) {
+) : FlowEventListener(
+    mainScope = mainScope,
+    plugin = plugin,
+    loggerName = "AspeKt-PvpGuard"
+) {
 
     private fun isForbidden(source: HarmSource, culprit: Entity, victim: Player): Boolean {
         val attackerId = findCulpritUseCase.invoke(culprit.toHarmOrigin(), Bukkit.getCurrentTick()) ?: return false
