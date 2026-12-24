@@ -83,6 +83,10 @@ internal class ExposedEconomyRepository(
             if (currencies.isEmpty()) {
                 error { "#updateCurrencies you didn't setup any currencies! Economy may break!" }
             }
+            val uniqueCurrencies = currencies.distinctBy(Currency::id)
+            if (uniqueCurrencies.size != currencies.size) {
+                error { "#updateCurrencies the first of each repeated id is used: ${currencies.map(Currency::id)}" }
+            }
             if (nonExistingCurrencies.isNotEmpty()) {
                 newSuspendedTransaction(db = currentDatabase()) {
                     CurrencyTable.deleteWhere { CurrencyTable.id inList nonExistingCurrencies }
@@ -90,7 +94,7 @@ internal class ExposedEconomyRepository(
                 }
             }
             newSuspendedTransaction(db = currentDatabase()) {
-                currencies.forEach { currency ->
+                uniqueCurrencies.forEach { currency ->
                     if (existingCurrencies.any { existingCurrency -> currency.id == existingCurrency.id }) {
                         CurrencyTable.update(where = { CurrencyTable.id eq currency.id }) { statement ->
                             statement[CurrencyTable.name] = currency.name
