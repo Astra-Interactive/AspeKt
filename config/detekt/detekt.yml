@@ -1,0 +1,35 @@
+style:
+  ForbiddenImport/bukkit:
+    active: true
+    forbiddenImports:
+      - value: 'org.bukkit.scheduler.*'
+        reason: 'The Bukkit scheduler is ruled out: use coroutines on the CoreModule scopes.'
+      - value: 'org.bukkit.permissions.PermissionAttachment'
+        reason: 'PermissionAttachment is ruled out: use LuckPerms behind an interface of the module.'
+  ForbiddenMethodCall/bukkit:
+    active: true
+    methods:
+      - value: 'org.bukkit.scheduler.BukkitScheduler.runTask'
+        reason: 'The Bukkit scheduler is ruled out: use coroutines on the CoreModule scopes.'
+      - value: 'org.bukkit.scheduler.BukkitScheduler.runTaskAsynchronously'
+        reason: 'The Bukkit scheduler is ruled out: use coroutines on the CoreModule scopes.'
+      - value: 'org.bukkit.scheduler.BukkitScheduler.runTaskLater'
+        reason: 'The Bukkit scheduler is ruled out: use coroutines on the CoreModule scopes.'
+      - value: 'org.bukkit.scheduler.BukkitScheduler.runTaskLaterAsynchronously'
+        reason: 'The Bukkit scheduler is ruled out: use coroutines on the CoreModule scopes.'
+      - value: 'org.bukkit.scheduler.BukkitScheduler.runTaskTimer'
+        reason: 'The Bukkit scheduler is ruled out: use coroutines on the CoreModule scopes.'
+      - value: 'org.bukkit.scheduler.BukkitScheduler.runTaskTimerAsynchronously'
+        reason: 'The Bukkit scheduler is ruled out: use coroutines on the CoreModule scopes.'
+      - value: 'org.bukkit.scheduler.BukkitScheduler.scheduleSyncDelayedTask'
+        reason: 'The Bukkit scheduler is ruled out: use coroutines on the CoreModule scopes.'
+      - value: 'org.bukkit.scheduler.BukkitScheduler.scheduleSyncRepeatingTask'
+        reason: 'The Bukkit scheduler is ruled out: use coroutines on the CoreModule scopes.'
+      - value: 'org.bukkit.scheduler.BukkitScheduler.scheduleAsyncDelayedTask'
+        reason: 'The Bukkit scheduler is ruled out: use coroutines on the CoreModule scopes.'
+      - value: 'org.bukkit.scheduler.BukkitScheduler.scheduleAsyncRepeatingTask'
+        reason: 'The Bukkit scheduler is ruled out: use coroutines on the CoreModule scopes.'
+      - value: 'org.bukkit.scheduler.BukkitScheduler.callSyncMethod'
+        reason: 'The Bukkit scheduler is ruled out: use coroutines on the CoreModule scopes.'
+      - value: 'org.bukkit.permissions.Permissible.addAttachment'
+        reason: 'PermissionAttachment is ruled out: use LuckPerms behind an interface of the module.'
