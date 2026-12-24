@@ -20,6 +20,7 @@ class DuelModule(
         pvpGuardModule = pvpGuardModule
     )
     private val duelEventModule = DuelEventModule(
+        coreModule = coreModule,
         bukkitCoreModule = bukkitCoreModule,
         duelDataModule = duelDataModule,
         duelUseCaseModule = duelUseCaseModule

@@ -16,6 +16,7 @@ internal class FakeArenaTransfer(
     val failingIds = mutableSetOf<PlayerId>()
     val entered = mutableListOf<PlayerId>()
     val released = mutableListOf<Release>()
+    var duringRelease: (PlayerId) -> Unit = {}
 
     override fun enter(fighter: Fighter, arena: Arena, rules: DuelConfiguration.Start): Boolean {
         val isEntered = fighter.id !in refusedIds
@@ -25,6 +26,7 @@ internal class FakeArenaTransfer(
 
     override fun release(id: PlayerId, reason: ReleaseReason): Boolean {
         check(id !in failingIds) { "The release fails: ${id.uuid}" }
+        duringRelease.invoke(id)
         released += Release(
             id = id,
             reason = reason,
