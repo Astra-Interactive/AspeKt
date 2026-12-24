@@ -2,6 +2,22 @@
 
 The project's own decisions. On these points this file wins over the shared documents in `.claude/docs`.
 
+## No crash at runtime
+
+The plugin must not crash at runtime. Check a value where it enters (config, saved file, command, event), return the
+failure, log it once with what was wrong, and keep the rest working.
+
+Creating a class with wrong values never throws. Production code, `init` blocks of models included, has no `require`,
+`requireNotNull`, `check`, `checkNotNull`, `error("...")`, `!!` or `throw`. The one exception is the exception type
+that a command framework expects from a converter or executor.
+
+This replaces two permissions of the shared documents:
+
+- `.claude/docs/architecture/arch-domain.kt.md`, first point: a type checks its invariant in an `init` block of
+  `require`, `requireNotNull`, `check` and `checkNotNull` calls.
+- `.claude/docs/lint/error-handling.kt.md`, "Choosing the failure type": a programmer error or broken invariant
+  throws.
+
 ## Threads and delays
 
 Run server-thread work and every delay on Kotlin coroutines, in place of the Bukkit scheduler (`Runnable`,
@@ -26,9 +42,9 @@ Receive an event with AstraLibs `flowEvent` on the Bukkit main dispatcher (`disp
 - Catch failures per event: an exception that escapes ends the collection.
 - A handler that cancels or changes the event follows `flowEvent` with no operator that has a buffer of its own
   (`merge`, `buffer`, `flowOn`, `shareIn`), because a buffered event can reach the handler too late.
-- Such a handler needs AstraLibs 3.53.0, which is not released yet (the version in use is `minecraft-astralibs`
-  in `gradle/libs.versions.toml`). On an earlier version the event can arrive too late when it is fired from
-  inside another coroutine.
+- Such a handler does not suspend before it cancels or changes the event. An event of the same flow that the
+  collector fires itself, or that arrives while the collector is suspended (after the cancel too), waits in a queue
+  and is handled when it can no longer be cancelled.
 
 `.claude/docs/lint/no-callbacks.kt.md` asks for a plain `Listener` for a handler that cancels or changes an
 event. The project decision applies here: such a handler uses `flowEvent` too.
