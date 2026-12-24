@@ -9,6 +9,7 @@ import org.bukkit.event.player.PlayerInteractEvent
 import org.bukkit.inventory.ItemStack
 import ru.astrainteractive.aspekt.module.autocrop.model.AutoCropConfiguration
 import ru.astrainteractive.aspekt.module.autocrop.util.applyHoeDamage
+import ru.astrainteractive.aspekt.module.autocrop.util.dropAmountsOrNull
 import ru.astrainteractive.aspekt.module.autocrop.util.hoeRadius
 import ru.astrainteractive.aspekt.module.autocrop.util.relativeBlocks
 import ru.astrainteractive.aspekt.module.autocrop.util.toCropMaterial
@@ -16,15 +17,25 @@ import ru.astrainteractive.aspekt.module.autocrop.util.toCropSeedMaterial
 import ru.astrainteractive.astralibs.event.EventListener
 import ru.astrainteractive.klibs.kstorage.api.CachedKrate
 import ru.astrainteractive.klibs.kstorage.api.getValue
-import kotlin.random.Random
+import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
+import ru.astrainteractive.klibs.mikro.core.logging.Logger
 
 internal class AutoCropEvent(
     pluginConfig: CachedKrate<AutoCropConfiguration>,
     private val cropDupeController: CropDupeController
-) : EventListener {
+) : EventListener, Logger by JUtiltLogger("AspeKt-AutoCropEvent") {
     private val autoCropConfig by pluginConfig
 
-    private fun harvestCrop(block: Block, hoeItemStack: ItemStack?) {
+    private fun isRipeCrop(block: Block): Boolean {
+        val crop = (block.blockData as? Ageable) ?: return false
+        return crop.age == crop.maximumAge && crop.material.toCropMaterial() != null
+    }
+
+    private fun harvestCrop(
+        block: Block,
+        hoeItemStack: ItemStack?,
+        dropAmounts: IntRange
+    ) {
         if (block.type == Material.AIR) return
         val clickedCrop = (block.blockData as? Ageable) ?: return
 
@@ -36,11 +47,12 @@ internal class AutoCropEvent(
 
         val amount = when {
             cropDupeController.isDupingAtLocation(block.location) -> 1
-            else -> Random.Default.nextInt(autoCropConfig.min, autoCropConfig.max)
+            else -> dropAmounts.random()
         }
 
         clickedCrop.age = 0
         block.setBlockData(clickedCrop, true)
+        if (amount == 0) return
         val location = block.location
         val cropItemStack = ItemStack(cropMaterial, amount)
         location.world.dropItemNaturally(location, cropItemStack)
@@ -60,10 +72,22 @@ internal class AutoCropEvent(
         val hoeMaybe = e.player.inventory.itemInMainHand
         val radius = hoeMaybe.hoeRadius()
         val hoeItemStack = hoeMaybe.takeIf { radius > 1 }
-        clickedBlock
-            .relativeBlocks(radius)
-            .forEach { block ->
-                harvestCrop(block, hoeItemStack)
+        val blocks = clickedBlock.relativeBlocks(radius)
+        val dropAmounts = autoCropConfig.dropAmountsOrNull()
+        if (dropAmounts == null) {
+            if (blocks.none(::isRipeCrop)) return
+            error {
+                "#onCropInteract crops are not harvested: min ${autoCropConfig.min} and max ${autoCropConfig.max} " +
+                    "are not a range of drop amounts"
             }
+            return
+        }
+        blocks.forEach { block ->
+            harvestCrop(
+                block = block,
+                hoeItemStack = hoeItemStack,
+                dropAmounts = dropAmounts
+            )
+        }
     }
 }
