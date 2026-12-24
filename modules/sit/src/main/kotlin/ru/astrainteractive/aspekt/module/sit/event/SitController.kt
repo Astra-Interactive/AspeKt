@@ -4,18 +4,19 @@ import org.bukkit.Location
 import org.bukkit.Material
 import org.bukkit.block.BlockFace
 import org.bukkit.entity.ArmorStand
-import org.bukkit.entity.EntityType
 import org.bukkit.entity.Player
 import ru.astrainteractive.aspekt.core.plugin.model.PluginTranslation
 import ru.astrainteractive.aspekt.module.sit.model.SitConfiguration
 import ru.astrainteractive.astralibs.server.util.asKAudience
 import ru.astrainteractive.klibs.kstorage.api.CachedKrate
 import ru.astrainteractive.klibs.kstorage.api.getValue
+import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
+import ru.astrainteractive.klibs.mikro.core.logging.Logger
 
 internal class SitController(
     sitKrate: CachedKrate<SitConfiguration>,
     translation: CachedKrate<PluginTranslation>
-) {
+) : Logger by JUtiltLogger("AspeKt-SitController") {
     private val translation by translation
     private val sitConfig by sitKrate
 
@@ -38,6 +39,10 @@ internal class SitController(
         )
     ) {
         if (!sitConfig.isEnabled) return
+        if (!location.isWorldLoaded) {
+            error { "#toggleSitPlayer ${player.name} can't sit: the location has no loaded world" }
+            return
+        }
         if (isFilledWithSolidBlocks(location)) {
             player.asKAudience().sendMessage(translation.sit.insideBlock)
             return
@@ -62,8 +67,7 @@ internal class SitController(
             return
         }
         // Создаем стул
-        val spawnedChair = location.world?.spawnEntity(locationWithOffset, EntityType.ARMOR_STAND)
-        val chair = (spawnedChair ?: error("Could not spawn a chair: the location has no world")) as ArmorStand
+        val chair = location.world.spawn(locationWithOffset, ArmorStand::class.java)
         chair.setGravity(false)
         chair.isVisible = false
         chair.isInvulnerable = false
