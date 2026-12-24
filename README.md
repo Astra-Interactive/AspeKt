@@ -318,6 +318,72 @@ Text supports legacy `&` codes and `&#RRGGBB` hex colors.
 
 ---
 
+### 📅 Gathering
+
+> **Platform:** Paper
+
+Weekly gatherings: players are told in advance, and while a gathering runs everyone sees a boss bar with the time left. A gathering starts by its schedule or by a command.
+
+| Command                            | Permission                | Description                                                                |
+|------------------------------------|---------------------------|----------------------------------------------------------------------------|
+| `/gathering`                       | —                         | What runs now, how much time is left, and when the next gathering is       |
+| `/gathering start <id> [duration]` | `aspekt.gathering.manage` | Start a gathering by hand; without a duration the one of the file is taken |
+| `/gathering stop`                  | `aspekt.gathering.manage` | Stop the running gathering                                                 |
+
+**Config** (`gathering.yml`) — the module **ships disabled**; set `is_enabled: true` to start. The keys are filled in with these defaults when the module is first enabled; after that the plugin never rewrites the file, so your comments stay:
+
+```yaml
+is_enabled: false
+tick_interval: 1s              # How often the bar and the schedule are updated, from 1s to 1m
+missed_after: 1m               # A message that is later than this is a missed one (the server was down)
+missed_announcements: SINGLE   # SINGLE — one message with the real time left | SKIP — stay silent
+missed_announcements_wait_for_players: true # Hold a missed message until somebody is online
+start_message: true            # Tell everyone when a gathering starts
+end_message: false             # Tell everyone when a gathering ends
+restart_after_stop: false      # true — stopping an early start keeps the scheduled start of the same day
+early_start: OWN_DURATION      # OWN_DURATION — an early start lasts its own duration | SCHEDULED_END — until the scheduled end
+early_start_window: 3h         # A start by hand this long before the schedule counts as the scheduled one;
+                               #   an earlier one counts too if it is to last until the scheduled start
+manual_overlap: REFUSE         # A start by hand that would overlap another scheduled gathering:
+                               #   REFUSE — is refused
+                               #   SKIP_SCHEDULED — wins, the scheduled one does not start
+                               #   REPLACE — runs until the scheduled one starts and takes its place, the bar counts to that moment
+time_format: "HH:mm"           # A start that is today
+date_time_format: "dd.MM HH:mm" # A start on another day
+gatherings: {}
+```
+
+**A gathering**, here every Sunday from 20:00 to 22:00 Moscow time:
+
+```yaml
+gatherings:
+  sunday:                      # The id for the commands: latin letters, digits, _ - . +
+    name: "Воскресный вечер"
+    bar_text: "&6Воскресный вечер: &fобход улицы, осталось &6%time%" # %time% and %name%
+    bar_color: BLUE            # PINK | BLUE | RED | GREEN | YELLOW | PURPLE | WHITE
+    bar_style: PROGRESS        # PROGRESS | NOTCHED_6 | NOTCHED_10 | NOTCHED_12 | NOTCHED_20
+    bar_drains: true           # false — the bar stays full
+    duration: 2h               # From 1s, shorter than 7 days
+    schedule:                  # Leave it out for a gathering that is only started by hand
+      day: SUNDAY
+      time: "20:00"
+      time_zone: Europe/Moscow
+    announce_before: [1d, 1h, 10m] # [] — no messages in advance
+```
+
+`name`, `bar_text` and `duration` are required. `name` and `bar_text` may be a map of language codes, as in [Localization](#localization); the other messages are in the `gathering` section of `translations.yml`.
+
+**Mechanics:**
+
+- A restart does not repeat a message and does not lose a running gathering: it goes on with the time that is left. The state is in `.temp/gathering.json`.
+- A server that comes up in the middle of a scheduled gathering starts it at once, until its scheduled end.
+- One gathering runs at a time. A scheduled one whose start is covered by the running one is skipped (`manual_overlap: REPLACE` is the exception for a start by hand): it is not announced and `/gathering` does not show it as the next one. When the running one ends or is stopped before that start, the messages go on as usual. Give scheduled gatherings times that do not overlap: until the first one starts, the second one is announced too; when the file is loaded, the console names every overlapping pair.
+- A stopped gathering does not start again on the same day if it was started by the schedule or by hand with the start counted as the scheduled one (the reply says so); `restart_after_stop` changes that for an early start. After a start by hand that was not counted the scheduled one starts as usual.
+- `/aesreload` applies the whole file, the duration too: the end is counted again from the start. A duration given in the command is kept. A running gathering that was removed from the file ends.
+- A gathering with a wrong value is skipped and the reason is in the console; the others go on. If it was already running, it goes on without the bar until the value is fixed. While the file itself cannot be read, nothing starts and no bar is shown. A file the plugin may only read works too, the missing keys are just not filled in.
+
+---
+
 ### 📦 InventorySort
 
 > **Platform:** Paper
