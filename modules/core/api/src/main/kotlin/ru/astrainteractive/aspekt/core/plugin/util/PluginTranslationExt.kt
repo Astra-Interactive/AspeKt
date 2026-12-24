@@ -135,6 +135,27 @@ fun PluginTranslation.MoneyDrop.pickedUp(amount: Number): LocalizableComponent {
     return pickedUp.replace("{AMOUNT}", DecimalFormat("0.00").format(amount))
 }
 
+private fun PluginTranslation.NewBee.period(newBeeDuration: Duration): LocalizableComponent {
+    return newBeeDuration.toComponents { wholeMinutes, seconds, _ ->
+        if (seconds == 0) {
+            minutes.replace("%minutes%", wholeMinutes.toString())
+        } else {
+            minutesAndSeconds.replaceAll(
+                PlaceholderReplacement.plain("%minutes%", wholeMinutes.toString()),
+                PlaceholderReplacement.plain("%seconds%", seconds.toString())
+            )
+        }
+    }
+}
+
+fun PluginTranslation.NewBee.welcomeBack(newBeeDuration: Duration): LocalizableComponent {
+    return welcomeBack.replace("%duration%", period(newBeeDuration))
+}
+
+fun PluginTranslation.NewBee.welcomeOther(newBeeDuration: Duration): LocalizableComponent {
+    return welcomeOther.replace("%duration%", period(newBeeDuration))
+}
+
 fun PluginTranslation.Claim.actionBlocked(action: String): LocalizableComponent {
     return actionBlocked.replace("%action%", action)
 }
