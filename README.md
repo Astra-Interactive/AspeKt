@@ -371,7 +371,7 @@ gatherings:
     announce_before: [1d, 1h, 10m] # [] — no messages in advance
 ```
 
-`name`, `bar_text` and `duration` are required. `name` and `bar_text` may be a map of language codes, as in [Localization](#localization); the other messages are in the `gathering` section of `translations.yml`.
+`name`, `bar_text` and `duration` are required. `name` and `bar_text` may be a map of language codes, as in [Localization](#localization). The bar is one for everyone, so its text is in one language, the first one of the map; the other messages are in the `gathering` section of `translations.yml`.
 
 **Mechanics:**
 

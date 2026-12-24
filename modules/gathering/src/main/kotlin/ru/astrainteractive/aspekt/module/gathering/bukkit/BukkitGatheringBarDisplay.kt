@@ -9,13 +9,13 @@ import ru.astrainteractive.aspekt.module.gathering.model.GatheringBar
 import ru.astrainteractive.aspekt.module.gathering.model.GatheringBarColor
 import ru.astrainteractive.aspekt.module.gathering.model.GatheringBarStyle
 import ru.astrainteractive.klibs.mikro.core.dispatchers.KotlinDispatchers
+import java.util.Locale
 import java.util.UUID
 
 internal class BukkitGatheringBarDisplay(
     private val dispatchers: KotlinDispatchers
 ) : GatheringBarDisplay {
-    private val bossBarByPlayer = mutableMapOf<UUID, BossBar>()
-    private var currentBar: GatheringBar? = null
+    private var bossBar: BossBar? = null
 
     private fun GatheringBarColor.toBossBarColor(): BossBar.Color {
         return when (this) {
@@ -39,45 +39,45 @@ internal class BukkitGatheringBarDisplay(
         }
     }
 
-    private fun updateBossBar(player: Player, bar: GatheringBar) {
-        val title = bar.text.toComponent(player.locale())
-        val color = bar.color.toBossBarColor()
-        val overlay = bar.style.toBossBarOverlay()
-        val bossBar = bossBarByPlayer.getOrPut(player.uniqueId) {
-            BossBar.bossBar(
-                title,
-                bar.progress,
-                color,
-                overlay
-            )
-        }
-        bossBar.name(title)
-            .progress(bar.progress)
-            .color(color)
-            .overlay(overlay)
-        player.showBossBar(bossBar)
-    }
-
     override fun showTo(player: UUID) {
-        val bar = currentBar ?: return
-        Bukkit.getPlayer(player)?.let { online -> updateBossBar(online, bar) }
+        val shown = bossBar ?: return
+        Bukkit.getPlayer(player)?.showBossBar(shown)
     }
 
     override fun forget(player: UUID) {
-        bossBarByPlayer.remove(player)
+        val shown = bossBar ?: return
+        shown.viewers()
+            .filterIsInstance<Player>()
+            .filter { viewer -> viewer.uniqueId == player }
+            .forEach { viewer -> viewer.hideBossBar(shown) }
     }
 
     override fun clear() {
-        currentBar = null
-        bossBarByPlayer.forEach { entry -> Bukkit.getPlayer(entry.key)?.hideBossBar(entry.value) }
-        bossBarByPlayer.clear()
+        val shown = bossBar ?: return
+        bossBar = null
+        shown.viewers()
+            .filterIsInstance<Player>()
+            .forEach { viewer -> viewer.hideBossBar(shown) }
     }
 
     override suspend fun show(bar: GatheringBar) {
         withContext(dispatchers.Main) {
             if (!Bukkit.isPrimaryThread()) return@withContext
-            currentBar = bar
-            Bukkit.getOnlinePlayers().forEach { player -> updateBossBar(player, bar) }
+            val title = bar.text.toComponent(Locale.ROOT)
+            val color = bar.color.toBossBarColor()
+            val overlay = bar.style.toBossBarOverlay()
+            val shown = bossBar ?: BossBar.bossBar(
+                title,
+                bar.progress,
+                color,
+                overlay
+            )
+            bossBar = shown
+            shown.name(title)
+                .progress(bar.progress)
+                .color(color)
+                .overlay(overlay)
+            Bukkit.getOnlinePlayers().forEach { player -> player.showBossBar(shown) }
         }
     }
 
