@@ -3,6 +3,7 @@
 package ru.astrainteractive.aspekt.module.claims.api.krate
 
 import kotlinx.serialization.StringFormat
+import ru.astrainteractive.aspekt.core.util.keepBrokenCopy
 import ru.astrainteractive.aspekt.module.claims.api.model.ClaimData
 import ru.astrainteractive.astralibs.util.parse
 import ru.astrainteractive.astralibs.util.writeIntoFile
@@ -21,6 +22,7 @@ class ClaimKrate(
 ) : StateFlowSuspendMutableKrate<ClaimData> by DefaultStateFlowSuspendMutableKrate(
     factory = { ClaimData(ownerUUID) },
     saver = { value ->
+        stringFormat.keepBrokenCopy<ClaimData>(file)
         stringFormat.writeIntoFile(value, file)
     },
     loader = {
