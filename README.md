@@ -39,7 +39,7 @@ These plugins are **optional** on Paper. AspeKt integrates with them when presen
 | **Vault**        | All money features (MoneyDrop, ChatGame, MoneyAdvancements, PlaytimeReward, menu prices) pay through the server's default Vault economy |
 | **EssentialsX**  | Economy fallback when no Vault economy is registered; powers `/rtpbypass`                                                               |
 | **packetevents** | Required for the AntiSwear packet-level chat filter — without it no filtering happens                                                   |
-| **LuckPerms**    | On Forge/NeoForge, required for permission checks on non-op players (fallback: op level 4). On Paper any permission plugin works        |
+| **LuckPerms**    | On Forge/NeoForge, required for permission checks on non-op players (fallback: op level 4). On Paper required for the NewBee permissions; for everything else any permission plugin works |
 
 > Money features require an economy provider (a Vault-compatible economy or EssentialsX) to actually pay players. A built-in multi-currency economy module (`/ekon`) exists in the codebase but is not enabled in current builds.
 
@@ -249,8 +249,10 @@ is_join_message_enabled: true  # Tell a new player about it in chat on every joi
 **Mechanics:**
 
 - Playtime is the vanilla play time statistic, so only time spent on the server counts.
-- The permissions end by themselves while the player is online; no rejoin is needed.
-- They are never saved by the permission plugin, and are removed when the module is disabled.
+- The permissions are given through **LuckPerms**, which is required for this module. Without it nothing is given, no chat line is sent, and an error in the server log says so.
+- They are temporary, in-memory LuckPerms nodes: LuckPerms never saves them and ends them by itself while the player is online; no rejoin is needed. The same permission given by an administrator to the player or to a group is not touched.
+- The time left is calculated from the playtime on join and on `/aesreload`, and then runs by the clock. The playtime grows slower during server lag or on the death screen, so the permissions can end early in that session; the rest is given on the next join.
+- They are taken back when the player quits, and when the module or the plugin is disabled. `/aesreload` applies a changed list or duration to online players.
 - Take the listed permissions away from the default group, otherwise every player keeps them.
 - Wrong values are reported in the server log: a `newbee_duration` below one minute is replaced by the default, and a blank entry of `permissions` is skipped. An empty list grants nothing and sends no chat line.
 - When a value cannot be read (for example `newbee_duration: abc`), at start or on reload, new players get no permissions and no chat line, and the permissions already given are taken back. The reason is in the server log, the file stays as it is, and a file with the defaults is written next to it as `newbee.default.yml`.

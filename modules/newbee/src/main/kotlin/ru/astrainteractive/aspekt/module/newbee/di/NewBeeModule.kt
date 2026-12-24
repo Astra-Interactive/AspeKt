@@ -2,12 +2,13 @@ package ru.astrainteractive.aspekt.module.newbee.di
 
 import ru.astrainteractive.aspekt.core.di.BukkitCoreModule
 import ru.astrainteractive.aspekt.core.di.CoreModule
-import ru.astrainteractive.aspekt.module.newbee.bukkit.BukkitNewBeePermission
+import ru.astrainteractive.aspekt.module.newbee.bukkit.LuckPermsNewBeePermission
 import ru.astrainteractive.aspekt.module.newbee.event.NewBeeEventListener
 import ru.astrainteractive.aspekt.module.newbee.krate.NewBeeConfigurationKrate
 import ru.astrainteractive.aspekt.module.newbee.usecase.RefreshNewBeePermissionsUseCase
 import ru.astrainteractive.aspekt.module.newbee.util.playDuration
 import ru.astrainteractive.astralibs.lifecycle.Lifecycle
+import ru.astrainteractive.astralibs.server.permission.LuckPermsProvider
 import java.io.File
 
 class NewBeeModule(
@@ -19,7 +20,7 @@ class NewBeeModule(
         stringFormat = coreModule.yamlFormat
     )
 
-    private val newBeePermission = BukkitNewBeePermission(plugin = bukkitCoreModule.plugin)
+    private val newBeePermission = LuckPermsNewBeePermission(luckPermsProvider = LuckPermsProvider.Default)
 
     private val refreshNewBeePermissionsUseCase = RefreshNewBeePermissionsUseCase(
         configurationKrate = configurationKrate,
@@ -29,6 +30,8 @@ class NewBeeModule(
     private val newBeeEventListener = NewBeeEventListener(
         configurationKrate = configurationKrate,
         translationKrate = coreModule.translationKrate,
+        mainScope = coreModule.mainScope,
+        plugin = bukkitCoreModule.plugin,
         refreshNewBeePermissionsUseCase = refreshNewBeePermissionsUseCase,
         newBeePermission = newBeePermission
     )
@@ -36,7 +39,8 @@ class NewBeeModule(
     @Suppress("TrivialLambdaReference")
     val lifecycle: Lifecycle = Lifecycle.Lambda(
         onEnable = {
-            newBeeEventListener.onEnable(bukkitCoreModule.plugin)
+            newBeePermission.revokeAll()
+            newBeeEventListener.onEnable()
             refreshOnlinePlayers()
         },
         onReload = {

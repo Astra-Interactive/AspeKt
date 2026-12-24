@@ -12,6 +12,7 @@ linter {
 }
 
 dependencies {
+    compileOnly(libs.minecraft.luckperms)
     compileOnly(libs.minecraft.paper.api)
 
     implementation(libs.klibs.kstorage)
@@ -28,5 +29,6 @@ dependencies {
     implementation(projects.modules.core.api)
     implementation(projects.modules.core.bukkit)
 
+    testImplementation(libs.minecraft.luckperms)
     testImplementation(libs.tests.kotlin.test)
 }

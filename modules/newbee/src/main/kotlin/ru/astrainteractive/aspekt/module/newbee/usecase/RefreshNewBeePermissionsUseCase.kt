@@ -15,12 +15,12 @@ internal class RefreshNewBeePermissionsUseCase(
 ) {
     private val configuration by configurationKrate
 
-    operator fun invoke(playerUuid: UUID, playDuration: Duration) {
+    operator fun invoke(playerUuid: UUID, playDuration: Duration): Boolean {
         if (!configuration.isPermitted(playDuration)) {
             newBeePermission.revoke(playerUuid)
-            return
+            return false
         }
-        newBeePermission.grant(
+        return newBeePermission.grant(
             playerUuid = playerUuid,
             permissions = configuration.permissions,
             duration = configuration.timeLeft(playDuration)

@@ -12,8 +12,6 @@ import ru.astrainteractive.klibs.kstorage.api.impl.DefaultMutableKrate
 import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
 import java.io.File
 
-private val logger = JUtiltLogger("AspeKt-NewBeeConfigurationKrate")
-
 internal class NewBeeConfigurationKrate(
     file: File,
     stringFormat: StringFormat
@@ -43,4 +41,8 @@ internal class NewBeeConfigurationKrate(
                 )
             }
     }
-).asCachedKrate()
+).asCachedKrate() {
+    companion object {
+        private val logger = JUtiltLogger("AspeKt-NewBeeConfigurationKrate")
+    }
+}
