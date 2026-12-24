@@ -229,20 +229,33 @@ Answers are case-insensitive; multi-word answers work without quotes. The reward
 
 ---
 
-### 🛡️ NewBee (New Player Protection)
+### 🐣 NewBee (New Player Permissions)
 
 > **Platform:** Paper
 
-Gives newly-joined players a temporary protection shield for their first **50 minutes** of total playtime.
+Gives new players extra permissions until they have played for the configured time. By default they can use `/back` of **EssentialsX** to return to the place of their death during their first hour.
+
+**Config** (`newbee.yml`):
+
+```yaml
+is_enabled: true
+newbee_duration: "0d1h"        # Playtime during which a player is new (duration string, at least 1m)
+permissions:                   # Permissions held during that time
+  - "essentials.back"
+  - "essentials.back.ondeath"
+is_join_message_enabled: true  # Tell a new player about it in chat on every join
+```
 
 **Mechanics:**
 
-- While protected, the player receives **Regeneration, Absorption III, Haste IV and Fire Resistance V** for the remaining shield time.
-- All incoming damage is reduced to **70%** of normal.
-- The buff effects are stripped immediately if the protected player deals or receives PvP damage.
-- A title and message are shown on join and respawn while the shield is active.
-
-No configuration file — timings and effects are defined in code.
+- Playtime is the vanilla play time statistic, so only time spent on the server counts.
+- The permissions end by themselves while the player is online; no rejoin is needed.
+- They are never saved by the permission plugin, and are removed when the module is disabled.
+- Take the listed permissions away from the default group, otherwise every player keeps them.
+- Wrong values are reported in the server log: a `newbee_duration` below one minute is replaced by the default, and a blank entry of `permissions` is skipped. An empty list grants nothing and sends no chat line.
+- When a value cannot be read (for example `newbee_duration: abc`), at start or on reload, new players get no permissions and no chat line, and the permissions already given are taken back. The reason is in the server log, the file stays as it is, and a file with the defaults is written next to it as `newbee.default.yml`.
+- When the file is not valid YAML (for example a missing bracket), the module is off. `is_enabled` is `false` by default.
+- The chat line is in `translations.yml`, section `newbee`: `welcome_back_permissions` when the list has both `essentials.back` and `essentials.back.ondeath`, `welcome_other_permissions` for any other list. `%duration%` is `newbee_duration`, written with `duration_minutes`, or with `duration_minutes_seconds` when it does not end on a whole minute.
 
 ---
 
