@@ -130,7 +130,7 @@ internal class ForgeClaimEvent(
                         flag = ChunkFlag.ALLOW_EXPLODE
                     )
                 }
-                .any()
+                .contains(true)
             if (isCancelled && e is ExplosionEvent.Detonate) {
                 e.affectedBlocks.clear()
                 e.affectedEntities.clear()
