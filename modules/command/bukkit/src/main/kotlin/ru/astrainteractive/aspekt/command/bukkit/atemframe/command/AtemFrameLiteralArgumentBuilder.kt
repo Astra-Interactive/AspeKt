@@ -22,9 +22,7 @@ internal class AtemFrameLiteralArgumentBuilder(
         isFixed: Boolean = false,
         radius: Double = 20.0
     ) {
-        val itemFrames = player.getLocation()
-            .asBukkitLocation()
-            .getNearbyEntitiesByType(ItemFrame::class.java, radius)
+        val itemFrames = player.getLocation().asBukkitLocation().getNearbyEntitiesByType(ItemFrame::class.java, radius)
         player.sendMessage(
             Component.text(
                 "Params: isVisible: $isVisible; isFixed: $isFixed; radius: $radius; changed ${itemFrames.size} frames"
@@ -36,7 +34,7 @@ internal class AtemFrameLiteralArgumentBuilder(
         }
     }
 
-    fun create(): LiteralArgumentBuilder<Any> {
+    fun build(): LiteralArgumentBuilder<Any> {
         return with(multiplatformCommand) {
             command("atemframe") {
                 runs(commandExceptionHandler::onException) { ctx ->
@@ -49,10 +47,7 @@ internal class AtemFrameLiteralArgumentBuilder(
                 ) { isVisibleArg ->
                     runs(commandExceptionHandler::onException) { ctx ->
                         ctx.requirePermission(PluginPermission.ATEM_FRAME)
-                        execute(
-                            player = ctx.requirePlayer(),
-                            isVisible = ctx.requireArgument(isVisibleArg)
-                        )
+                        execute(player = ctx.requirePlayer(), isVisible = ctx.requireArgument(isVisibleArg))
                     }
                     argument(
                         "isFixed",

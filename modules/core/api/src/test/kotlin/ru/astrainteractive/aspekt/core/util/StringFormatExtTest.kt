@@ -21,10 +21,7 @@ class StringFormatExtTest {
     }
 
     private fun createKrate(): DefaultMutableKrate<StoredValue> {
-        return Json.krateOf<StoredValue>(
-            file = file,
-            factory = { DEFAULT_VALUE }
-        )
+        return Json.krateOf<StoredValue>(file = file, factory = { DEFAULT_VALUE })
     }
 
     private fun brokenSiblings(): List<File> {

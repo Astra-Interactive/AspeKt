@@ -16,10 +16,7 @@ internal class PapiIntegrationModule(
         get() = Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI")
 
     private val economyPlaceholderExtension: PlaceholderRegistration by lazy {
-        EconomyPlaceholderExtension(
-            repository = databaseModule.economyRepository,
-            scope = coreModule.ioScope
-        )
+        EconomyPlaceholderExtension(repository = databaseModule.economyRepository, scope = coreModule.ioScope)
     }
     val lifecycle: Lifecycle = Lifecycle.Lambda(
         onEnable = {

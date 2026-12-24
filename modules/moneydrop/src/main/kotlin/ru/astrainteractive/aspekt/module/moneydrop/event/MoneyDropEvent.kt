@@ -22,10 +22,11 @@ import ru.astrainteractive.klibs.kstorage.api.CachedKrate
 import ru.astrainteractive.klibs.kstorage.api.getValue
 import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
 import ru.astrainteractive.klibs.mikro.core.logging.Logger
+import ru.astrainteractive.klibs.mikro.core.util.tryCast
 
 internal class MoneyDropEvent(
     translationKrate: CachedKrate<PluginTranslation>,
-    val moneyDropController: MoneyDropController,
+    val moneyDropper: MoneyDropper,
     val currencyEconomyProviderFactory: CurrencyEconomyProviderFactory,
     val ioScope: CoroutineScope
 ) : EventListener,
@@ -42,20 +43,20 @@ internal class MoneyDropEvent(
         ).filterIsInstance<Player>().firstOrNull() ?: return
         val entity = e.entity
         if (!entity.isDead) return
-        moneyDropController.tryDrop(entity.location, entity.type.name)
+        moneyDropper.tryDrop(entity.location, entity.type.name)
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
     fun playerPickUpEvent(e: EntityPickupItemEvent) {
-        val player = e.entity as? Player ?: return
+        val player = e.entity.tryCast<Player>() ?: return
         val item = e.item.itemStack
         val amount = e.item.itemStack.amount
-        if (!moneyDropController.isMoneyDropItem(item)) return
-        val money = moneyDropController.findMoneyAmount(item) ?: return
+        if (!moneyDropper.isMoneyDropItem(item)) return
+        val money = moneyDropper.findMoneyAmount(item) ?: return
         e.item.remove()
         e.isCancelled = true
         ioScope.launch {
-            val economyProvider = when (val currencyId = moneyDropController.findMoneyCurrency(item)) {
+            val economyProvider = when (val currencyId = moneyDropper.findMoneyCurrency(item)) {
                 null -> currencyEconomyProviderFactory.findDefault()
                 else -> currencyEconomyProviderFactory.findByCurrencyId(currencyId)
             }
@@ -66,42 +67,42 @@ internal class MoneyDropEvent(
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
     fun inventoryMoveEvent(e: InventoryMoveItemEvent) {
-        if (!moneyDropController.isMoneyDropItem(e.item)) return
+        if (!moneyDropper.isMoneyDropItem(e.item)) return
         e.isCancelled = true
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
     fun inventoryPickupItemEvent(e: InventoryPickupItemEvent) {
-        if (!moneyDropController.isMoneyDropItem(e.item.itemStack)) return
+        if (!moneyDropper.isMoneyDropItem(e.item.itemStack)) return
         e.isCancelled = true
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
     fun blockBreakEvent(e: BlockBreakEvent) {
         if (e.isCancelled) return
-        moneyDropController.tryDrop(e.block.location, e.block.type.name)
+        moneyDropper.tryDrop(e.block.location, e.block.type.name)
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
     fun blockPlaceEvent(e: BlockPlaceEvent) {
-        moneyDropController.recordLocation(e.blockPlaced.location, e.blockPlaced.type.name)
+        moneyDropper.recordLocation(e.blockPlaced.location, e.blockPlaced.type.name)
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
     fun blockPistonRetractEvent(e: BlockPistonRetractEvent) {
         e.blocks.plus(e.block).forEach { block ->
-            moneyDropController.recordLocation(block.location, block.type.name)
+            moneyDropper.recordLocation(block.location, block.type.name)
             val relative = block.getRelative(e.direction)
-            moneyDropController.recordLocation(relative.location, block.type.name)
+            moneyDropper.recordLocation(relative.location, block.type.name)
         }
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
     fun blockPistonExtendEvent(e: BlockPistonExtendEvent) {
         e.blocks.plus(e.block).forEach { block ->
-            moneyDropController.recordLocation(block.location, block.type.name)
+            moneyDropper.recordLocation(block.location, block.type.name)
             val relative = block.getRelative(e.direction)
-            moneyDropController.recordLocation(relative.location, block.type.name)
+            moneyDropper.recordLocation(relative.location, block.type.name)
         }
     }
 }

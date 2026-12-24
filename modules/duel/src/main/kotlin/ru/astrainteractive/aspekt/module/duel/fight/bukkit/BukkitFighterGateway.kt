@@ -20,13 +20,6 @@ internal class BukkitFighterGateway(
     private val ticketRepository: TicketRepository
 ) : FighterGateway {
 
-    private fun settle(player: Player) {
-        player.velocity = Vector()
-        player.fallDistance = 0f
-        player.fireTicks = 0
-        player.freezeTicks = 0
-    }
-
     override fun findObstacle(id: PlayerId): JoinObstacle? {
         val player = Bukkit.getPlayer(id.uuid) ?: return JoinObstacle.OFFLINE
         return when {
@@ -51,7 +44,10 @@ internal class BukkitFighterGateway(
         player.clearActiveItem()
         player.isGliding = false
         if (!player.teleport(destination, TeleportCause.UNKNOWN)) return false
-        settle(player)
+        player.velocity = Vector()
+        player.fallDistance = 0f
+        player.fireTicks = 0
+        player.freezeTicks = 0
         return true
     }
 

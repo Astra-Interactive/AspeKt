@@ -26,10 +26,7 @@ class JailModule(
         folder = coreModule.dataFolder.resolve("jail"),
         stringFormat = coreModule.yamlFormat
     )
-    private val jailCache: JailCache = InMemoryJailCache(
-        jailRepository = jailRepository,
-        scope = coreModule.ioScope
-    )
+    private val jailCache: JailCache = InMemoryJailCache(jailRepository = jailRepository, scope = coreModule.ioScope)
     private val freeInmateUseCase = FreeInmateUseCase(
         jailRepository = jailRepository,
         platformServer = coreModule.platformServer,

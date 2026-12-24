@@ -25,19 +25,23 @@ internal data class AnnouncementsConfiguration(
         @Serializable
         @SerialName("TEXT")
         data class Text(
+            @SerialName("text")
             override val text: LocalizedText,
         ) : Announcement
 
         @Serializable
         @SerialName("ACTION_BAR")
         data class ActionBar(
+            @SerialName("text")
             override val text: LocalizedText,
         ) : Announcement
 
         @Serializable
         @SerialName("BOSS_BAR")
         data class BossBar(
+            @SerialName("text")
             override val text: LocalizedText,
+            @SerialName("barColor")
             val barColor: BarColor = BarColor.BLUE,
             @SerialName("duration_seconds")
             val durationSeconds: Long = 5,

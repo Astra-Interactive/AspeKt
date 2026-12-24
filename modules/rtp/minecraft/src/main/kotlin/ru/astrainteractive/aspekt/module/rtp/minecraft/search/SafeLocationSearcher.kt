@@ -31,36 +31,36 @@ internal class SafeLocationSearcher(
     }
 
     @Suppress("LoopWithTooManyJumpStatements", "ReturnCount")
-    suspend fun findSafeLocation(level: ServerLevel, config: RtpConfig): RtpSearchResult {
+    suspend fun searchSafeLocation(level: ServerLevel, config: RtpConfig): RtpSearchResult {
         val worldName = level.levelData.tryCast<ServerLevelData>()?.levelName
         if (worldName == null) {
-            error { "#findSafeLocation could not get world name" }
+            error { "#searchSafeLocation could not get world name" }
             return RtpSearchResult.NotFound
         }
         if (!hasSearchArea(config)) return RtpSearchResult.NotFound
         repeat(config.maxRetryCount) { attempt ->
             val chunkX = SectionPos.blockToSectionCoord(Random.nextInt(config.minX, config.maxX))
             val chunkZ = SectionPos.blockToSectionCoord(Random.nextInt(config.minZ, config.maxZ))
-            info { "#findSafeLocation started finding chunk..." }
+            info { "#searchSafeLocation started finding chunk..." }
             val chunk = chunkLoader.loadToFull(
                 level,
                 chunkX,
                 chunkZ
             )
-            info { "#findSafeLocation chunk find finished: $chunk" }
+            info { "#searchSafeLocation chunk find finished: $chunk" }
             if (chunk == null) {
-                error { "#findSafeLocation could not load chunk. Attempt: ${attempt + 1}" }
+                error { "#searchSafeLocation could not load chunk. Attempt: ${attempt + 1}" }
                 yield()
                 return@repeat
             }
             if (hazardDetector.isHazardous(chunk, config.hazardNamespaces)) {
-                error { "#findSafeLocation chunk is hazardous. Attempt: ${attempt + 1}" }
+                error { "#searchSafeLocation chunk is hazardous. Attempt: ${attempt + 1}" }
                 yield()
                 return@repeat
             }
             yield()
 
-            info { "#findSafeLocation started finding safe location..." }
+            info { "#searchSafeLocation started finding safe location..." }
             val location = withContext(dispatchers.Main) {
                 columnScanner.findStandableLocation(
                     chunk = chunk,
@@ -69,7 +69,7 @@ internal class SafeLocationSearcher(
                     maxY = config.maxY,
                 )
             }
-            info { "#findSafeLocation safe location found: $location" }
+            info { "#searchSafeLocation safe location found: $location" }
             if (location != null) {
                 // Pre-generate & hold the destination area loaded before the teleport happens.
                 val isHazardous = destinationPreparer.prepare(
@@ -85,10 +85,10 @@ internal class SafeLocationSearcher(
                 return RtpSearchResult.Success(location)
             }
 
-            error { "#findSafeLocation could not find safe location. Attempt: ${attempt + 1}" }
+            error { "#searchSafeLocation could not find safe location. Attempt: ${attempt + 1}" }
             yield()
         }
-        error { "#findSafeLocation reached max retry count: ${config.maxRetryCount}" }
+        error { "#searchSafeLocation reached max retry count: ${config.maxRetryCount}" }
         return RtpSearchResult.MaxRetriesReached
     }
 }

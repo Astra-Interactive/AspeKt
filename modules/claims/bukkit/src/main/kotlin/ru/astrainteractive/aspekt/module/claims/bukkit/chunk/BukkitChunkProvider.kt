@@ -9,7 +9,7 @@ import ru.astrainteractive.astralibs.server.player.OnlineKPlayer
 import ru.astrainteractive.astralibs.server.util.asBukkitLocation
 
 internal class BukkitChunkProvider : ChunkProvider {
-    override fun findChunk(player: OnlineKPlayer): ClaimChunk {
+    override fun resolveChunk(player: OnlineKPlayer): ClaimChunk {
         return player.getLocation().asBukkitLocation().chunk.asClaimChunk()
     }
 }

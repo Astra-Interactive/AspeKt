@@ -16,7 +16,7 @@ internal class ReloadLiteralArgumentBuilder(
     private val commandExceptionHandler: CommandExceptionHandler
 ) {
     private val translation by translationKrate
-    fun create(): LiteralArgumentBuilder<Any> {
+    fun build(): LiteralArgumentBuilder<Any> {
         return with(multiplatformCommand) {
             command("aesreload") {
                 runs(commandExceptionHandler::onException) { ctx ->

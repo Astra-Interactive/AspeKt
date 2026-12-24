@@ -11,10 +11,7 @@ internal fun isChunkActionAllowed(
     claimData: ClaimData?,
     claimPlayer: ClaimPlayer?
 ): Boolean {
-    val chunkValue = claimChunk
-        ?.flags
-        ?.get(chunkFlag)
-        ?: true
+    val chunkValue = claimChunk?.flags?.get(chunkFlag) ?: true
     if (claimData == null) return chunkValue
     if (claimData.ownerUUID == claimPlayer?.uuid) return true
     if (claimData.members.map(ClaimPlayer::uuid).contains(claimPlayer?.uuid)) return true

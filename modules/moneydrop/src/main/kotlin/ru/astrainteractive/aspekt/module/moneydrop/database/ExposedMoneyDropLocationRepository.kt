@@ -49,12 +49,13 @@ internal class ExposedMoneyDropLocationRepository(
                                         .instant
                                         .greater(offset)
                                 }
-                        }.count() > 0
+                        }
+                        .count() > 0
                 }
             }
         }
             .propagateCancellationException()
-            .onFailure { throwable -> error(throwable) { "#isLocationExists -> ${throwable.message}" } }
+            .onFailure { t -> error(t) { "#isLocationExists -> ${t.message}" } }
             .getOrElse { false }
     }
 
@@ -75,8 +76,8 @@ internal class ExposedMoneyDropLocationRepository(
                     }
                 }
             }
-        }.propagateCancellationException().onFailure { throwable ->
-            error(throwable) { "#addLocation -> ${throwable.message}" }
+        }.propagateCancellationException().onFailure { t ->
+            error(t) { "#addLocation -> ${t.message}" }
         }
     }
 

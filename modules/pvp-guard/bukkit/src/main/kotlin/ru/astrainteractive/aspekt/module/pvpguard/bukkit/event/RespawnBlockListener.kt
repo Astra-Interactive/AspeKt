@@ -22,6 +22,7 @@ import ru.astrainteractive.aspekt.module.pvpguard.bukkit.util.isExplosionWithout
 import ru.astrainteractive.aspekt.module.pvpguard.bukkit.util.isRespawnBlock
 import ru.astrainteractive.aspekt.module.pvpguard.bukkit.util.selectPlayersAboard
 import ru.astrainteractive.aspekt.module.pvpguard.bukkit.util.willExplodeRespawnAnchor
+import ru.astrainteractive.klibs.mikro.core.util.tryCast
 
 internal class RespawnBlockListener(
     private val checkHarmForbiddenUseCase: CheckHarmForbiddenUseCase,
@@ -46,10 +47,7 @@ internal class RespawnBlockListener(
     }
 
     private fun saveUse(player: Player) {
-        val use = RespawnBlockUse(
-            playerId = PlayerId(player.uniqueId),
-            tick = Bukkit.getCurrentTick()
-        )
+        val use = RespawnBlockUse(playerId = PlayerId(player.uniqueId), tick = Bukkit.getCurrentTick())
         respawnBlockUseCache.saveLast(use)
     }
 
@@ -62,7 +60,7 @@ internal class RespawnBlockListener(
     }
 
     private fun onRespawnBlockExplosion(event: EntityDamageByBlockEvent) {
-        val victim = event.entity as? Player ?: return
+        val victim = event.entity.tryCast<Player>() ?: return
         val explodedType = event.damagerBlockState?.type ?: return
         if (!explodedType.isRespawnBlock()) return
         if (isForbidden(HarmSource.BED_AND_ANCHOR, victim)) event.isCancelled = true

@@ -37,7 +37,7 @@ internal class FileDuelConfigurationRepository(
     }
 
     override fun reload() {
-        val storedText = queuedTextFile.find()
+        val storedText = queuedTextFile.load()
         val configuration = storedText
             .mapCatching { text ->
                 if (text == null) DuelConfiguration() else stringFormat.decodeFromString<DuelConfiguration>(text)

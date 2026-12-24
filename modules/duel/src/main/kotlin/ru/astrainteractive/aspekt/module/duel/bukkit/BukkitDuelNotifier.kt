@@ -19,16 +19,17 @@ internal class BukkitDuelNotifier(
 ) : DuelNotifier {
     private val translation by translationKrate
 
-    private fun findName(id: PlayerId): String = Bukkit.getOfflinePlayer(id.uuid).name ?: id.uuid.toString()
+    private fun resolveName(id: PlayerId): String = Bukkit.getOfflinePlayer(id.uuid).name ?: id.uuid.toString()
 
-    private fun selectText(notice: DuelNotice): LocalizableComponent {
-        return when (notice) {
+    override fun send(id: PlayerId, notice: DuelNotice) {
+        val audience = Bukkit.getPlayer(id.uuid)?.asKAudience() ?: return
+        val text: LocalizableComponent = when (notice) {
             is DuelNotice.Countdown -> {
-                translation.duel.countdown(findName(notice.opponentId), notice.seconds)
+                translation.duel.countdown(resolveName(notice.opponentId), notice.seconds)
             }
 
-            is DuelNotice.Victory -> translation.duel.victory(findName(notice.opponentId))
-            is DuelNotice.Defeat -> translation.duel.defeat(findName(notice.opponentId))
+            is DuelNotice.Victory -> translation.duel.victory(resolveName(notice.opponentId))
+            is DuelNotice.Defeat -> translation.duel.defeat(resolveName(notice.opponentId))
             is DuelNotice.Refused -> translation.duel.selectObstacle(notice.obstacle)
             DuelNotice.Started -> translation.duel.started
             DuelNotice.Draw -> translation.duel.draw
@@ -37,9 +38,6 @@ internal class BukkitDuelNotifier(
             DuelNotice.QueueClosed -> translation.duel.queueClosed
             DuelNotice.CommandBlocked -> translation.duel.commandBlocked
         }
-    }
-
-    override fun send(id: PlayerId, notice: DuelNotice) {
-        Bukkit.getPlayer(id.uuid)?.asKAudience()?.sendMessage(selectText(notice))
+        audience.sendMessage(text)
     }
 }

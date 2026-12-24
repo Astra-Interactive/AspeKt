@@ -130,10 +130,7 @@ class DuelSessionListenerTest {
         assertFalse(isPlainTeleportCancelled)
         assertTrue(isPearlTeleportCancelled)
         val release = arenaTransfer.released.single()
-        val outcome = FightOutcome.Victory(
-            winner = PlayerId(OPPONENT_UUID),
-            loser = PlayerId(FIGHTER_UUID)
-        )
+        val outcome = FightOutcome.Victory(winner = PlayerId(OPPONENT_UUID), loser = PlayerId(FIGHTER_UUID))
         assertEquals(FightStage.Finished(outcome), release.fightAtRelease?.stage)
     }
 

@@ -3,8 +3,9 @@ package ru.astrainteractive.aspekt.module.sit.di
 import ru.astrainteractive.aspekt.core.di.BukkitCoreModule
 import ru.astrainteractive.aspekt.core.di.CoreModule
 import ru.astrainteractive.aspekt.core.util.krateOf
+import ru.astrainteractive.aspekt.module.sit.api.PlayerSeats
+import ru.astrainteractive.aspekt.module.sit.bukkit.BukkitPlayerSeats
 import ru.astrainteractive.aspekt.module.sit.command.di.SitCommandModule
-import ru.astrainteractive.aspekt.module.sit.event.SitController
 import ru.astrainteractive.aspekt.module.sit.event.SitEvent
 import ru.astrainteractive.aspekt.module.sit.model.SitConfiguration
 import ru.astrainteractive.astralibs.lifecycle.Lifecycle
@@ -16,24 +17,18 @@ class SitModule(
     bukkitCoreModule: BukkitCoreModule
 ) {
     private val sitConfigKrate = coreModule.yamlFormat
-        .krateOf(
-            file = resolveConfigurationFile(coreModule.dataFolder),
-            factory = ::SitConfiguration
-        )
+        .krateOf(file = resolveConfigurationFile(coreModule.dataFolder), factory = ::SitConfiguration)
         .asCachedMutableKrate()
-    private val sitController: SitController = SitController(
+    private val playerSeats: PlayerSeats = BukkitPlayerSeats(
         sitKrate = sitConfigKrate,
         translation = coreModule.translationKrate
     )
 
-    private val sitEvent: SitEvent = SitEvent(
-        sitKrate = sitConfigKrate,
-        sitController = sitController
-    )
+    private val sitEvent: SitEvent = SitEvent(sitKrate = sitConfigKrate, playerSeats = playerSeats)
 
     private val sitCommandModule = SitCommandModule(
         bukkitCoreModule = bukkitCoreModule,
-        sitController = sitController,
+        playerSeats = playerSeats,
         coreModule = coreModule
     )
 
@@ -43,13 +38,13 @@ class SitModule(
             sitCommandModule.lifecycle.onEnable()
         },
         onReload = {
-            sitController.onDisable()
+            playerSeats.onDisable()
             sitConfigKrate.getValue()
         },
         onDisable = {
             sitCommandModule.lifecycle.onDisable()
             sitEvent.onDisable()
-            sitController.onDisable()
+            playerSeats.onDisable()
         }
     )
 

@@ -20,7 +20,7 @@ class TicketEffectsTest {
     )
 
     private fun ticketOf(shouldRemoveEffects: Boolean): FighterTicket {
-        return createTicket(
+        return buildTicket(
             arena = testArena(),
             returnPoint = testLocation(
                 x = 20.0,

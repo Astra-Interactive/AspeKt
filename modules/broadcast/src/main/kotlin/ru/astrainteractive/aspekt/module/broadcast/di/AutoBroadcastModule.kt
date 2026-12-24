@@ -14,10 +14,7 @@ import java.io.File
 class AutoBroadcastModule(coreModule: CoreModule) {
 
     private val announcementsConfigKrate = coreModule.yamlFormat
-        .krateOf(
-            file = resolveConfigurationFile(coreModule.dataFolder),
-            factory = ::AnnouncementsConfiguration
-        )
+        .krateOf(file = resolveConfigurationFile(coreModule.dataFolder), factory = ::AnnouncementsConfiguration)
         .asStateFlowMutableKrate()
 
     private val autoBroadcastServiceTask = AutoBroadcastServiceTask(

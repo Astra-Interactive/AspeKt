@@ -33,7 +33,7 @@ class MinecraftSafeLocationProvider(
         destinationPreparer = DestinationPreparer(chunkLoader)
     )
 
-    override suspend fun findLocation(ioScope: CoroutineScope, uuid: UUID): RtpSearchResult {
+    override suspend fun searchLocation(ioScope: CoroutineScope, uuid: UUID): RtpSearchResult {
         val player = MinecraftUtil.getOnlinePlayer(uuid) ?: return RtpSearchResult.NotFound
         val level = player.level().tryCast<ServerLevel>()
         if (level == null) {
@@ -44,10 +44,7 @@ class MinecraftSafeLocationProvider(
             uuid,
             ioScope
         ) {
-            searcher.findSafeLocation(
-                level = level,
-                config = rtpConfigKrate.cachedValue,
-            )
+            searcher.searchSafeLocation(level = level, config = rtpConfigKrate.cachedValue)
         }
     }
 

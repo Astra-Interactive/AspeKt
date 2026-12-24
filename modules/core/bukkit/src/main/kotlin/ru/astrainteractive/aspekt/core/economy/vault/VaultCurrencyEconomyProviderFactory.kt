@@ -29,7 +29,9 @@ internal class VaultCurrencyEconomyProviderFactory :
 
     override fun findDefault(): EconomyFacade? {
         return kotlin.runCatching {
-            Bukkit.getServer().servicesManager.getRegistration(Economy::class.java)
+            Bukkit.getServer()
+                .servicesManager
+                .getRegistration(Economy::class.java)
                 ?.provider
                 ?.let(::VaultEconomyFacade)
         }.getOrNull() ?: kotlin.runCatching {

@@ -49,10 +49,7 @@ internal class TpaCommandExecutor(
                 .sendMessage(translation.tpa.cantTpSelf)
             return
         }
-        tpaApi.tpaHere(
-            input.executorPlayer.uuid,
-            input.targetPlayer.uuid
-        )
+        tpaApi.tpaHere(input.executorPlayer.uuid, input.targetPlayer.uuid)
         input.executorPlayer
             .sendMessage(translation.tpa.requestSent)
         input.targetPlayer
@@ -65,10 +62,7 @@ internal class TpaCommandExecutor(
                 .sendMessage(translation.tpa.cantTpSelf)
             return
         }
-        tpaApi.tpa(
-            input.executorPlayer.uuid,
-            input.targetPlayer.uuid
-        )
+        tpaApi.tpa(input.executorPlayer.uuid, input.targetPlayer.uuid)
         input.executorPlayer
             .sendMessage(translation.tpa.requestSent)
         input.targetPlayer

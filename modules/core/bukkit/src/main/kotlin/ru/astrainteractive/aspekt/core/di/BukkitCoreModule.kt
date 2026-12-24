@@ -16,10 +16,7 @@ class BukkitCoreModule(
     private val eventListener = EventListener.Default()
     private val inventoryClickEventListener = DefaultInventoryClickEvent()
     val currencyEconomyProviderFactory: CurrencyEconomyProviderFactory = VaultCurrencyEconomyProviderFactory()
-    val commandRegistrarContext = PaperCommandRegistrarContext(
-        mainScope = mainScope,
-        plugin = plugin
-    )
+    val commandRegistrarContext = PaperCommandRegistrarContext(mainScope = mainScope, plugin = plugin)
 
     val lifecycle: Lifecycle = Lifecycle.Lambda(
         onEnable = {

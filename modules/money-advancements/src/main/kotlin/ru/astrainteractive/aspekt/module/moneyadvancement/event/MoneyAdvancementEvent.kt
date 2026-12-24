@@ -35,7 +35,7 @@ internal class MoneyAdvancementEvent(
     fun onAdvancement(e: PlayerAdvancementDoneEvent) {
         val economy = when (val currencyId = mAdvConfig.currencyId) {
             null -> currencyEconomyProviderFactory.findDefault()
-            else -> currencyEconomyProviderFactory.findByCurrencyId(currencyId)
+            else -> currencyEconomyProviderFactory.findByCurrencyId(currencyId.value)
         } ?: run {
             error { "#onAdvancement economy not found" }
             return

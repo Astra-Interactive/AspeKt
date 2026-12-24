@@ -15,9 +15,7 @@ class AspeKt : Plugin() {
         override val Main = BungeeMainDispatcher(this@AspeKt)
     }
     private val ioScope = CoroutineFeature.Default(dispatchers.IO)
-    private val proxyPingEventListener = ProxyPingEventListener(
-        onlineSimulator = OnlineSimulator(ioScope)
-    )
+    private val proxyPingEventListener = ProxyPingEventListener(onlineSimulator = OnlineSimulator(ioScope))
 
     override fun onEnable() {
         proxy.pluginManager.registerListener(this, proxyPingEventListener)

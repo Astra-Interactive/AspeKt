@@ -7,7 +7,7 @@ import ru.astrainteractive.aspekt.inventorysort.model.Sort
 import ru.astrainteractive.klibs.mikro.core.util.next
 import java.util.UUID
 
-internal class SortController {
+internal class InventorySorter {
 
     private val sortTypes = mutableMapOf<UUID, Sort>()
 

@@ -22,7 +22,7 @@ class FighterTicketExtTest {
     )
 
     private fun ticketWithRemovedBoost(): FighterTicket {
-        return createTicket(
+        return buildTicket(
             arena = testArena(),
             returnPoint = testLocation(
                 x = 20.0,

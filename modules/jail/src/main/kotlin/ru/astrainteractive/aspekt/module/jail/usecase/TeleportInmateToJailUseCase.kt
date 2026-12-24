@@ -17,8 +17,8 @@ internal class TeleportInmateToJailUseCase(
     private val dispatchers: KotlinDispatchers
 ) : Logger by JUtiltLogger("AspeKt-TeleportInmateToJailUseCase") {
     suspend operator fun invoke(inmate: JailInmate) {
-        val jail = jailRepository.findJail(inmate.jailName)
-            .onFailure { throwable -> error(throwable) { "#invoke could not find jail ${inmate.jailName}" } }
+        val jail = jailRepository.loadJail(inmate.jailName)
+            .onFailure { t -> error(t) { "#invoke could not find jail ${inmate.jailName}" } }
             .getOrNull()
             ?: return
         val player = inmate.playerUuid?.let(platformServer::findOnlinePlayer)

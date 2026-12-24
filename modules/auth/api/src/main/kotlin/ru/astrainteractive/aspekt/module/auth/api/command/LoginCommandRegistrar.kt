@@ -25,7 +25,7 @@ internal class LoginCommandRegistrar(
 ) {
     private val translation by translationKrate
 
-    private fun createNode(loginAlias: String): LiteralArgumentBuilder<Any> {
+    private fun buildNode(loginAlias: String): LiteralArgumentBuilder<Any> {
         return with(multiplatformCommand) {
             command(loginAlias) {
                 argument(
@@ -36,7 +36,7 @@ internal class LoginCommandRegistrar(
                             val player = ctx.requirePlayer()
                             ioScope.launch {
                                 val passwordSha = ctx.requireArgument(passwordArg).sha256()
-                                val isRegistered = authRepository.findUser(player.uuid).getOrNull() != null
+                                val isRegistered = authRepository.loadUser(player.uuid).getOrNull() != null
                                 if (!isRegistered) {
                                     ctx.getSender().sendMessage(translation.notRegistered)
                                     return@launch
@@ -47,7 +47,7 @@ internal class LoginCommandRegistrar(
                                     passwordSha256 = passwordSha,
                                     lastIpAddress = player.address.hostName
                                 )
-                                val isAuthDataValid = authRepository.findUser(authData.uuid)
+                                val isAuthDataValid = authRepository.loadUser(authData.uuid)
                                     .map(authData::hasSamePasswordAs)
                                     .getOrDefault(false)
                                 if (isAuthDataValid) {
@@ -64,7 +64,7 @@ internal class LoginCommandRegistrar(
         }
     }
 
-    fun createNodes(): List<LiteralArgumentBuilder<Any>> {
-        return listOf(createNode("login"), createNode("l"))
+    fun buildNodes(): List<LiteralArgumentBuilder<Any>> {
+        return listOf(buildNode("login"), buildNode("l"))
     }
 }

@@ -25,6 +25,7 @@ import ru.astrainteractive.klibs.kstorage.api.CachedKrate
 import ru.astrainteractive.klibs.kstorage.api.getValue
 import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
 import ru.astrainteractive.klibs.mikro.core.logging.Logger
+import ru.astrainteractive.klibs.mikro.core.util.tryCast
 
 internal class ForgeAuthEvent(
     private val authStateRepository: AuthStateRepository,
@@ -53,13 +54,17 @@ internal class ForgeAuthEvent(
         .filter { event -> authStateRepository.resolveAuthState(event.player.uuid) !is AuthState.Authorized }
         .onEach { event ->
             if (event.newKLocation.dist(event.oldKLocation) <= 0.001) return@onEach
-            notifyPlayer(event.player)
+            // Only a server-side player has a client to send the message to
+            event.player
+                .tryCast<ServerPlayer>()
+                ?.let(::notifyPlayer)
             event.player.teleportTo(
                 event.oldKLocation.x,
                 event.oldKLocation.y,
                 event.oldKLocation.z
             )
-        }.launchIn(mainScope)
+        }
+        .launchIn(mainScope)
 
     val breakEvent = flowEvent<BlockEvent.BreakEvent>(EventPriority.HIGHEST)
         .filter { event -> event.player.isAlive }
@@ -67,8 +72,11 @@ internal class ForgeAuthEvent(
         .onEach { event ->
             debug { "#breakEvent cancelled for unauthorized player ${event.player.uuid}: $event" }
             event.isCanceled = true
-            notifyPlayer(event.player)
-        }.launchIn(mainScope)
+            event.player
+                .tryCast<ServerPlayer>()
+                ?.let(::notifyPlayer)
+        }
+        .launchIn(mainScope)
 
     val playerEvent = flowEvent<EntityEvent>(EventPriority.HIGHEST)
         .filter { event -> event.entity is Player }
@@ -78,27 +86,27 @@ internal class ForgeAuthEvent(
         .filter { event -> authStateRepository.resolveAuthState(event.entity.uuid) !is AuthState.Authorized }
         .onEach { event ->
             if (event.isCancelable) event.isCanceled = true
-            notifyPlayer(event.entity as Player)
+            event.entity
+                .tryCast<ServerPlayer>()
+                ?.let(::notifyPlayer)
         }
         .launchIn(mainScope)
 
-    private fun notifyPlayer(player: Player) {
+    private fun notifyPlayer(player: ServerPlayer) {
         mainScope.launch {
-            // Only a server-side player has a client to send the message to
-            val serverPlayer = player as? ServerPlayer ?: return@launch
             try {
                 when (authStateRepository.resolveAuthState(player.uuid)) {
                     AuthState.Authorized -> Unit
 
                     AuthState.Pending,
                     AuthState.NotAuthorized -> {
-                        serverPlayer
+                        player
                             .asKAudience()
                             .sendMessage(translation.notAuthorized)
                     }
 
                     AuthState.NotRegistered -> {
-                        serverPlayer
+                        player
                             .asKAudience()
                             .sendMessage(translation.notRegistered)
                     }

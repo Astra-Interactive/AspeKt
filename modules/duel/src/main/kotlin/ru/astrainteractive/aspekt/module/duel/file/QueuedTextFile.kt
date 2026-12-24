@@ -29,8 +29,8 @@ internal class QueuedTextFile(
         }
     }
 
-    fun find(): Result<String?> {
-        val pendingText = pendingTextState.value ?: return atomicTextFile.find()
+    fun load(): Result<String?> {
+        val pendingText = pendingTextState.value ?: return atomicTextFile.load()
         return Result.success(pendingText)
     }
 

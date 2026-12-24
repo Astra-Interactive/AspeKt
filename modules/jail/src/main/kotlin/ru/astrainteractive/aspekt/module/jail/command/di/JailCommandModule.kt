@@ -36,7 +36,7 @@ internal class JailCommandModule(
             platformServer = coreModule.platformServer,
             clock = Clock.System,
             commandExceptionHandler = coreModule.commandExceptionHandler
-        ).create().run(::add)
+        ).build().run(::add)
     }
 
     @Suppress("TrivialLambdaReference")

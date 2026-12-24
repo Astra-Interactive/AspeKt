@@ -20,7 +20,7 @@ class CommandsModule(
             lifecyclePlugin = lifecyclePlugin,
             multiplatformCommand = coreModule.multiplatformCommand,
             commandExceptionHandler = coreModule.commandExceptionHandler
-        ).create(),
+        ).build(),
     )
 
     @Suppress("TrivialLambdaReference")

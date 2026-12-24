@@ -45,10 +45,7 @@ internal class EconomyDatabaseModule(
             TransactionManager.manager.defaultIsolationLevel = java.sql.Connection.TRANSACTION_SERIALIZABLE
             transaction(database) {
                 addLogger(Slf4jSqlDebugLogger)
-                SchemaUtils.create(
-                    CurrencyTable,
-                    PlayerCurrencyTable
-                )
+                SchemaUtils.create(CurrencyTable, PlayerCurrencyTable)
             }
         }
         .flowOn(dispatchers.IO)

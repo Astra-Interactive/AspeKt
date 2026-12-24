@@ -27,37 +27,32 @@ internal class DuelLiteralArgumentBuilder(
 ) {
     private val translation by translationKrate
 
-    private fun joinQueue(id: PlayerId): LocalizableComponent {
-        return when (val result = joinQueueUseCase.invoke(id)) {
-            is JoinResult.Queued -> translation.duel.queued(result.position)
-            is JoinResult.Refused -> translation.duel.selectObstacle(result.obstacle)
-            JoinResult.AlreadyQueued -> translation.duel.alreadyQueued
-            JoinResult.AlreadyFighting -> translation.duel.alreadyFighting
-            JoinResult.NotReady -> translation.duel.notReady
-        }
-    }
-
-    private fun leaveDuel(id: PlayerId): LocalizableComponent? {
-        return when (leaveDuelUseCase.invoke(id)) {
-            LeaveResult.LEFT_FIGHT -> null
-            LeaveResult.LEFT_QUEUE -> translation.duel.queueLeft
-            LeaveResult.NOT_JOINED -> translation.duel.notQueued
-        }
-    }
-
-    fun create(): LiteralArgumentBuilder<Any> {
+    fun build(): LiteralArgumentBuilder<Any> {
         return with(multiplatformCommand) {
             command("duel") {
                 literal("join") {
                     runs(commandExceptionHandler::onException) { ctx ->
                         val player = ctx.requirePlayer()
-                        player.sendMessage(joinQueue(PlayerId(player.uuid)))
+                        val result = joinQueueUseCase.invoke(PlayerId(player.uuid))
+                        val message: LocalizableComponent = when (result) {
+                            is JoinResult.Queued -> translation.duel.queued(result.position)
+                            is JoinResult.Refused -> translation.duel.selectObstacle(result.obstacle)
+                            JoinResult.AlreadyQueued -> translation.duel.alreadyQueued
+                            JoinResult.AlreadyFighting -> translation.duel.alreadyFighting
+                            JoinResult.NotReady -> translation.duel.notReady
+                        }
+                        player.sendMessage(message)
                     }
                 }
                 literal("leave") {
                     runs(commandExceptionHandler::onException) { ctx ->
                         val player = ctx.requirePlayer()
-                        leaveDuel(PlayerId(player.uuid))?.let(player::sendMessage)
+                        val message: LocalizableComponent? = when (leaveDuelUseCase.invoke(PlayerId(player.uuid))) {
+                            LeaveResult.LEFT_FIGHT -> null
+                            LeaveResult.LEFT_QUEUE -> translation.duel.queueLeft
+                            LeaveResult.NOT_JOINED -> translation.duel.notQueued
+                        }
+                        if (message != null) player.sendMessage(message)
                     }
                 }
                 literal("set") {

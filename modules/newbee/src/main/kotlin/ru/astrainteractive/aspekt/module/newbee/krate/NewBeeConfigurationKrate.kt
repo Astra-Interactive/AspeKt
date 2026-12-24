@@ -35,10 +35,7 @@ internal class NewBeeConfigurationKrate(
             }
             .map(NewBeeConfiguration::withoutProblems)
             .getOrElse { _ ->
-                NewBeeConfiguration(
-                    permissions = emptyList(),
-                    isJoinMessageEnabled = false
-                )
+                NewBeeConfiguration(permissions = emptyList(), isJoinMessageEnabled = false)
             }
     }
 ).asCachedKrate() {

@@ -26,10 +26,7 @@ class AuthApiModule(
         scope = moduleIoScope
     )
     val translationKrate = stringFormat
-        .krateOf(
-            file = dataFolder.resolve("translation.yml"),
-            factory = ::AuthTranslation
-        )
+        .krateOf(file = dataFolder.resolve("translation.yml"), factory = ::AuthTranslation)
         .asCachedKrate()
 
     @Suppress("TrivialLambdaReference")

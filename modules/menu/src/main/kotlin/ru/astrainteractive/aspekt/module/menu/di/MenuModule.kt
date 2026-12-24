@@ -32,7 +32,7 @@ class MenuModule(
     private val menuCommandModule = MenuCommandModule(
         coreModule = coreModule,
         bukkitCoreModule = bukkitCoreModule,
-        menuRouter = { menuRouter },
+        menuRouter = menuRouter,
         menuModelsKrate = menuModels
     )
 

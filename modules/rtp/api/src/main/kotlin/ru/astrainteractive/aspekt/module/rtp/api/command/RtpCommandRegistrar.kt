@@ -13,21 +13,16 @@ internal class RtpCommandRegistrar(
     private val multiplatformCommand: MultiplatformCommand,
     private val commandExceptionHandler: CommandExceptionHandler
 ) {
-    private fun createNode(): LiteralArgumentBuilder<Any> {
-        return with(multiplatformCommand) {
+    fun buildNodes(): List<LiteralArgumentBuilder<Any>> {
+        val node = with(multiplatformCommand) {
             command(alias = "rtp") {
                 runs(commandExceptionHandler::onException) { ctx ->
                     val player = ctx.requirePlayer()
-                    RtpCommand(
-                        player = player,
-                        ticksPerSecond = safeLocationProvider.resolveNextTickTime()
-                    ).run(executor::execute)
+                    val input = RtpCommand(player = player, ticksPerSecond = safeLocationProvider.resolveNextTickTime())
+                    executor.execute(input)
                 }
             }
         }
-    }
-
-    fun createNodes(): List<LiteralArgumentBuilder<Any>> {
-        return listOf(createNode())
+        return listOf(node)
     }
 }

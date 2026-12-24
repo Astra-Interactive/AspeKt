@@ -18,16 +18,10 @@ class InMemoryChatGameStoreTest {
             factory = { ChatGameConfig(chatGames = chatGames) },
             loader = { null }
         ).asCachedKrate()
-        val translationKrate = DefaultMutableKrate(
-            factory = { PluginTranslation() },
-            loader = { null }
-        ).asCachedKrate()
+        val translationKrate = DefaultMutableKrate(factory = { PluginTranslation() }, loader = { null }).asCachedKrate()
         return InMemoryChatGameStore(
             chatGameConfigProvider = configKrate,
-            riddleGenerator = RiddleGenerator(
-                configKrate = configKrate,
-                translationKrate = translationKrate
-            )
+            riddleGenerator = RiddleGenerator(configKrate = configKrate, translationKrate = translationKrate)
         )
     }
 

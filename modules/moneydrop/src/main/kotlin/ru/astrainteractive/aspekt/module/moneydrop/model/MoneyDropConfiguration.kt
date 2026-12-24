@@ -2,6 +2,7 @@ package ru.astrainteractive.aspekt.module.moneydrop.model
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import ru.astrainteractive.aspekt.core.economy.model.CurrencyId
 
 @Serializable
 internal data class MoneyDropConfiguration(
@@ -12,10 +13,15 @@ internal data class MoneyDropConfiguration(
 ) {
     @Serializable
     data class MoneyDropEntry(
+        @SerialName("from")
         val from: String,
+        @SerialName("chance")
         val chance: Double,
+        @SerialName("min")
         val min: Double,
+        @SerialName("max")
         val max: Double,
-        val currencyId: String? = null
+        @SerialName("currencyId")
+        val currencyId: CurrencyId? = null
     )
 }

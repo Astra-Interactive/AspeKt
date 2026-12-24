@@ -12,6 +12,7 @@ import ru.astrainteractive.aspekt.module.auth.api.model.PlayerLogin
 import ru.astrainteractive.aspekt.module.auth.dao.api.AuthRepository
 import ru.astrainteractive.astralibs.command.api.brigadier.command.MultiplatformCommand
 import ru.astrainteractive.astralibs.server.bridge.PlatformServer
+import ru.astrainteractive.astralibs.server.player.KPlayer
 import ru.astrainteractive.astralibs.server.player.OnlineKPlayer
 import ru.astrainteractive.klibs.kstorage.api.CachedKrate
 import ru.astrainteractive.klibs.kstorage.api.getValue
@@ -27,8 +28,24 @@ internal class UnregisterCommandRegistrar(
 ) {
     private val translation by translationKrate
 
+    private fun OnlineKPlayer.toPlayerLogin(): PlayerLogin {
+        return PlayerLogin(
+            username = name,
+            uuid = uuid,
+            ip = address.hostName
+        )
+    }
+
+    private fun KPlayer.toPlayerLogin(username: String): PlayerLogin {
+        return PlayerLogin(
+            username = name ?: username,
+            uuid = uuid,
+            ip = ""
+        )
+    }
+
     @Suppress("LongMethod")
-    private fun createNode(): LiteralArgumentBuilder<Any> {
+    private fun buildNode(): LiteralArgumentBuilder<Any> {
         return with(multiplatformCommand) {
             command("unregister") {
                 argument(
@@ -40,40 +57,31 @@ internal class UnregisterCommandRegistrar(
                             ctx.requirePermission(AuthPermission.Unregister)
                             val usernameToDelete = ctx.requireArgument(usernameArg)
                             ioScope.launch {
-                                val authData = authRepository.findUser(usernameToDelete)
+                                val authData = authRepository.loadUser(usernameToDelete)
                                     .onFailure {
                                         ctx.getSender().sendMessage(translation.userNotFound)
-                                    }.getOrNull() ?: return@launch
+                                    }
+                                    .getOrNull()
+                                    ?: return@launch
 
                                 authRepository.deleteAccount(authData.uuid)
                                     .onSuccess {
-                                        val onlinePlayer = platformServer.findOnlinePlayer(usernameToDelete)
-                                        val onlinePlayerLoginModel = onlinePlayer?.let { player ->
-                                            PlayerLogin(
-                                                username = player.name,
-                                                uuid = player.uuid,
-                                                ip = player.address.hostName
-                                            )
-                                        }
+                                        val onlinePlayerLoginModel = platformServer
+                                            .findOnlinePlayer(usernameToDelete)
+                                            ?.toPlayerLogin()
                                         val offlinePlayerLoginModel = platformServer
                                             .findOfflinePlayer(usernameToDelete)
-                                            ?.let { profile ->
-                                                PlayerLogin(
-                                                    username = profile.name ?: usernameToDelete,
-                                                    uuid = profile.uuid,
-                                                    ip = ""
-                                                )
-                                            }
+                                            ?.toPlayerLogin(usernameToDelete)
                                         val playerLoginModel = onlinePlayerLoginModel ?: offlinePlayerLoginModel
-                                        playerLoginModel
-                                            ?.uuid
-                                            ?.let { uuid ->
-                                                authStateRepository.forgetUser(uuid)
-                                                ctx.getSender().sendMessage(translation.userDeleted)
-                                            }
-                                        onlinePlayerLoginModel
-                                            ?.let(authStateRepository::loadUserInfo)
-                                    }.onFailure {
+                                        if (playerLoginModel != null) {
+                                            authStateRepository.forgetUser(playerLoginModel.uuid)
+                                            ctx.getSender().sendMessage(translation.userDeleted)
+                                        }
+                                        if (onlinePlayerLoginModel != null) {
+                                            authStateRepository.loadUserInfo(onlinePlayerLoginModel)
+                                        }
+                                    }
+                                    .onFailure {
                                         ctx.getSender().sendMessage(translation.userCouldNotBeDeleted)
                                     }
                             }
@@ -84,7 +92,7 @@ internal class UnregisterCommandRegistrar(
         }
     }
 
-    fun createNodes(): List<LiteralArgumentBuilder<Any>> {
-        return listOf(createNode())
+    fun buildNodes(): List<LiteralArgumentBuilder<Any>> {
+        return listOf(buildNode())
     }
 }

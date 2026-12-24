@@ -48,9 +48,7 @@ internal class RestrictionsEvent(
 
     @EventHandler
     fun onEntityExplode(event: EntityExplodeEvent) {
-        val isRestricted = restrictionsConfiguration.explosion
-            .destroy
-            .isRestrictedIn(event.entity.world.name)
+        val isRestricted = restrictionsConfiguration.explosion.destroy.isRestrictedIn(event.entity.world.name)
         if (!isRestricted) return
         if (event.entityType == EntityType.WIND_CHARGE) return
         if (event.entityType == EntityType.BREEZE_WIND_CHARGE) return
@@ -59,15 +57,11 @@ internal class RestrictionsEvent(
 
     @EventHandler
     fun onPrimeExplosion(event: ExplosionPrimeEvent) {
-        val isFireRestricted = restrictionsConfiguration.spread
-            .fire
-            .isRestrictedIn(event.entity.world.name)
+        val isFireRestricted = restrictionsConfiguration.spread.fire.isRestrictedIn(event.entity.world.name)
         if (isFireRestricted) {
             event.fire = false
         }
-        val isRestricted = restrictionsConfiguration.explosion
-            .creeperDamage
-            .isRestrictedIn(event.entity.world.name)
+        val isRestricted = restrictionsConfiguration.explosion.creeperDamage.isRestrictedIn(event.entity.world.name)
         if (!isRestricted) return
         if (event.entity.type == EntityType.CREEPER) event.radius = 0f
     }

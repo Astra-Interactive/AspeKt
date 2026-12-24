@@ -21,7 +21,7 @@ internal class InMemoryJailCache(
 
     override fun cache(uuid: String) {
         scope.launch {
-            val isInmate = jailRepository.findInmate(uuid).getOrNull() != null
+            val isInmate = jailRepository.loadInmate(uuid).getOrNull() != null
             cache[uuid] = isInmate
         }
     }
@@ -32,7 +32,7 @@ internal class InMemoryJailCache(
 
     override fun findJails(): List<Jail> {
         scope.launch {
-            jailRepository.findJails()
+            jailRepository.loadJails()
                 .onSuccess { jails ->
                     cachedJails.clear()
                     cachedJails.addAll(jails)
@@ -43,7 +43,7 @@ internal class InMemoryJailCache(
 
     override fun findInmates(): List<JailInmate> {
         scope.launch {
-            jailRepository.findInmates()
+            jailRepository.loadInmates()
                 .onSuccess { jailInmates ->
                     cachedInmates.clear()
                     cachedInmates.addAll(jailInmates)

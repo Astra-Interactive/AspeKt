@@ -28,7 +28,7 @@ internal class ClaimCommandRegistrar(
 ) {
 
     @Suppress("LongMethod")
-    private fun createNode(): LiteralArgumentBuilder<Any> {
+    private fun buildNode(): LiteralArgumentBuilder<Any> {
         return with(multiplatformCommand) {
             command("claim") {
                 literal(ClaimCommandArgument.FLAG.value) {
@@ -50,7 +50,7 @@ internal class ClaimCommandRegistrar(
                                 claimCommandExecutor.execute(
                                     ClaimCommand.SetFlag(
                                         claimPlayer = player.toClaimPlayer(),
-                                        chunk = chunkProvider.findChunk(player),
+                                        chunk = chunkProvider.resolveChunk(player),
                                         value = value,
                                         flag = flag
                                     )
@@ -69,8 +69,7 @@ internal class ClaimCommandRegistrar(
                             ctx.requirePermission(PluginPermission.ADMIN_CLAIM)
                             val ownerPlayer = ctx.requirePlayer()
                             val memberPlayerName = ctx.requireArgument(playerArg)
-                            val memberPlayer = platformServer.findOfflinePlayer(memberPlayerName)
-                                ?: return@runs
+                            val memberPlayer = platformServer.findOfflinePlayer(memberPlayerName) ?: return@runs
                             claimCommandExecutor.execute(
                                 ClaimCommand.AddMember(
                                     owner = ownerPlayer.toClaimPlayer(),
@@ -89,11 +88,8 @@ internal class ClaimCommandRegistrar(
                         StringArgumentType.string()
                     ) { playerArg ->
                         hints { ctx ->
-                            ctx.getSender()
-                                .tryCast<KPlayerKCommandSender>()
-                                ?.instance
-                                ?.uuid
-                                ?.let(claimsRepository::findKrate)
+                            val sender = ctx.getSender().tryCast<KPlayerKCommandSender>() ?: return@hints emptyList()
+                            claimsRepository.findKrate(sender.instance.uuid)
                                 ?.cachedStateFlow
                                 ?.value
                                 ?.members
@@ -104,8 +100,7 @@ internal class ClaimCommandRegistrar(
                             ctx.requirePermission(PluginPermission.ADMIN_CLAIM)
                             val ownerPlayer = ctx.requirePlayer()
                             val memberPlayerName = ctx.requireArgument(playerArg)
-                            val memberPlayer = platformServer.findOfflinePlayer(memberPlayerName)
-                                ?: return@runs
+                            val memberPlayer = platformServer.findOfflinePlayer(memberPlayerName) ?: return@runs
                             claimCommandExecutor.execute(
                                 ClaimCommand.RemoveMember(
                                     owner = ownerPlayer.toClaimPlayer(),
@@ -125,7 +120,7 @@ internal class ClaimCommandRegistrar(
                         claimCommandExecutor.execute(
                             ClaimCommand.ShowMap(
                                 claimPlayer = player.toClaimPlayer(),
-                                chunk = chunkProvider.findChunk(player)
+                                chunk = chunkProvider.resolveChunk(player)
                             )
                         )
                     }
@@ -137,7 +132,7 @@ internal class ClaimCommandRegistrar(
                         claimCommandExecutor.execute(
                             ClaimCommand.Claim(
                                 claimPlayer = player.toClaimPlayer(),
-                                chunk = chunkProvider.findChunk(player)
+                                chunk = chunkProvider.resolveChunk(player)
                             )
                         )
                     }
@@ -149,7 +144,7 @@ internal class ClaimCommandRegistrar(
                         claimCommandExecutor.execute(
                             ClaimCommand.UnClaim(
                                 claimPlayer = player.toClaimPlayer(),
-                                chunk = chunkProvider.findChunk(player)
+                                chunk = chunkProvider.resolveChunk(player)
                             )
                         )
                     }
@@ -158,7 +153,7 @@ internal class ClaimCommandRegistrar(
         }
     }
 
-    fun createNodes(): List<LiteralArgumentBuilder<Any>> {
-        return listOf(createNode())
+    fun buildNodes(): List<LiteralArgumentBuilder<Any>> {
+        return listOf(buildNode())
     }
 }

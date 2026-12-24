@@ -49,10 +49,7 @@ internal class RootModule(
         commandRegistrarContextFactory = ::ForgeCommandRegistrarContext
     )
     private val commandModule by lazy {
-        CommandsModule(
-            coreModule = coreModule,
-            lifecyclePlugin = forgeLifecycleServer
-        )
+        CommandsModule(coreModule = coreModule, lifecyclePlugin = forgeLifecycleServer)
     }
     private val authDataFolder by lazy {
         dataFolder
@@ -75,10 +72,7 @@ internal class RootModule(
         featureClass = AuthExposedModule::class,
         flagReader = authApiFlagReader,
         featureFactory = {
-            AuthExposedModule(
-                ioScope = coreModule.ioScope,
-                dataFolder = authDataFolder
-            )
+            AuthExposedModule(ioScope = coreModule.ioScope, dataFolder = authDataFolder)
         },
         lifecycleSelector = AuthExposedModule::lifecycle
     )
@@ -120,10 +114,7 @@ internal class RootModule(
             file = ClaimModule.resolveConfigurationFile(dataFolder)
         ),
         featureFactory = {
-            ForgeClaimModule(
-                commandRegistrarContext = coreModule.commandRegistrarContext,
-                coreModule = coreModule
-            )
+            ForgeClaimModule(commandRegistrarContext = coreModule.commandRegistrarContext, coreModule = coreModule)
         },
         lifecycleSelector = ForgeClaimModule::lifecycle
     )
@@ -152,10 +143,7 @@ internal class RootModule(
             file = TpaModule.resolveConfigurationFile(dataFolder)
         ),
         featureFactory = {
-            TpaModule(
-                coreModule = coreModule,
-                commandRegistrarContext = coreModule.commandRegistrarContext,
-            )
+            TpaModule(coreModule = coreModule, commandRegistrarContext = coreModule.commandRegistrarContext)
         },
         lifecycleSelector = TpaModule::lifecycle
     )
@@ -172,10 +160,7 @@ internal class RootModule(
                 commandRegistrarContext = coreModule.commandRegistrarContext,
                 multiplatformCommand = coreModule.multiplatformCommand,
                 safeLocationProviderFactory = { rtpConfigKrate ->
-                    MinecraftSafeLocationProvider(
-                        rtpConfigKrate = rtpConfigKrate,
-                        dispatchers = coreModule.dispatchers
-                    )
+                    MinecraftSafeLocationProvider(rtpConfigKrate = rtpConfigKrate, dispatchers = coreModule.dispatchers)
                 },
             )
         },

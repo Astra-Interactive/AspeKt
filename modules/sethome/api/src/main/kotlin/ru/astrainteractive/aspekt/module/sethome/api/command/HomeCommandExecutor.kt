@@ -8,7 +8,6 @@ import ru.astrainteractive.aspekt.core.plugin.model.PluginTranslation
 import ru.astrainteractive.aspekt.core.plugin.util.limitReached
 import ru.astrainteractive.aspekt.module.sethome.api.api.PlayerHomesRepository
 import ru.astrainteractive.aspekt.module.sethome.api.model.SetHomeConfiguration
-import ru.astrainteractive.astralibs.server.player.OnlineKPlayer
 import ru.astrainteractive.klibs.kstorage.api.CachedKrate
 import ru.astrainteractive.klibs.kstorage.api.getValue
 import ru.astrainteractive.klibs.mikro.core.dispatchers.KotlinDispatchers
@@ -24,10 +23,6 @@ internal class HomeCommandExecutor(
     private val translation by translationKrate
     private val setHomeConfig by setHomeConfigKrate
 
-    private fun maxHomesOf(player: OnlineKPlayer): Int {
-        return player.maxPermissionSize(PluginPermission.SET_HOME) ?: setHomeConfig.maxHomes
-    }
-
     private suspend fun setHome(input: HomeCommand.SetHome) {
         val krate = playerHomesRepository.homesOf(input.playerData.uuid)
         val homes = krate.getValue()
@@ -36,7 +31,7 @@ internal class HomeCommandExecutor(
             input.playerData.sendMessage(translation.homes.alreadyExists)
             return
         }
-        val maxHomes = maxHomesOf(input.playerData)
+        val maxHomes = input.playerData.maxPermissionSize(PluginPermission.SET_HOME) ?: setHomeConfig.maxHomes
         if (!isOverride && homes.size >= maxHomes) {
             input.playerData.sendMessage(translation.homes.limitReached(maxHomes))
             return

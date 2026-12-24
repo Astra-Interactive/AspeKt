@@ -14,7 +14,7 @@ class FeatureGateTest {
     private fun createGate(
         flagReader: FakeFeatureFlagReader,
         events: MutableList<String> = mutableListOf(),
-        featureFactory: () -> FakeFeature? = { FakeFeature("feature", events) }
+        featureFactory: FeatureGate.Factory<FakeFeature> = FeatureGate.Factory { FakeFeature("feature", events) }
     ): FeatureGate<FakeFeature> {
         return FeatureGate(
             featureClass = FakeFeature::class,

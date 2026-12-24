@@ -19,15 +19,16 @@ import ru.astrainteractive.klibs.kstorage.api.CachedKrate
 import ru.astrainteractive.klibs.kstorage.api.getValue
 import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
 import ru.astrainteractive.klibs.mikro.core.logging.Logger
+import ru.astrainteractive.klibs.mikro.core.util.tryCast
 
 internal class AutoCropEvent(
     pluginConfig: CachedKrate<AutoCropConfiguration>,
-    private val cropDupeController: CropDupeController
+    private val cropDupeDetector: CropDupeDetector
 ) : EventListener, Logger by JUtiltLogger("AspeKt-AutoCropEvent") {
     private val autoCropConfig by pluginConfig
 
     private fun isRipeCrop(block: Block): Boolean {
-        val crop = (block.blockData as? Ageable) ?: return false
+        val crop = block.blockData.tryCast<Ageable>() ?: return false
         return crop.age == crop.maximumAge && crop.material.toCropMaterial() != null
     }
 
@@ -37,7 +38,7 @@ internal class AutoCropEvent(
         dropAmounts: IntRange
     ) {
         if (block.type == Material.AIR) return
-        val clickedCrop = (block.blockData as? Ageable) ?: return
+        val clickedCrop = block.blockData.tryCast<Ageable>() ?: return
 
         if (clickedCrop.age != clickedCrop.maximumAge) return
         hoeItemStack?.applyHoeDamage()?.onFailure { return }
@@ -46,7 +47,7 @@ internal class AutoCropEvent(
         val cropSeedMaterial = clickedCrop.material.toCropSeedMaterial()
 
         val amount = when {
-            cropDupeController.isDupingAtLocation(block.location) -> 1
+            cropDupeDetector.isDupingAtLocation(block.location) -> 1
             else -> dropAmounts.random()
         }
 

@@ -51,9 +51,7 @@ internal class MenuGui(
 
     @Suppress("VariableNaming")
     private val PLACEHOLDERS: Map<String, String>
-        get() = mapOf(
-            "{PLAYER}" to playerHolder.player.name
-        )
+        get() = mapOf("{PLAYER}" to playerHolder.player.name)
 
     override fun onInventoryClickEvent(e: InventoryClickEvent) {
         super.onInventoryClickEvent(e)
@@ -63,13 +61,13 @@ internal class MenuGui(
     private fun MenuConfiguration.MenuItem.toItemStackOrNull(): ItemStack? {
         val menuItem = this
         val material = Material.getMaterial(menuItem.material) ?: return null
-        return ItemStack(material, menuItem.amount).apply {
-            this.lore(menuItem.lore.map(kyoriComponentSerializer::toComponent))
-            this.itemMeta = itemMeta.apply {
-                this.displayName(menuItem.name.let(kyoriComponentSerializer::toComponent))
-                this.setCustomModelData(menuItem.customModelData)
-            }
-        }
+        val itemStack = ItemStack(material, menuItem.amount)
+        itemStack.lore(menuItem.lore.map(kyoriComponentSerializer::toComponent))
+        val itemMeta = itemStack.itemMeta
+        itemMeta.displayName(kyoriComponentSerializer.toComponent(menuItem.name))
+        itemMeta.setCustomModelData(menuItem.customModelData)
+        itemStack.itemMeta = itemMeta
+        return itemStack
     }
 
     private fun isMeetConditions(conditions: List<MenuConfiguration.Condition>): Boolean {
@@ -86,10 +84,6 @@ internal class MenuGui(
                 }
             }
         }
-    }
-
-    private fun isMeetClickConditions(menuItem: MenuConfiguration.MenuItem): Boolean {
-        return isMeetConditions(menuItem.clickableConditions)
     }
 
     private fun isMeetVisibilityConditions(menuItem: MenuConfiguration.MenuItem): Boolean {
@@ -125,19 +119,6 @@ internal class MenuGui(
         }
     }
 
-    private suspend fun isMeetPriceCheck(menuItem: MenuConfiguration.MenuItem): Boolean {
-        return when (val price = menuItem.price) {
-            is MenuConfiguration.Price.Money -> {
-                economyProvider?.takeMoney(
-                    playerHolder.player.uniqueId,
-                    price.amount
-                ) ?: false
-            }
-
-            MenuConfiguration.Price.Nothing -> true
-        }
-    }
-
     @Suppress("CyclomaticComplexMethod") // todo
     override fun render() {
         super.render()
@@ -156,16 +137,24 @@ internal class MenuGui(
                             return@setOnClickListener
                         }
 
-                        if (!isMeetClickConditions(menuItem)) return@setOnClickListener
+                        if (!isMeetConditions(menuItem.clickableConditions)) return@setOnClickListener
                         menuScope.launch {
-                            if (!isMeetPriceCheck(menuItem)) {
+                            val isPaid = when (val price = menuItem.price) {
+                                is MenuConfiguration.Price.Money -> {
+                                    economyProvider?.takeMoney(playerHolder.player.uniqueId, price.amount) ?: false
+                                }
+
+                                MenuConfiguration.Price.Nothing -> true
+                            }
+                            if (!isPaid) {
                                 playerHolder.player.asKAudience().sendMessage(translation.menu.notEnoughMoney)
                                 return@launch
                             }
 
                             grantReward(menuItem)
                         }
-                    }.build()
+                    }
+                    .build()
             )
         }
     }

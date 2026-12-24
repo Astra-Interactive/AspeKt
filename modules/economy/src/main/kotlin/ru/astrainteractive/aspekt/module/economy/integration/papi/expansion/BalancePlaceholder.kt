@@ -4,9 +4,9 @@ import io.github.reactivecircus.cache4k.Cache
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.bukkit.Bukkit
+import ru.astrainteractive.aspekt.core.economy.model.CurrencyId
 import ru.astrainteractive.aspekt.module.economy.api.EconomyRepository
 import ru.astrainteractive.aspekt.module.economy.integration.papi.api.Placeholder
-import ru.astrainteractive.aspekt.module.economy.model.CurrencyId
 import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
 import ru.astrainteractive.klibs.mikro.core.logging.Logger
 import java.util.UUID
@@ -39,10 +39,7 @@ internal class BalancePlaceholder(
             ?.uniqueId
             ?: executorUuid
             ?: return null.orEmpty()
-        val playerInfo = PlayerInfo(
-            currencyId = CurrencyId(currencyId),
-            uuid = playerUuid
-        )
+        val playerInfo = PlayerInfo(currencyId = CurrencyId(currencyId), uuid = playerUuid)
         val cachedAmount = allCurrenciesCache.get(playerInfo)
         if (cachedAmount == null) {
             scope.launch {

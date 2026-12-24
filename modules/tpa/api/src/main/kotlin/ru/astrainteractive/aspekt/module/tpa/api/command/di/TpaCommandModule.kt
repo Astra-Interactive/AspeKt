@@ -27,7 +27,7 @@ internal class TpaCommandModule(
         platformServer = platformServer,
         multiplatformCommand = multiplatformCommand,
         commandExceptionHandler = commandExceptionHandler
-    ).createNodes()
+    ).buildNodes()
 
     @Suppress("TrivialLambdaReference")
     val lifecycle: Lifecycle = Lifecycle.Lambda(

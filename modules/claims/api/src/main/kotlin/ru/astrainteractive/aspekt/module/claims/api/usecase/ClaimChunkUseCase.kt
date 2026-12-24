@@ -14,9 +14,6 @@ internal class ClaimChunkUseCase(
         claimsRepository.findOwnerUuid(claimChunk.uniqueWorldKey)?.let { ownerUuid ->
             return Result.failure(UnderClaimException(ownerUuid))
         }
-        return claimsRepository.saveChunk(
-            uuid = uuid,
-            chunk = claimChunk.resetFlags()
-        )
+        return claimsRepository.saveChunk(uuid = uuid, chunk = claimChunk.resetFlags())
     }
 }

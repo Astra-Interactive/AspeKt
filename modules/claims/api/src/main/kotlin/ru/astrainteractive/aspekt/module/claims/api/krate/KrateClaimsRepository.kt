@@ -153,8 +153,8 @@ internal class KrateClaimsRepository(
                             .minus(key)
                     )
                 }
-            }.propagateCancellationException().onFailure { throwable ->
-                error(throwable) { "#deleteChunk could not delete chunk $key of $uuid" }
+            }.propagateCancellationException().onFailure { t ->
+                error(t) { "#deleteChunk could not delete chunk $key of $uuid" }
             }
         }
     }

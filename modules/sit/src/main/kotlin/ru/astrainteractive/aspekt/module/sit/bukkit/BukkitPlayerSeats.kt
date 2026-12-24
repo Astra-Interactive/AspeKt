@@ -1,4 +1,4 @@
-package ru.astrainteractive.aspekt.module.sit.event
+package ru.astrainteractive.aspekt.module.sit.bukkit
 
 import org.bukkit.Location
 import org.bukkit.Material
@@ -6,6 +6,7 @@ import org.bukkit.block.BlockFace
 import org.bukkit.entity.ArmorStand
 import org.bukkit.entity.Player
 import ru.astrainteractive.aspekt.core.plugin.model.PluginTranslation
+import ru.astrainteractive.aspekt.module.sit.api.PlayerSeats
 import ru.astrainteractive.aspekt.module.sit.model.SitConfiguration
 import ru.astrainteractive.astralibs.server.util.asKAudience
 import ru.astrainteractive.klibs.kstorage.api.CachedKrate
@@ -13,37 +14,28 @@ import ru.astrainteractive.klibs.kstorage.api.getValue
 import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
 import ru.astrainteractive.klibs.mikro.core.logging.Logger
 
-internal class SitController(
+internal class BukkitPlayerSeats(
     sitKrate: CachedKrate<SitConfiguration>,
     translation: CachedKrate<PluginTranslation>
-) : Logger by JUtiltLogger("AspeKt-SitController") {
+) : PlayerSeats,
+    Logger by JUtiltLogger("AspeKt-PlayerSeats") {
     private val translation by translation
     private val sitConfig by sitKrate
 
     private val sitPlayers = mutableMapOf<String, ArmorStand>()
 
-    private fun isFilledWithSolidBlocks(location: Location): Boolean {
-        val sitBlock = location.block
-        val aboveSitBlock = sitBlock.getRelative(BlockFace.UP)
-        val aboveAboveSitBlock = aboveSitBlock.getRelative(BlockFace.UP)
-        return aboveSitBlock.isSolid && aboveAboveSitBlock.isSolid
-    }
-
-    fun toggleSitPlayer(
+    override fun toggleSitPlayer(
         player: Player,
-        location: Location = player.location.clone(),
-        locationWithOffset: Location = location.clone().add(
-            0.0,
-            -SIT_STAIR_OFFSET,
-            0.0
-        )
+        location: Location,
+        locationWithOffset: Location?
     ) {
         if (!sitConfig.isEnabled) return
         if (!location.isWorldLoaded) {
             error { "#toggleSitPlayer ${player.name} can't sit: the location has no loaded world" }
             return
         }
-        if (isFilledWithSolidBlocks(location)) {
+        val aboveSitBlock = location.block.getRelative(BlockFace.UP)
+        if (aboveSitBlock.isSolid && aboveSitBlock.getRelative(BlockFace.UP).isSolid) {
             player.asKAudience().sendMessage(translation.sit.insideBlock)
             return
         }
@@ -67,7 +59,12 @@ internal class SitController(
             return
         }
         // Создаем стул
-        val chair = location.world.spawn(locationWithOffset, ArmorStand::class.java)
+        val chairLocation = locationWithOffset ?: location.clone().add(
+            0.0,
+            -SIT_STAIR_OFFSET,
+            0.0
+        )
+        val chair = location.world.spawn(chairLocation, ArmorStand::class.java)
         chair.setGravity(false)
         chair.isVisible = false
         chair.isInvulnerable = false
@@ -77,7 +74,7 @@ internal class SitController(
         sitPlayers[player.uniqueId.toString()] = chair
     }
 
-    fun stopSitPlayer(player: Player) {
+    override fun stopSitPlayer(player: Player) {
         // Берем текущий стул игрока
         val armorStand = sitPlayers[player.uniqueId.toString()] ?: return
         // Удаляем стул и убираем игрока из списка
@@ -93,7 +90,7 @@ internal class SitController(
         )
     }
 
-    fun onDisable() {
+    override fun onDisable() {
         sitPlayers.values.forEach(ArmorStand::remove)
         sitPlayers.clear()
     }

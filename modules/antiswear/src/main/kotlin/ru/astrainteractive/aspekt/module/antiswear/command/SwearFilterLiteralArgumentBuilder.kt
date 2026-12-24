@@ -36,10 +36,7 @@ internal class SwearFilterLiteralArgumentBuilder(
         target: OnlineKPlayer,
         isEnabled: Boolean
     ) {
-        val senderUuidOrNull = sender
-            .tryCast<KPlayerKCommandSender>()
-            ?.instance
-            ?.uuid
+        val senderUuidOrNull = sender.tryCast<KPlayerKCommandSender>()?.instance?.uuid
         ioScope.launch { swearRepository.setSwearFilterEnabled(target, isEnabled) }
         if (isEnabled) {
             if (senderUuidOrNull != target.uuid) {
@@ -54,7 +51,7 @@ internal class SwearFilterLiteralArgumentBuilder(
         }
     }
 
-    fun create(): LiteralArgumentBuilder<Any> {
+    fun build(): LiteralArgumentBuilder<Any> {
         return with(multiplatformCommand) {
             command("swearfilter") {
                 argument(

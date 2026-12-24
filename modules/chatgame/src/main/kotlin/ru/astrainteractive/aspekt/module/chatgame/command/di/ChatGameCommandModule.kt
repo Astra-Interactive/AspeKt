@@ -34,7 +34,7 @@ internal class ChatGameCommandModule(
             ioScope = coreModule.ioScope,
             multiplatformCommand = coreModule.multiplatformCommand,
             commandExceptionHandler = coreModule.commandExceptionHandler
-        ).create().run(::add)
+        ).build().run(::add)
     }
 
     @Suppress("TrivialLambdaReference")

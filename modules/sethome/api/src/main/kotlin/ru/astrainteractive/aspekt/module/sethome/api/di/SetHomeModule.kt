@@ -19,10 +19,7 @@ class SetHomeModule(
     coreModule: CoreModule,
 ) {
     private val setHomeConfigKrate = coreModule.yamlFormat
-        .krateOf(
-            file = resolveConfigurationFile(dataFolder),
-            factory = ::SetHomeConfiguration
-        )
+        .krateOf(file = resolveConfigurationFile(dataFolder), factory = ::SetHomeConfiguration)
         .asCachedKrate()
 
     private val playerHomesRepository = KratePlayerHomesRepository(

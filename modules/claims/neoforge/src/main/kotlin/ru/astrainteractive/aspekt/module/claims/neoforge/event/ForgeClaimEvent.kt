@@ -6,12 +6,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.level.LevelAccessor
 import net.minecraft.world.level.chunk.ChunkAccess
 import net.minecraft.world.level.storage.ServerLevelData
-import net.neoforged.bus.api.Event
 import net.neoforged.bus.api.ICancellableEvent
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent
 import net.neoforged.neoforge.event.level.BlockEvent
@@ -50,8 +48,9 @@ internal class ForgeClaimEvent(
     private val debounce = EventDebounce<RetractKey>(5.seconds)
     val breakEvent = flowEvent<BlockEvent.BreakEvent>()
         .onEach { e ->
-            val serverPlayer = e.player as? ServerPlayer ?: return@onEach
+            val serverPlayer = e.player.tryCast<ServerPlayer>() ?: return@onEach
             val chunk = e.level.getChunk(e.pos)
+            val claimChunk = chunk.toClaimChunk(e.level) ?: return@onEach
 
             tryCancelEvent(
                 retractKey = RetractKey.Vararg(
@@ -59,17 +58,19 @@ internal class ForgeClaimEvent(
                     serverPlayer,
                     "breakEvent"
                 ),
-                e = e,
-                claimChunk = chunk.toClaimChunk(e.level),
+                cancellableEvent = e,
+                claimChunk = claimChunk,
                 player = serverPlayer,
                 flag = ChunkFlag.ALLOW_BREAK
             )
-        }.launchIn(scope)
+        }
+        .launchIn(scope)
 
     val entityPlaceEvent = flowEvent<BlockEvent.EntityPlaceEvent>()
         .onEach { e ->
-            val serverPlayer = e.entity as? ServerPlayer ?: return@onEach
+            val serverPlayer = e.entity?.tryCast<ServerPlayer>() ?: return@onEach
             val chunk = e.level.getChunk(e.pos)
+            val claimChunk = chunk.toClaimChunk(e.level) ?: return@onEach
 
             tryCancelEvent(
                 retractKey = RetractKey.Vararg(
@@ -77,17 +78,19 @@ internal class ForgeClaimEvent(
                     serverPlayer,
                     "entityPlaceEvent"
                 ),
-                e = e,
-                claimChunk = chunk.toClaimChunk(e.level),
+                cancellableEvent = e,
+                claimChunk = claimChunk,
                 player = serverPlayer,
                 flag = ChunkFlag.ALLOW_PLACE
             )
-        }.launchIn(scope)
+        }
+        .launchIn(scope)
 
     val playerInteractEvent = flowEvent<PlayerInteractEvent>()
         .onEach { e ->
-            val serverPlayer = e.entity as? ServerPlayer ?: return@onEach
+            val serverPlayer = e.entity.tryCast<ServerPlayer>() ?: return@onEach
             val chunk = e.level.getChunk(e.pos)
+            val claimChunk = chunk.toClaimChunk(e.level) ?: return@onEach
 
             tryCancelEvent(
                 retractKey = RetractKey.Vararg(
@@ -95,12 +98,13 @@ internal class ForgeClaimEvent(
                     serverPlayer,
                     "playerInteractEvent"
                 ),
-                e = e,
-                claimChunk = chunk.toClaimChunk(e.level),
+                cancellableEvent = e.tryCast<ICancellableEvent>(),
+                claimChunk = claimChunk,
                 player = serverPlayer,
                 flag = ChunkFlag.ALLOW_INTERACT
             )
-        }.launchIn(scope)
+        }
+        .launchIn(scope)
 
     val explodeEvent = flowEvent<ExplosionEvent>()
         .onEach { e ->
@@ -111,7 +115,7 @@ internal class ForgeClaimEvent(
             }
             val isCancelled = blocksPos
                 .map { blockPos -> e.level.getChunkAt(blockPos) }
-                .map { chunk -> chunk.toClaimChunk(e.level) }
+                .mapNotNull { chunk -> chunk.toClaimChunk(e.level) }
                 .distinct()
                 .map { claimChunk ->
                     tryCancelEvent(
@@ -120,28 +124,30 @@ internal class ForgeClaimEvent(
                             claimChunk.z,
                             "ExplosionEvent"
                         ),
-                        e = e,
+                        cancellableEvent = e.tryCast<ICancellableEvent>(),
                         claimChunk = claimChunk,
                         player = null,
                         flag = ChunkFlag.ALLOW_EXPLODE
                     )
-                }.any()
+                }
+                .any()
             if (isCancelled && e is ExplosionEvent.Detonate) {
                 e.affectedBlocks.clear()
                 e.affectedEntities.clear()
             }
-        }.launchIn(scope)
+        }
+        .launchIn(scope)
 
-    private fun <T> tryCancelEvent(
+    private fun tryCancelEvent(
         retractKey: RetractKey,
-        e: T,
+        cancellableEvent: ICancellableEvent?,
         claimChunk: ClaimChunk,
         player: ServerPlayer?,
         flag: ChunkFlag
-    ): Boolean where T : Event {
+    ): Boolean {
         if (player?.asPermissible()?.hasPermission(PluginPermission.ADMIN_CLAIM) == true) return false
-        if (e.tryCast<ICancellableEvent>()?.isCanceled == true) return true
-        val sharedEvent = if (e is ICancellableEvent) ForgeSharedCancellableEvent(e) else ForgeEmptyCancellableEvent()
+        if (cancellableEvent?.isCanceled == true) return true
+        val sharedEvent = cancellableEvent?.let(::ForgeSharedCancellableEvent) ?: ForgeEmptyCancellableEvent()
         return debounce.debounceEvent(
             retractKey,
             sharedEvent
@@ -160,9 +166,12 @@ internal class ForgeClaimEvent(
     }
 
     @Suppress("MagicNumber")
-    private fun ChunkAccess.toClaimChunk(level: LevelAccessor): ClaimChunk {
-        val serverLevel = level as ServerLevel
-        val levelData = serverLevel.levelData as ServerLevelData
+    private fun ChunkAccess.toClaimChunk(level: LevelAccessor): ClaimChunk? {
+        val levelData = level.levelData.tryCast<ServerLevelData>()
+        if (levelData == null) {
+            warn { "Claims are not checked: $level is not a server level" }
+            return null
+        }
         val chunkKey = pos.x.toLong() and 0xffffffffL or ((pos.z.toLong() and 0xffffffffL) shl 32)
         return ClaimChunk(
             x = pos.x,

@@ -19,7 +19,7 @@ internal class TellChatLiteralArgumentBuilder(
 ) {
     private val kyori by kyoriKrate
 
-    fun create(): LiteralArgumentBuilder<Any> {
+    fun build(): LiteralArgumentBuilder<Any> {
         return with(multiplatformCommand) {
             command("tellchat") {
                 argument(
@@ -39,9 +39,7 @@ internal class TellChatLiteralArgumentBuilder(
                         runs(commandExceptionHandler::onException) { ctx ->
                             ctx.requirePermission(PluginPermission.TELL_CHAT)
                             val target = ctx.requireArgument(targetArg)
-                            val message = ctx
-                                .requireArgument(messageArg)
-                                .let(kyori::toComponent)
+                            val message = kyori.toComponent(ctx.requireArgument(messageArg))
                             when (target) {
                                 "*" -> {
                                     Bukkit.getOnlinePlayers().forEach { player ->

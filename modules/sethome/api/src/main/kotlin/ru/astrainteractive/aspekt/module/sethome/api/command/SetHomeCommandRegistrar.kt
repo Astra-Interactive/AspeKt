@@ -39,20 +39,39 @@ internal class SetHomeCommandRegistrar(
         with(multiplatformCommand) {
             ctx.requirePermission(PluginPermission.SET_HOME)
             val player = ctx.requirePlayer()
-            HomeCommand.SetHome(
+            val input = HomeCommand.SetHome(
                 playerData = player,
-                playerHome = PlayerHome(
-                    location = player.getLocation(),
-                    name = ctx.requireArgument(homeNameArg)
-                ),
+                playerHome = PlayerHome(location = player.getLocation(), name = ctx.requireArgument(homeNameArg)),
                 force = force
-            ).run(executor::execute)
+            )
+            executor.execute(input)
         }
     }
 
-    private fun createSetHomeNode(): LiteralArgumentBuilder<Any> {
+    private fun buildHomeNode(): LiteralArgumentBuilder<Any> {
         return with(multiplatformCommand) {
-            command("sethome") {
+            command("home") {
+                argument(
+                    "home_name",
+                    StringArgumentType.string()
+                ) { homeNameArg ->
+                    hints { ctx -> homeNameHints(ctx, PluginPermission.HOME) }
+                    runs(commandExceptionHandler::onException) { ctx ->
+                        ctx.requirePermission(PluginPermission.HOME)
+                        val input = HomeCommand.TpHome(
+                            playerData = ctx.requirePlayer(),
+                            homeName = ctx.requireArgument(homeNameArg)
+                        )
+                        executor.execute(input)
+                    }
+                }
+            }
+        }
+    }
+
+    fun buildNodes(): List<LiteralArgumentBuilder<Any>> {
+        return with(multiplatformCommand) {
+            val setHomeNode = command("sethome") {
                 argument(
                     "home_name",
                     StringArgumentType.string()
@@ -75,12 +94,7 @@ internal class SetHomeCommandRegistrar(
                     }
                 }
             }
-        }
-    }
-
-    private fun createDelHomeNode(): LiteralArgumentBuilder<Any> {
-        return with(multiplatformCommand) {
-            command("delhome") {
+            val delHomeNode = command("delhome") {
                 argument(
                     "home_name",
                     StringArgumentType.string()
@@ -88,41 +102,19 @@ internal class SetHomeCommandRegistrar(
                     hints { ctx -> homeNameHints(ctx, PluginPermission.DEL_HOME) }
                     runs(commandExceptionHandler::onException) { ctx ->
                         ctx.requirePermission(PluginPermission.DEL_HOME)
-                        HomeCommand.DelHome(
+                        val input = HomeCommand.DelHome(
                             playerData = ctx.requirePlayer(),
                             homeName = ctx.requireArgument(homeNameArg)
-                        ).run(executor::execute)
+                        )
+                        executor.execute(input)
                     }
                 }
             }
+            listOf(
+                setHomeNode,
+                delHomeNode,
+                buildHomeNode()
+            )
         }
-    }
-
-    private fun createHomeNode(): LiteralArgumentBuilder<Any> {
-        return with(multiplatformCommand) {
-            command("home") {
-                argument(
-                    "home_name",
-                    StringArgumentType.string()
-                ) { homeNameArg ->
-                    hints { ctx -> homeNameHints(ctx, PluginPermission.HOME) }
-                    runs(commandExceptionHandler::onException) { ctx ->
-                        ctx.requirePermission(PluginPermission.HOME)
-                        HomeCommand.TpHome(
-                            playerData = ctx.requirePlayer(),
-                            homeName = ctx.requireArgument(homeNameArg)
-                        ).run(executor::execute)
-                    }
-                }
-            }
-        }
-    }
-
-    fun createNodes(): List<LiteralArgumentBuilder<Any>> {
-        return listOf(
-            createSetHomeNode(),
-            createDelHomeNode(),
-            createHomeNode()
-        )
     }
 }

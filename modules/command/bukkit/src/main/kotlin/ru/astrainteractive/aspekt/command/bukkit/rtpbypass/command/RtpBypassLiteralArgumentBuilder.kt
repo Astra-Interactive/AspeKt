@@ -21,7 +21,7 @@ internal class RtpBypassLiteralArgumentBuilder(
             .getPlugin("Essentials")
             ?.tryCast<Essentials>()
 
-    fun create(): LiteralArgumentBuilder<Any> {
+    fun build(): LiteralArgumentBuilder<Any> {
         return with(multiplatformCommand) {
             command("rtpbypass") {
                 argument(

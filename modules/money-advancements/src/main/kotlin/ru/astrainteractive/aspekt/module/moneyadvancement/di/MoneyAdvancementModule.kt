@@ -16,10 +16,7 @@ class MoneyAdvancementModule(
     bukkitCoreModule: BukkitCoreModule
 ) : Logger by JUtiltLogger("MoneyAdvancementModule") {
     private val mAdvConfigKrate = coreModule.yamlFormat
-        .krateOf(
-            file = resolveConfigurationFile(coreModule.dataFolder),
-            factory = ::MoneyAdvancementsConfiguration
-        )
+        .krateOf(file = resolveConfigurationFile(coreModule.dataFolder), factory = ::MoneyAdvancementsConfiguration)
         .asCachedMutableKrate()
 
     private val moneyAdvancementEvent = MoneyAdvancementEvent(

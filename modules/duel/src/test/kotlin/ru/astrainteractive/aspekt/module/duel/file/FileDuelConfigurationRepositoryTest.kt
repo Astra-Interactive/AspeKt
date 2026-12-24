@@ -34,10 +34,7 @@ class FileDuelConfigurationRepositoryTest {
 
     private fun reopenRepository(): FileDuelConfigurationRepository {
         return FileDuelConfigurationRepository(
-            queuedTextFile = QueuedTextFile(
-                atomicTextFile = AtomicTextFile(configurationFile),
-                ioScope = queuedScope
-            ),
+            queuedTextFile = QueuedTextFile(atomicTextFile = AtomicTextFile(configurationFile), ioScope = queuedScope),
             stringFormat = Yaml.default
         )
     }
@@ -100,10 +97,7 @@ class FileDuelConfigurationRepositoryTest {
 
     @Test
     fun GIVEN_saved_configuration_WHEN_write_is_pending_THEN_find_and_reload_keep_it_until_awaited() {
-        val saved = DuelConfiguration(
-            isEnabled = true,
-            timeLimit = DuelConfiguration.TimeLimit(durationSeconds = 120)
-        )
+        val saved = DuelConfiguration(isEnabled = true, timeLimit = DuelConfiguration.TimeLimit(durationSeconds = 120))
 
         repository.save(saved)
         assertEquals(saved, repository.find())

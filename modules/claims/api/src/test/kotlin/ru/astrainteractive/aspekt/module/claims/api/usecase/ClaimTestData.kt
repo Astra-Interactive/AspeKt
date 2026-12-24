@@ -11,10 +11,7 @@ import java.util.UUID
 import kotlin.random.Random
 
 internal object ClaimTestData {
-    val claimPlayer = ClaimPlayer(
-        uuid = UUID.randomUUID(),
-        username = "username"
-    )
+    val claimPlayer = ClaimPlayer(uuid = UUID.randomUUID(), username = "username")
     val randomChunk: ClaimChunk
         get() {
             val x = Random.nextInt(0, 100)

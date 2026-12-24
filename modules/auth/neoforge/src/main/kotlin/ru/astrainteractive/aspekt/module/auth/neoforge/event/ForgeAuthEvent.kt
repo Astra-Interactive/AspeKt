@@ -62,13 +62,17 @@ internal class ForgeAuthEvent(
         .filter { event -> authStateRepository.resolveAuthState(event.player.uuid) !is AuthState.Authorized }
         .onEach { event ->
             if (event.newKLocation.dist(event.oldKLocation) <= 0.001) return@onEach
-            notifyPlayer(event.player)
+            // Only a server-side player has a client to send the message to
+            event.player
+                .tryCast<ServerPlayer>()
+                ?.let(::notifyPlayer)
             event.player.teleportTo(
                 event.oldKLocation.x,
                 event.oldKLocation.y,
                 event.oldKLocation.z
             )
-        }.launchIn(mainScope)
+        }
+        .launchIn(mainScope)
 
     val breakEvent = flowEvent<BlockEvent.BreakEvent>(EventPriority.HIGHEST)
         .filter { event -> event.player.isAlive }
@@ -76,42 +80,45 @@ internal class ForgeAuthEvent(
         .onEach { event ->
             debug { "#breakEvent cancelled for unauthorized player ${event.player.uuid}: $event" }
             event.isCanceled = true
-            notifyPlayer(event.player)
-        }.launchIn(mainScope)
+            event.player
+                .tryCast<ServerPlayer>()
+                ?.let(::notifyPlayer)
+        }
+        .launchIn(mainScope)
 
     val playerEvent = flowEvent<PlayerInteractEvent>(EventPriority.HIGHEST)
         .merge(flowEvent<AttackEntityEvent>(EventPriority.HIGHEST))
         .merge(flowEvent<LivingEntityUseItemEvent>(EventPriority.HIGHEST))
         .merge(flowEvent<ItemTossEvent>(EventPriority.HIGHEST))
         .merge(flowEvent<ItemEntityPickupEvent>(EventPriority.HIGHEST))
-        .filter { event -> event.isPlayerInvolved()?.isAlive == true }
+        .filter { event -> event.findInvolvedPlayer()?.isAlive == true }
         .filter { event ->
-            val player = event.isPlayerInvolved() ?: return@filter false
+            val player = event.findInvolvedPlayer() ?: return@filter false
             authStateRepository.resolveAuthState(player.uuid) !is AuthState.Authorized
         }
         .onEach { event ->
             event.tryCast<ICancellableEvent>()?.isCanceled = true
             event.tryCast<ItemEntityPickupEvent.Pre>()?.setCanPickup(TriState.FALSE)
-            event.isPlayerInvolved()?.let(::notifyPlayer)
+            event.findInvolvedPlayer()
+                ?.tryCast<ServerPlayer>()
+                ?.let(::notifyPlayer)
         }
         .launchIn(mainScope)
 
-    private fun notifyPlayer(player: Player) {
+    private fun notifyPlayer(player: ServerPlayer) {
         mainScope.launch {
-            // Only a server-side player has a client to send the message to
-            val serverPlayer = player as? ServerPlayer ?: return@launch
             when (authStateRepository.resolveAuthState(player.uuid)) {
                 AuthState.Authorized -> Unit
 
                 AuthState.Pending,
                 AuthState.NotAuthorized -> {
-                    serverPlayer
+                    player
                         .asKAudience()
                         .sendMessage(translation.notAuthorized)
                 }
 
                 AuthState.NotRegistered -> {
-                    serverPlayer
+                    player
                         .asKAudience()
                         .sendMessage(translation.notRegistered)
                 }
@@ -119,11 +126,11 @@ internal class ForgeAuthEvent(
         }
     }
 
-    private fun Event.isPlayerInvolved(): Player? {
+    private fun Event.findInvolvedPlayer(): Player? {
         return when (this) {
             is ItemTossEvent -> player
             is ItemEntityPickupEvent -> player
-            is EntityEvent -> entity as? Player
+            is EntityEvent -> entity.tryCast<Player>()
             else -> null
         }
     }

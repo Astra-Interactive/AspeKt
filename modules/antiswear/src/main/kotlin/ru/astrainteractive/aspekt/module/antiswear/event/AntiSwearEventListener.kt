@@ -32,16 +32,12 @@ internal class AntiSwearEventListener(
         }
     }
 
-    private fun preHeatPlayers() {
-        scope.launch {
-            Bukkit.getOnlinePlayers().map { player ->
-                async { swearRepository.loadPlayer(player.asOnlineMinecraftPlayer()) }
-            }.awaitAll()
-        }
-    }
-
     override fun onEnable(plugin: Plugin) {
         super.onEnable(plugin)
-        preHeatPlayers()
+        scope.launch {
+            Bukkit.getOnlinePlayers()
+                .map { player -> async { swearRepository.loadPlayer(player.asOnlineMinecraftPlayer()) } }
+                .awaitAll()
+        }
     }
 }

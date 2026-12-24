@@ -30,8 +30,8 @@ class ClaimKrate(
             null
         } else {
             stringFormat.parse<ClaimData>(file)
-                .onFailure { throwable ->
-                    logger.error(throwable) { "#loader could not parse claim ${file.name} of $ownerUUID" }
+                .onFailure { t ->
+                    logger.error(t) { "#loader could not parse claim ${file.name} of $ownerUUID" }
                 }
                 .getOrNull()
         }

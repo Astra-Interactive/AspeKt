@@ -9,10 +9,7 @@ import java.util.concurrent.TimeUnit
 internal class TpaApi {
 
     @Suppress("MagicNumber")
-    private val cache = CacheBuilder
-        .newBuilder()
-        .expireAfterWrite(30, TimeUnit.SECONDS)
-        .build<UUID, TpaApiRequest>()
+    private val cache = CacheBuilder.newBuilder().expireAfterWrite(30, TimeUnit.SECONDS).build<UUID, TpaApiRequest>()
 
     fun tpa(executorUuid: UUID, targetUuid: UUID) {
         cache.put(executorUuid, TpaApiRequest(targetUuid, TpaApiRequestType.TPA))
@@ -31,9 +28,7 @@ internal class TpaApi {
     }
 
     fun deny(playerUuid: UUID): Set<UUID> {
-        val requesters = cache.asMap()
-            .filter { entry -> entry.value.targetUuid == playerUuid }
-            .keys
+        val requesters = cache.asMap().filter { entry -> entry.value.targetUuid == playerUuid }.keys
         requesters.forEach(::cancel)
         return requesters
     }

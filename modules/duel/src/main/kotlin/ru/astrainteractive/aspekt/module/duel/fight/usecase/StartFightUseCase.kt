@@ -16,7 +16,6 @@ import ru.astrainteractive.aspekt.module.pvpguard.api.api.AllowedPairCache
 import ru.astrainteractive.aspekt.module.pvpguard.api.model.PlayerPair
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
-import kotlin.time.Instant
 
 internal class StartFightUseCase(
     private val duelConfigurationRepository: DuelConfigurationRepository,
@@ -27,10 +26,6 @@ internal class StartFightUseCase(
     private val duelNotifier: DuelNotifier,
     private val clock: Clock
 ) {
-
-    private fun resolveCountdownEnd(fight: Fight): Instant {
-        return clock.now() + fight.rules.countdown.durationSeconds.seconds
-    }
 
     private fun findFight(pair: PlayerPair): Fight? {
         val rules = duelConfigurationRepository.find() ?: return null
@@ -67,7 +62,10 @@ internal class StartFightUseCase(
         val fight = findFight(pair) ?: return
         if (!enterAll(fight)) return
         fight.selectFighters().forEach { fighter -> queueCache.remove(fighter.id) }
-        val countdown = FightStage.Countdown(endsAt = resolveCountdownEnd(fight), announcedSeconds = null)
+        val countdown = FightStage.Countdown(
+            endsAt = clock.now() + fight.rules.countdown.durationSeconds.seconds,
+            announcedSeconds = null
+        )
         fightCache.save(fight.copy(stage = countdown))
         allowedPairCache.allow(pair)
     }

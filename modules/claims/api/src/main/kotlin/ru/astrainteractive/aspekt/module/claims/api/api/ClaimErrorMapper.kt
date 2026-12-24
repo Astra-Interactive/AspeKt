@@ -14,8 +14,8 @@ internal class ClaimErrorMapper(
     translationKrate: CachedKrate<PluginTranslation>
 ) : Logger by JUtiltLogger("AspeKt-ClaimErrorMapper") {
     private val translation by translationKrate
-    fun toMessage(throwable: Throwable): LocalizedText {
-        when (throwable) {
+    fun toMessage(t: Throwable): LocalizedText {
+        when (t) {
             is UnderClaimException -> {
                 return translation.claim.alreadyClaimed
             }
@@ -29,7 +29,7 @@ internal class ClaimErrorMapper(
             }
 
             else -> {
-                error(throwable) { "#toMessage" }
+                error(t) { "#toMessage" }
                 return translation.claim.error
             }
         }
