@@ -9,23 +9,22 @@ import ru.astrainteractive.aspekt.module.duel.fight.fake.FakeFighterGateway
 import ru.astrainteractive.aspekt.module.duel.fight.memory.InMemoryFightCache
 import ru.astrainteractive.aspekt.module.duel.fight.model.FightOutcome
 import ru.astrainteractive.aspekt.module.duel.fight.model.FightStage
-import ru.astrainteractive.aspekt.module.duel.firstPlayerId
 import ru.astrainteractive.aspekt.module.duel.model.DuelConfiguration
-import ru.astrainteractive.aspekt.module.duel.secondPlayerId
 import ru.astrainteractive.aspekt.module.duel.testFight
-import ru.astrainteractive.aspekt.module.duel.testInstant
 import ru.astrainteractive.aspekt.module.pvpguard.api.di.PvpGuardModule
 import ru.astrainteractive.aspekt.module.pvpguard.api.model.PlayerId
 import ru.astrainteractive.aspekt.module.pvpguard.api.model.PlayerPair
+import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 
 class EndFightUseCaseTest {
-    private val pair = PlayerPair(first = firstPlayerId, second = secondPlayerId)
+    private val pair = PlayerPair(first = FIRST_PLAYER_ID, second = SECOND_PLAYER_ID)
     private val fightCache = InMemoryFightCache()
     private val winRepository = FakeWinRepository()
     private val fighterGateway = FakeFighterGateway()
@@ -40,7 +39,7 @@ class EndFightUseCaseTest {
         allowedPairCache = allowedPairCache,
         duelNotifier = duelNotifier
     )
-    private val firstWon = FightStage.Finished(FightOutcome.Victory(winner = firstPlayerId, loser = secondPlayerId))
+    private val firstWon = FightStage.Finished(FightOutcome.Victory(winner = FIRST_PLAYER_ID, loser = SECOND_PLAYER_ID))
     private val restoreDisabled = DuelConfiguration(
         finish = DuelConfiguration.Finish(shouldRestoreLoserHealth = false)
     )
@@ -61,16 +60,16 @@ class EndFightUseCaseTest {
 
         assertFalse(allowedPairCache.isAllowed(pair))
         assertNull(fightCache.find())
-        assertEquals(listOf(firstPlayerId), winRepository.wins)
-        assertEquals(listOf(secondPlayerId), fighterGateway.restoredHealth)
-        assertEquals(listOf(firstPlayerId, secondPlayerId), releasedIds())
+        assertEquals(listOf(FIRST_PLAYER_ID), winRepository.wins)
+        assertEquals(listOf(SECOND_PLAYER_ID), fighterGateway.restoredHealth)
+        assertEquals(listOf(FIRST_PLAYER_ID, SECOND_PLAYER_ID), releasedIds())
     }
 
     @Test
     fun GIVEN_victory_and_restore_disabled_WHEN_duel_ends_THEN_loser_health_is_not_restored() {
         endFight(stage = firstWon, rules = restoreDisabled)
 
-        assertEquals(listOf(firstPlayerId), winRepository.wins)
+        assertEquals(listOf(FIRST_PLAYER_ID), winRepository.wins)
         assertTrue(fighterGateway.restoredHealth.isEmpty())
     }
 
@@ -79,7 +78,7 @@ class EndFightUseCaseTest {
         endFight(stage = FightStage.Finished(FightOutcome.Draw))
 
         assertTrue(winRepository.wins.isEmpty())
-        assertEquals(listOf(firstPlayerId, secondPlayerId), releasedIds())
+        assertEquals(listOf(FIRST_PLAYER_ID, SECOND_PLAYER_ID), releasedIds())
         assertFalse(allowedPairCache.isAllowed(pair))
     }
 
@@ -88,13 +87,13 @@ class EndFightUseCaseTest {
         endFight(stage = FightStage.Finished(FightOutcome.NoResult))
 
         assertTrue(winRepository.wins.isEmpty())
-        assertEquals(listOf(firstPlayerId, secondPlayerId), releasedIds())
+        assertEquals(listOf(FIRST_PLAYER_ID, SECOND_PLAYER_ID), releasedIds())
         assertFalse(allowedPairCache.isAllowed(pair))
     }
 
     @Test
     fun GIVEN_active_fight_not_finished_WHEN_end_is_checked_THEN_nothing_changes() {
-        val activeStage = FightStage.Active(endsAt = testInstant + 300.seconds)
+        val activeStage = FightStage.Active(endsAt = TEST_INSTANT + 300.seconds)
 
         endFight(stage = activeStage)
 
@@ -102,5 +101,11 @@ class EndFightUseCaseTest {
         assertTrue(allowedPairCache.isAllowed(pair))
         assertTrue(winRepository.wins.isEmpty())
         assertTrue(arenaTransfer.released.isEmpty())
+    }
+
+    private companion object {
+        val FIRST_PLAYER_ID = PlayerId(UUID.fromString("550e8400-e29b-41d4-a716-446655440001"))
+        val SECOND_PLAYER_ID = PlayerId(UUID.fromString("550e8400-e29b-41d4-a716-446655440002"))
+        val TEST_INSTANT = Instant.parse("2026-01-01T00:00:00Z")
     }
 }

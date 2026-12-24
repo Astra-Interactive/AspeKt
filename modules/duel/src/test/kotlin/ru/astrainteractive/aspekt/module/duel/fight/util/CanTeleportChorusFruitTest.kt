@@ -6,12 +6,12 @@ import ru.astrainteractive.aspekt.module.duel.fight.model.FightStage
 import ru.astrainteractive.aspekt.module.duel.fight.model.TeleportItem
 import ru.astrainteractive.aspekt.module.duel.model.DuelConfiguration
 import ru.astrainteractive.aspekt.module.duel.testFight
-import ru.astrainteractive.aspekt.module.duel.testInstant
 import ru.astrainteractive.aspekt.module.duel.testLocation
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 
 class CanTeleportChorusFruitTest {
     private val insideElsewhere = testLocation(
@@ -24,8 +24,8 @@ class CanTeleportChorusFruitTest {
         y = 61.0,
         z = 5.0
     )
-    private val activeStage = FightStage.Active(endsAt = testInstant + 300.seconds)
-    private val countdownStage = FightStage.Countdown(endsAt = testInstant + 5.seconds, announcedSeconds = null)
+    private val activeStage = FightStage.Active(endsAt = TEST_INSTANT + 300.seconds)
+    private val countdownStage = FightStage.Countdown(endsAt = TEST_INSTANT + 5.seconds, announcedSeconds = null)
 
     private fun rulesWithoutChorusFruit(): DuelConfiguration {
         return DuelConfiguration(teleports = DuelConfiguration.Teleports(canUseChorusFruit = false))
@@ -81,5 +81,9 @@ class CanTeleportChorusFruitTest {
         )
 
         assertFalse(allowed)
+    }
+
+    private companion object {
+        val TEST_INSTANT = Instant.parse("2026-01-01T00:00:00Z")
     }
 }

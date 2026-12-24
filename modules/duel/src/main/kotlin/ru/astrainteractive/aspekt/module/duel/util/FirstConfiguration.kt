@@ -1,9 +1,8 @@
 package ru.astrainteractive.aspekt.module.duel.util
 
-private const val FEATURE_FLAG_PREFIX = "is_enabled:"
-
 internal fun isFirstConfiguration(text: String): Boolean {
+    val featureFlagPrefix = "is_enabled:"
     return text.lines()
         .filter(String::isNotBlank)
-        .all { line -> line.startsWith(FEATURE_FLAG_PREFIX) && '#' !in line }
+        .all { line -> line.startsWith(featureFlagPrefix) && '#' !in line }
 }

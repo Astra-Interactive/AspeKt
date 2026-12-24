@@ -4,20 +4,20 @@ package ru.astrainteractive.aspekt.module.duel.fight.util
 
 import ru.astrainteractive.aspekt.module.duel.fight.model.FightOutcome
 import ru.astrainteractive.aspekt.module.duel.fight.model.FightStage
-import ru.astrainteractive.aspekt.module.duel.firstPlayerId
 import ru.astrainteractive.aspekt.module.duel.model.DuelConfiguration
-import ru.astrainteractive.aspekt.module.duel.secondPlayerId
 import ru.astrainteractive.aspekt.module.duel.testFight
-import ru.astrainteractive.aspekt.module.duel.testInstant
+import ru.astrainteractive.aspekt.module.pvpguard.api.model.PlayerId
+import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 
 class FightLeaveTest {
-    private val countdownStage = FightStage.Countdown(endsAt = testInstant + 5.seconds, announcedSeconds = null)
-    private val activeStage = FightStage.Active(endsAt = testInstant + 300.seconds)
+    private val countdownStage = FightStage.Countdown(endsAt = TEST_INSTANT + 5.seconds, announcedSeconds = null)
+    private val activeStage = FightStage.Active(endsAt = TEST_INSTANT + 300.seconds)
     private val secondWinsOverFirst = FightStage.Finished(
-        FightOutcome.Victory(winner = secondPlayerId, loser = firstPlayerId)
+        FightOutcome.Victory(winner = SECOND_PLAYER_ID, loser = FIRST_PLAYER_ID)
     )
 
     private fun rulesWithQuitOutcome(quitOutcome: DuelConfiguration.Countdown.QuitOutcome): DuelConfiguration {
@@ -31,7 +31,7 @@ class FightLeaveTest {
             rules = rulesWithQuitOutcome(DuelConfiguration.Countdown.QuitOutcome.DEFEAT)
         )
 
-        val left = fight.leave(firstPlayerId)
+        val left = fight.leave(FIRST_PLAYER_ID)
 
         assertEquals(secondWinsOverFirst, left.stage)
     }
@@ -43,7 +43,7 @@ class FightLeaveTest {
             rules = rulesWithQuitOutcome(DuelConfiguration.Countdown.QuitOutcome.NO_RESULT)
         )
 
-        val left = fight.leave(firstPlayerId)
+        val left = fight.leave(FIRST_PLAYER_ID)
 
         assertEquals(FightStage.Finished(FightOutcome.NoResult), left.stage)
     }
@@ -55,8 +55,14 @@ class FightLeaveTest {
             rules = rulesWithQuitOutcome(DuelConfiguration.Countdown.QuitOutcome.NO_RESULT)
         )
 
-        val left = fight.leave(firstPlayerId)
+        val left = fight.leave(FIRST_PLAYER_ID)
 
         assertEquals(secondWinsOverFirst, left.stage)
+    }
+
+    private companion object {
+        val FIRST_PLAYER_ID = PlayerId(UUID.fromString("550e8400-e29b-41d4-a716-446655440001"))
+        val SECOND_PLAYER_ID = PlayerId(UUID.fromString("550e8400-e29b-41d4-a716-446655440002"))
+        val TEST_INSTANT = Instant.parse("2026-01-01T00:00:00Z")
     }
 }

@@ -13,12 +13,6 @@ import ru.astrainteractive.aspekt.module.duel.ticket.model.FighterTicket
 import ru.astrainteractive.aspekt.module.duel.ticket.model.RemovedEffect
 import ru.astrainteractive.aspekt.module.pvpguard.api.model.PlayerId
 import java.util.UUID
-import kotlin.time.Instant
-
-internal val firstPlayerId = PlayerId(UUID.fromString("550e8400-e29b-41d4-a716-446655440001"))
-internal val secondPlayerId = PlayerId(UUID.fromString("550e8400-e29b-41d4-a716-446655440002"))
-internal val thirdPlayerId = PlayerId(UUID.fromString("550e8400-e29b-41d4-a716-446655440003"))
-internal val testInstant: Instant = Instant.parse("2026-01-01T00:00:00Z")
 
 internal fun testLocation(world: String = "world", x: Double, y: Double, z: Double): DuelLocation {
     return DuelLocation(
@@ -106,6 +100,8 @@ internal fun testFight(
     arena: Arena = testArena(),
     rules: DuelConfiguration = DuelConfiguration()
 ): Fight {
+    val firstPlayerId = PlayerId(UUID.fromString("550e8400-e29b-41d4-a716-446655440001"))
+    val secondPlayerId = PlayerId(UUID.fromString("550e8400-e29b-41d4-a716-446655440002"))
     return Fight(
         first = Fighter(id = firstPlayerId, start = arena.firstStart),
         second = Fighter(id = secondPlayerId, start = arena.secondStart),
@@ -150,7 +146,7 @@ internal fun testRemovedEffect(
 
 internal fun testDamage(origin: DuelDamage.Origin, amount: Double): DuelDamage {
     return DuelDamage(
-        targetId = firstPlayerId,
+        targetId = PlayerId(UUID.fromString("550e8400-e29b-41d4-a716-446655440001")),
         origin = origin,
         amount = amount,
         health = 10.0

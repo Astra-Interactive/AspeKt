@@ -5,8 +5,9 @@ package ru.astrainteractive.aspekt.module.duel.file
 import com.charleskorn.kaml.Yaml
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import ru.astrainteractive.aspekt.module.duel.firstPlayerId
+import ru.astrainteractive.aspekt.module.pvpguard.api.model.PlayerId
 import java.io.File
+import java.util.UUID
 import kotlin.io.path.createTempDirectory
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -39,7 +40,7 @@ class FileWinRepositoryFailedWriteTest {
         val seedQueue = QueuedTextFile(atomicTextFile = AtomicTextFile(winsFile), ioScope = ioScope)
         val seedRepository = FileWinRepository(queuedTextFile = seedQueue, stringFormat = Yaml.default)
         seedRepository.reload()
-        assertTrue(seedRepository.addWin(firstPlayerId).isSuccess)
+        assertTrue(seedRepository.addWin(FIRST_PLAYER_ID).isSuccess)
         seedQueue.awaitWrites()
     }
 
@@ -54,7 +55,7 @@ class FileWinRepositoryFailedWriteTest {
     private fun storedWins(): Int? {
         val reopened = reopenRepository()
         reopened.reload()
-        return reopened.findWins(firstPlayerId)
+        return reopened.findWins(FIRST_PLAYER_ID)
     }
 
     @Test
@@ -63,15 +64,15 @@ class FileWinRepositoryFailedWriteTest {
         val repository = reopenRepository()
         repository.reload()
         blockWrites()
-        assertTrue(repository.addWin(firstPlayerId).isSuccess)
+        assertTrue(repository.addWin(FIRST_PLAYER_ID).isSuccess)
         assertEquals(1, storedWins())
 
         repository.reload()
 
         assertTrue(repository.isReady())
-        assertEquals(2, repository.findWins(firstPlayerId))
+        assertEquals(2, repository.findWins(FIRST_PLAYER_ID))
         repository.reload()
-        assertEquals(2, repository.findWins(firstPlayerId))
+        assertEquals(2, repository.findWins(FIRST_PLAYER_ID))
     }
 
     @Test
@@ -80,14 +81,14 @@ class FileWinRepositoryFailedWriteTest {
         val repository = reopenRepository()
         repository.reload()
         blockWrites()
-        assertTrue(repository.addWin(firstPlayerId).isSuccess)
+        assertTrue(repository.addWin(FIRST_PLAYER_ID).isSuccess)
         assertEquals(1, storedWins())
         unblockWrites()
 
         repository.reload()
 
         assertEquals(2, storedWins())
-        assertEquals(2, repository.findWins(firstPlayerId))
+        assertEquals(2, repository.findWins(FIRST_PLAYER_ID))
     }
 
     @Test
@@ -96,13 +97,17 @@ class FileWinRepositoryFailedWriteTest {
         val repository = reopenRepository()
         repository.reload()
         blockWrites()
-        assertTrue(repository.addWin(firstPlayerId).isSuccess)
+        assertTrue(repository.addWin(FIRST_PLAYER_ID).isSuccess)
         repository.reload()
         unblockWrites()
 
-        assertTrue(repository.addWin(firstPlayerId).isSuccess)
+        assertTrue(repository.addWin(FIRST_PLAYER_ID).isSuccess)
 
-        assertEquals(3, repository.findWins(firstPlayerId))
+        assertEquals(3, repository.findWins(FIRST_PLAYER_ID))
         assertEquals(3, storedWins())
+    }
+
+    private companion object {
+        val FIRST_PLAYER_ID = PlayerId(UUID.fromString("550e8400-e29b-41d4-a716-446655440001"))
     }
 }

@@ -10,8 +10,6 @@ import ru.astrainteractive.aspekt.module.pvpguard.api.model.PlayerId
 import java.lang.reflect.InvocationHandler
 import java.lang.reflect.Proxy
 
-private const val VICTIM_DAMAGE = 4.0
-
 internal inline fun <reified T : Any> fakeOf(answers: Map<String, Any?> = emptyMap()): T {
     val handler = InvocationHandler { proxy, method, args ->
         when (method.name) {
@@ -39,11 +37,12 @@ internal fun damageSourceOf(causingEntity: Entity?): DamageSource {
 }
 
 internal fun damageEvent(cause: DamageCause, causingEntity: Entity?): EntityDamageEvent {
+    val victimDamage = 4.0
     return EntityDamageEvent(
         fakeOf<Player>(),
         cause,
         damageSourceOf(causingEntity),
-        VICTIM_DAMAGE
+        victimDamage
     )
 }
 
@@ -52,11 +51,12 @@ internal fun entityDamageEvent(
     cause: DamageCause,
     causingEntity: Entity?
 ): EntityDamageByEntityEvent {
+    val victimDamage = 4.0
     return EntityDamageByEntityEvent(
         damager,
         fakeOf<Player>(),
         cause,
         damageSourceOf(causingEntity),
-        VICTIM_DAMAGE
+        victimDamage
     )
 }

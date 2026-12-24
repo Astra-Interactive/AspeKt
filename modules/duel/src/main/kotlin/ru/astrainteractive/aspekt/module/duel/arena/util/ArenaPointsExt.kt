@@ -10,8 +10,6 @@ import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
 
-private const val MIN_ARENA_HEIGHT = 3
-
 internal fun ArenaPoints.withPoint(kind: ArenaPointKind, location: DuelLocation): ArenaPoints {
     return when (kind) {
         ArenaPointKind.FIRST_CORNER -> copy(firstCorner = location)
@@ -40,7 +38,7 @@ internal fun ArenaPoints.resolveArena(): ArenaResolution {
     val starts = listOf(firstStart, secondStart)
     return when {
         starts.plus(secondCorner).any { point -> point.world != bounds.world } -> ArenaResolution.DifferentWorlds
-        bounds.maxY - bounds.minY < MIN_ARENA_HEIGHT -> ArenaResolution.TooLow
+        bounds.maxY - bounds.minY < ArenaBounds.MIN_HEIGHT -> ArenaResolution.TooLow
         starts.any { start -> !isInBounds(start, bounds) } -> ArenaResolution.StartOutside
         isInBounds(exit, bounds) -> ArenaResolution.ExitInside
         else -> ArenaResolution.Ready(
