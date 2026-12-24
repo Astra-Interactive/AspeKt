@@ -175,6 +175,104 @@ class YamlGatheringSettingsReaderTest {
         assertNull(reader.read())
     }
 
+    private fun writeSundayAndBroken(brokenDuration: String, brokenAnnounceBefore: String) {
+        file.writeText(
+            """
+            is_enabled: true
+            gatherings:
+              sunday:
+                name: "Sunday gathering"
+                bar_text: "%name%"
+                duration: "2h"
+                schedule:
+                  day: SUNDAY
+                  time: "20:00"
+                  time_zone: "Europe/Moscow"
+              broken:
+                name: "Broken"
+                bar_text: "Broken"
+                duration: "$brokenDuration"
+                announce_before: ["$brokenAnnounceBefore"]
+            """.trimIndent()
+        )
+    }
+
+    private fun assertBrokenGatheringSkipped(value: String) {
+        val settings = assertNotNull(reader.read(), value)
+
+        assertEquals(listOf(GatheringId("sunday")), settings.gatherings.map(Gathering::id))
+        assertEquals(setOf(GatheringId("broken")), settings.invalidIds)
+        val severe = logHandler.records.filter { record -> record.level == Level.SEVERE }
+        assertEquals(
+            1,
+            severe.size,
+            value
+        )
+        assertTrue(severe.single().message.contains("broken"))
+    }
+
+    @Test
+    fun GIVEN_out_of_range_duration_WHEN_read_THEN_broken_gathering_is_skipped_with_one_severe_log() {
+        logger.addHandler(logHandler)
+        listOf("0s", "7d").forEach { duration ->
+            logHandler.records.clear()
+            writeSundayAndBroken(brokenDuration = duration, brokenAnnounceBefore = "1h")
+
+            assertBrokenGatheringSkipped(duration)
+        }
+    }
+
+    @Test
+    fun GIVEN_out_of_range_announce_before_WHEN_read_THEN_broken_gathering_is_skipped_with_one_severe_log() {
+        logger.addHandler(logHandler)
+        listOf("0s", "7d").forEach { announceBefore ->
+            logHandler.records.clear()
+            writeSundayAndBroken(brokenDuration = "2h", brokenAnnounceBefore = announceBefore)
+
+            assertBrokenGatheringSkipped(announceBefore)
+        }
+    }
+
+    @Test
+    fun GIVEN_boundary_durations_WHEN_read_THEN_gathering_is_loaded_without_invalid_ids() {
+        listOf("1s", "6d23h59m59s").forEach { value ->
+            file.writeText(
+                """
+                is_enabled: true
+                gatherings:
+                  sunday:
+                    name: "Sunday gathering"
+                    bar_text: "%name%"
+                    duration: "$value"
+                    announce_before: ["$value"]
+                """.trimIndent()
+            )
+
+            val settings = assertNotNull(reader.read(), value)
+
+            assertEquals(listOf(GatheringId("sunday")), settings.gatherings.map(Gathering::id))
+            assertTrue(settings.invalidIds.isEmpty())
+        }
+    }
+
+    @Test
+    fun GIVEN_time_format_that_cannot_show_time_WHEN_read_THEN_settings_are_null_with_one_severe_log() {
+        logger.addHandler(logHandler)
+        file.writeText(
+            """
+            is_enabled: true
+            time_format: "pH:mm"
+            gatherings: {}
+            """.trimIndent()
+        )
+
+        assertNull(reader.read())
+
+        val severe = logHandler.records.filter { record -> record.level == Level.SEVERE }
+        assertEquals(1, severe.size)
+        assertTrue(severe.single().message.contains("pH:mm"))
+    }
+
     private companion object {
         val REQUIRED_KEYS = listOf(
             "is_enabled",

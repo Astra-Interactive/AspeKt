@@ -181,6 +181,19 @@ class FindGatheringStatusUseCaseTest {
         }
     }
 
+    @Test
+    fun GIVEN_unformattable_time_WHEN_status_is_read_THEN_start_is_local_date_time(): TestResult {
+        return runTest {
+            val unformattable = DateTimeFormatter.ofPattern("pH:mm")
+            settingsKrate.save(buildSettings().copy(timeFormat = unformattable, dateTimeFormat = unformattable))
+            clock.current = SUNDAY_START - 1.hours
+
+            val status = assertIs<GatheringStatus.Known>(statusUseCase.invoke())
+
+            assertEquals("2026-12-27T20:00", assertNotNull(status.next).start)
+        }
+    }
+
     private companion object {
         val MOSCOW: ZoneId = ZoneId.of("Europe/Moscow")
         val SUNDAY_START: Instant = Instant.parse("2026-12-27T17:00:00Z")

@@ -9,5 +9,5 @@ internal fun formatStart(occurrence: GatheringOccurrence, settings: GatheringSet
     val start = occurrence.start.toJavaInstant().atZone(occurrence.timeZone)
     val today = now.toJavaInstant().atZone(occurrence.timeZone).toLocalDate()
     val format = if (start.toLocalDate() == today) settings.timeFormat else settings.dateTimeFormat
-    return format.format(start)
+    return runCatching { format.format(start) }.getOrElse { _ -> start.toLocalDateTime().toString() }
 }

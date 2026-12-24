@@ -16,11 +16,6 @@ internal data class Gathering(
     val schedule: GatheringSchedule?,
     val announceBefore: List<Duration>
 ) {
-    init {
-        require(duration in ALLOWED_DURATION) { "Duration of ${id.value} is $duration" }
-        require(announceBefore.all(ALLOWED_DURATION::contains)) { "Announcements of ${id.value} are $announceBefore" }
-    }
-
     companion object {
         val ALLOWED_DURATION = 1.seconds..7.days.minus(1.seconds)
         val DURATION_PATTERN = Regex("(\\d{1,6}[wdhms])+")
