@@ -13,6 +13,8 @@ import ru.astrainteractive.astralibs.service.ServiceTask
 import ru.astrainteractive.klibs.kstorage.api.CachedKrate
 import ru.astrainteractive.klibs.kstorage.api.getValue
 import ru.astrainteractive.klibs.mikro.core.dispatchers.KotlinDispatchers
+import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
+import ru.astrainteractive.klibs.mikro.core.logging.Logger
 import java.util.Locale
 import kotlin.random.Random
 import kotlin.time.Duration
@@ -23,7 +25,7 @@ internal class AutoBroadcastServiceTask(
     announcementsConfigKrate: CachedKrate<AnnouncementsConfiguration>,
     private val ioScope: CoroutineScope,
     private val dispatchers: KotlinDispatchers
-) : ServiceTask {
+) : ServiceTask, Logger by JUtiltLogger("AspeKt-AutoBroadcastServiceTask") {
     private val announcementsConfiguration by announcementsConfigKrate
 
     private var announcementIndex: Int = Random.nextInt()
@@ -84,6 +86,10 @@ internal class AutoBroadcastServiceTask(
             }
 
             is AnnouncementsConfiguration.Announcement.BossBar -> {
+                if (!announcement.duration.isPositive()) {
+                    error { "#broadcast boss bar is not shown: duration_seconds is ${announcement.durationSeconds}" }
+                    return
+                }
                 // Every player watches the same bar, so its title is in the default language
                 showBossBar(announcement = announcement, message = announcement.text.toComponent(Locale.ROOT))
             }
