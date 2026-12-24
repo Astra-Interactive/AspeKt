@@ -766,41 +766,44 @@ data class PluginTranslation(
 
     @Serializable
     data class NewBee(
-        @SerialName("prefix")
-        val prefix: LocalizedText = LocalizedText.shared("&7[&#DBB72BЗАЩИТА&7] "),
-        @SerialName("youAreNewBee")
-        val welcome: LocalizedText = prefix.concat(
+        @SerialName("welcome_prefix")
+        val prefix: LocalizedText = LocalizedText.shared("&7[&#DBB72BНОВИЧОК&7] "),
+        @SerialName("welcome_back_permissions")
+        internal val welcomeBack: LocalizedText = prefix.concat(
             LocalizedText.build {
                 translation(
                     MinecraftLocales.EN_US,
-                    "&#1D72F2You are a newcomer! &6So the game is easier for you during the first 50 minutes! Enjoy!"
+                    "&#1D72F2You are a newcomer! &6For your first %duration% of play you can return to the place of your death with /back"
                 )
                 translation(
                     MinecraftLocales.RU_RU,
-                    "&#1D72F2Вы новичок! &6Поэтому в первые 50 минут вам будет играть легче! Наслаждайтесь игрой!"
+                    "&#1D72F2Вы новичок! &6Первые %duration% игры после смерти можно вернуться на место гибели командой /back"
                 )
             }
         ),
-        @SerialName("newBeeTitle")
-        val title: LocalizedText = LocalizedText.build {
-            translation(MinecraftLocales.EN_US, "&#DBB72BNewcomer protection")
-            translation(MinecraftLocales.RU_RU, "&#DBB72BЗащита новичка")
-        },
-        @SerialName("newBeeSubtitle")
-        val subtitle: LocalizedText = LocalizedText.build {
-            translation(MinecraftLocales.EN_US, "&#db2c18Enabled")
-            translation(MinecraftLocales.RU_RU, "&#db2c18Включена")
-        },
-        @SerialName("newBeeShieldForceDisabled")
-        val protectionRemoved: LocalizedText = prefix.concat(
+        @SerialName("welcome_other_permissions")
+        internal val welcomeOther: LocalizedText = prefix.concat(
             LocalizedText.build {
                 translation(
                     MinecraftLocales.EN_US,
-                    "You started a fight with a player. Your newcomer protection has been removed"
+                    "&#1D72F2You are a newcomer! &6For your first %duration% of play you have extra permissions"
                 )
-                translation(MinecraftLocales.RU_RU, "Вы вступили в бой с игроком. Защита новичка была удалена")
+                translation(
+                    MinecraftLocales.RU_RU,
+                    "&#1D72F2Вы новичок! &6Первые %duration% игры у вас есть дополнительные права"
+                )
             }
-        )
+        ),
+        @SerialName("duration_minutes")
+        internal val minutes: LocalizedText = LocalizedText.build {
+            translation(MinecraftLocales.EN_US, "%minutes% min")
+            translation(MinecraftLocales.RU_RU, "%minutes% мин")
+        },
+        @SerialName("duration_minutes_seconds")
+        internal val minutesAndSeconds: LocalizedText = LocalizedText.build {
+            translation(MinecraftLocales.EN_US, "%minutes% min %seconds% sec")
+            translation(MinecraftLocales.RU_RU, "%minutes% мин %seconds% сек")
+        },
     )
 
     @Serializable
