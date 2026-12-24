@@ -59,6 +59,8 @@ dependencies {
     shadow(projects.modules.playtimeReward)
     shadow(projects.modules.newbee)
     shadow(projects.modules.oregeneration)
+    shadow(projects.modules.pvpGuard.api)
+    shadow(projects.modules.pvpGuard.bukkit)
     shadow(projects.modules.restrictions)
     shadow(projects.modules.sethome.api)
     shadow(projects.modules.sit)
