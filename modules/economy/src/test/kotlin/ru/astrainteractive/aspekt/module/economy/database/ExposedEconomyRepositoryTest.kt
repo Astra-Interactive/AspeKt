@@ -236,4 +236,34 @@ class ExposedEconomyRepositoryTest {
             )
         }
     }
+
+    @Test
+    fun `GIVEN_currencies_with_repeated_id_WHEN_update_THEN_first_of_each_id_is_kept`(): TestResult {
+        return runTest(scheduler) {
+            val currencies = listOf(
+                Currency(
+                    id = "0",
+                    name = "first",
+                    priority = 0
+                ),
+                Currency(
+                    id = "0",
+                    name = "second",
+                    priority = 0
+                ),
+                Currency(
+                    id = "1",
+                    name = "third",
+                    priority = 0
+                )
+            )
+
+            requireModule.economyRepository.updateCurrencies(currencies)
+
+            val loadedCurrencies = requireModule.economyRepository.loadAllCurrencies()
+            assertEquals(2, loadedCurrencies.size)
+            assertEquals(setOf("0", "1"), loadedCurrencies.map(Currency::id).toSet())
+            assertEquals("first", loadedCurrencies.single { currency -> currency.id == "0" }.name)
+        }
+    }
 }

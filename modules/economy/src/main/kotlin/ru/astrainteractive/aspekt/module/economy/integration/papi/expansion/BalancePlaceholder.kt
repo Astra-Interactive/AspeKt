@@ -34,6 +34,7 @@ internal class BalancePlaceholder(
     override fun asPlaceholder(executorUuid: UUID?, params: List<String>): String {
         val currencyId = params.getOrNull(2) ?: return null.orEmpty()
         val playerUuid = params.getOrNull(3)
+            ?.takeIf(String::isNotBlank)
             ?.let(Bukkit::getOfflinePlayer)
             ?.uniqueId
             ?: executorUuid

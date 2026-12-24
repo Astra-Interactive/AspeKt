@@ -14,6 +14,7 @@ dependencies {
     compileOnly(libs.minecraft.paper.api)
 
     implementation(libs.klibs.kstorage)
+    implementation(libs.klibs.mikro.core)
     implementation(libs.kotlin.serialization.json)
     implementation(libs.kotlin.serialization.kaml)
     implementation(libs.minecraft.astralibs.core)
@@ -22,4 +23,6 @@ dependencies {
 
     implementation(projects.modules.core.api)
     implementation(projects.modules.core.bukkit)
+
+    testImplementation(libs.tests.kotlin.test)
 }

@@ -21,6 +21,15 @@ internal class SafeLocationSearcher(
     private val destinationPreparer: DestinationPreparer,
 ) : Logger by JUtiltLogger("SafeLocationProvider") {
 
+    private fun hasSearchArea(config: RtpConfig): Boolean {
+        if (config.minX < config.maxX && config.minZ < config.maxZ) return true
+        error {
+            "#hasSearchArea min must be less than max in the config: " +
+                "x ${config.minX}..${config.maxX}, z ${config.minZ}..${config.maxZ}"
+        }
+        return false
+    }
+
     @Suppress("LoopWithTooManyJumpStatements", "ReturnCount")
     suspend fun findSafeLocation(level: ServerLevel, config: RtpConfig): RtpSearchResult {
         val worldName = level.levelData.tryCast<ServerLevelData>()?.levelName
@@ -28,6 +37,7 @@ internal class SafeLocationSearcher(
             error { "#findSafeLocation could not get world name" }
             return RtpSearchResult.NotFound
         }
+        if (!hasSearchArea(config)) return RtpSearchResult.NotFound
         repeat(config.maxRetryCount) { attempt ->
             val chunkX = SectionPos.blockToSectionCoord(Random.nextInt(config.minX, config.maxX))
             val chunkZ = SectionPos.blockToSectionCoord(Random.nextInt(config.minZ, config.maxZ))

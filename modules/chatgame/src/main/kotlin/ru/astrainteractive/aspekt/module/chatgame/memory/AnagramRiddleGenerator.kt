@@ -22,7 +22,8 @@ internal class AnagramRiddleGenerator(
             return field
         }
 
-    fun generate(instance: ChatGame.Anagram): ChatGameData {
+    fun generate(instance: ChatGame.Anagram): ChatGameData? {
+        if (instance.words.isEmpty()) return null
         val word = instance.words[++lastAnagramIndex % instance.words.size]
         val anagram: String = buildString {
             word.indices.shuffled().forEach { i ->

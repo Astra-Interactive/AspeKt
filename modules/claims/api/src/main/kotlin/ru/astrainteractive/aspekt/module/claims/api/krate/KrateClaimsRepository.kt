@@ -41,6 +41,7 @@ internal class KrateClaimsRepository(
         folder.listFiles()
             .orEmpty()
             .filter { file -> file.extension == "yml" }
+            .filter(::isNamedByOwnerUuid)
     )
     private val krates = krateFilesStateFlow
         .map { files ->
@@ -86,6 +87,12 @@ internal class KrateClaimsRepository(
 
     override val chunkByKrate: Map<UniqueWorldKey, ClaimKrate>
         get() = _chunkByKrate.value
+
+    private fun isNamedByOwnerUuid(file: File): Boolean {
+        return runCatching { UUID.fromString(file.nameWithoutExtension) }
+            .onFailure { t -> error(t) { "The claim file ${file.path} is skipped: its name is not a player UUID" } }
+            .isSuccess
+    }
 
     override suspend fun requireKrate(uuid: UUID): ClaimKrate {
         krateFilesStateFlow.update { files ->

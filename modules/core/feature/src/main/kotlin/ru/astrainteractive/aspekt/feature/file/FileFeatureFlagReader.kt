@@ -16,15 +16,19 @@ class FileFeatureFlagReader(
     private val file: File,
 ) : FeatureFlagReader,
     Logger by JUtiltLogger("AspeKt-FileFeatureFlagReader") {
+    private fun writeDefault() {
+        runCatching { yamlFormat.writeIntoFile(FeatureFlag.DISABLED, file) }
+            .onFailure { t -> error(t) { "#read could not write the default ${file.path}, its feature is disabled" } }
+    }
+
     override fun read(): FeatureFlag {
         if (!file.exists()) {
-            yamlFormat.writeIntoFile(FeatureFlag.DISABLED, file)
+            writeDefault()
             return FeatureFlag.DISABLED
         }
+        if (file.length() == 0L) return FeatureFlag.DISABLED
         return yamlFormat.parse<FeatureFlag>(file)
-            .onFailure { t ->
-                error(t) { "Could not parse ${file.name}, its feature is disabled" }
-            }
+            .onFailure { t -> error(t) { "#read could not read ${file.path}, its feature is disabled" } }
             .getOrDefault(FeatureFlag.DISABLED)
     }
 }
