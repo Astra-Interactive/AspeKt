@@ -4,7 +4,7 @@ import ru.astrainteractive.aspekt.core.di.BukkitCoreModule
 import ru.astrainteractive.aspekt.core.di.CoreModule
 import ru.astrainteractive.aspekt.core.util.krateOf
 import ru.astrainteractive.aspekt.module.autocrop.event.AutoCropEvent
-import ru.astrainteractive.aspekt.module.autocrop.event.CropDupeController
+import ru.astrainteractive.aspekt.module.autocrop.event.CropDupeDetector
 import ru.astrainteractive.aspekt.module.autocrop.model.AutoCropConfiguration
 import ru.astrainteractive.astralibs.lifecycle.Lifecycle
 import ru.astrainteractive.klibs.kstorage.api.asCachedMutableKrate
@@ -16,15 +16,12 @@ class AutoCropModule(
 ) {
 
     private val autoCropConfigKrate = coreModule.yamlFormat
-        .krateOf(
-            file = resolveConfigurationFile(coreModule.dataFolder),
-            factory = ::AutoCropConfiguration
-        )
+        .krateOf(file = resolveConfigurationFile(coreModule.dataFolder), factory = ::AutoCropConfiguration)
         .asCachedMutableKrate()
 
     private val autoCropEvent: AutoCropEvent = AutoCropEvent(
         pluginConfig = autoCropConfigKrate,
-        cropDupeController = CropDupeController()
+        cropDupeDetector = CropDupeDetector()
     )
 
     @Suppress("TrivialLambdaReference")

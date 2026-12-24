@@ -3,12 +3,10 @@ package ru.astrainteractive.aspekt.module.newbee.event
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.job
-import org.bukkit.entity.Player
-import org.bukkit.event.Event
 import org.bukkit.event.player.PlayerJoinEvent
 import org.bukkit.event.player.PlayerQuitEvent
 import org.bukkit.plugin.Plugin
@@ -42,31 +40,28 @@ internal class NewBeeEventListener(
         .let(mainScope.coroutineContext::plus)
         .let(::CoroutineScope)
 
-    private fun sendWelcome(player: Player) {
-        val message = if (configuration.isBackAfterDeathGranted) {
-            translation.newBee.welcomeBack(configuration.newBeeDuration)
-        } else {
-            translation.newBee.welcomeOther(configuration.newBeeDuration)
-        }
-        player.asKAudience().sendMessage(message)
-    }
-
-    private fun onPlayerJoin(player: Player) {
-        val isGranted = refreshNewBeePermissionsUseCase.invoke(player.uniqueId, player.playDuration)
-        if (isGranted && configuration.isJoinMessageEnabled) sendWelcome(player)
-    }
-
-    private fun updatePermissions(event: Event) {
-        when (event) {
-            is PlayerJoinEvent -> onPlayerJoin(event.player)
-            is PlayerQuitEvent -> newBeePermission.revoke(event.player.uniqueId)
-        }
-    }
-
     fun onEnable() {
-        merge(flowEvent<PlayerJoinEvent>(plugin), flowEvent<PlayerQuitEvent>(plugin))
+        flowEvent<PlayerJoinEvent>(plugin)
+            .filterIsInstance<PlayerJoinEvent>()
             .onEach { event ->
-                runCatching { updatePermissions(event) }
+                runCatching {
+                    val player = event.player
+                    val isGranted = refreshNewBeePermissionsUseCase.invoke(player.uniqueId, player.playDuration)
+                    if (isGranted && configuration.isJoinMessageEnabled) {
+                        val message = if (configuration.isBackAfterDeathGranted) {
+                            translation.newBee.welcomeBack(configuration.newBeeDuration)
+                        } else {
+                            translation.newBee.welcomeOther(configuration.newBeeDuration)
+                        }
+                        player.asKAudience().sendMessage(message)
+                    }
+                }.onFailure { t -> error(t) { "Permissions of a new player are not updated on ${event.eventName}" } }
+            }
+            .launchIn(listenerScope)
+        flowEvent<PlayerQuitEvent>(plugin)
+            .filterIsInstance<PlayerQuitEvent>()
+            .onEach { event ->
+                runCatching { newBeePermission.revoke(event.player.uniqueId) }
                     .onFailure { t -> error(t) { "Permissions of a new player are not updated on ${event.eventName}" } }
             }
             .launchIn(listenerScope)

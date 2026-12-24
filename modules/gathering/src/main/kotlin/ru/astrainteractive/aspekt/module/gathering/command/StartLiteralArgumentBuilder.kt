@@ -39,46 +39,34 @@ internal class StartLiteralArgumentBuilder(
 ) {
     private val translation by translationKrate
 
-    private fun findIds(): List<String> {
-        return settingsKrate.cachedValue
-            ?.gatherings
-            .orEmpty()
-            .map { gathering -> gathering.id.value }
-    }
-
-    private fun buildReply(result: StartGatheringResult): List<LocalizableComponent> {
-        return when (result) {
-            is StartGatheringResult.Started -> listOfNotNull(
-                translation.gathering.startDone(result.name, result.timeLeft.roundUp()),
-                result.replacement?.let { replacement ->
-                    translation.gathering.replacementPlanned(replacement.name, replacement.start)
-                },
-                result.countedStart?.let(translation.gathering::scheduledStartCounted)
-            )
-
-            is StartGatheringResult.AlreadyRunning -> listOf(translation.gathering.alreadyRunning(result.id.value))
-
-            is StartGatheringResult.NotFound -> {
-                val knownIds = result.knownIds.joinToString(transform = GatheringId::value)
-                listOf(translation.gathering.notFound(result.id.value, knownIds))
-            }
-
-            is StartGatheringResult.Overlapped -> listOf(translation.gathering.overlapped(result.name, result.start))
-
-            StartGatheringResult.Unavailable -> listOf(translation.gathering.unavailable)
-        }
-    }
-
-    private fun requireDuration(raw: String): Duration {
-        return parseDuration(raw, Gathering.ALLOWED_DURATION).getOrElse { _ ->
-            throw LocalizableComponentCommandException(translation.gathering.wrongDuration(raw))
-        }
-    }
-
     private fun start(sender: KAudience, rawId: String, duration: Duration?) {
         scope.launch {
             val result = startGatheringUseCase.invoke(GatheringId(rawId), duration)
-            buildReply(result).forEach(sender::sendMessage)
+            val reply: List<LocalizableComponent> = when (result) {
+                is StartGatheringResult.Started -> listOfNotNull(
+                    translation.gathering.startDone(result.name, result.timeLeft.roundUp()),
+                    result.replacement?.let { replacement ->
+                        translation.gathering.replacementPlanned(replacement.name, replacement.start)
+                    },
+                    result.countedStart?.let(translation.gathering::scheduledStartCounted)
+                )
+
+                is StartGatheringResult.AlreadyRunning -> {
+                    listOf(translation.gathering.alreadyRunning(result.id.value))
+                }
+
+                is StartGatheringResult.NotFound -> {
+                    val knownIds = result.knownIds.joinToString(transform = GatheringId::value)
+                    listOf(translation.gathering.notFound(result.id.value, knownIds))
+                }
+
+                is StartGatheringResult.Overlapped -> {
+                    listOf(translation.gathering.overlapped(result.name, result.start))
+                }
+
+                StartGatheringResult.Unavailable -> listOf(translation.gathering.unavailable)
+            }
+            reply.forEach(sender::sendMessage)
         }
     }
 
@@ -89,7 +77,12 @@ internal class StartLiteralArgumentBuilder(
                     "id",
                     StringArgumentType.word()
                 ) { idArg ->
-                    hints { findIds() }
+                    hints {
+                        settingsKrate.cachedValue
+                            ?.gatherings
+                            .orEmpty()
+                            .map { gathering -> gathering.id.value }
+                    }
                     runs(commandExceptionHandler::onException) { ctx ->
                         ctx.requirePermission(PluginPermission.GATHERING_MANAGE)
                         start(
@@ -105,10 +98,14 @@ internal class StartLiteralArgumentBuilder(
                         hints { DURATION_HINTS }
                         runs(commandExceptionHandler::onException) { ctx ->
                             ctx.requirePermission(PluginPermission.GATHERING_MANAGE)
+                            val raw = ctx.requireArgument(durationArg)
+                            val duration = parseDuration(raw, Gathering.ALLOWED_DURATION).getOrElse { _ ->
+                                throw LocalizableComponentCommandException(translation.gathering.wrongDuration(raw))
+                            }
                             start(
                                 sender = ctx.getSender(),
                                 rawId = ctx.requireArgument(idArg),
-                                duration = requireDuration(ctx.requireArgument(durationArg))
+                                duration = duration
                             )
                         }
                     }

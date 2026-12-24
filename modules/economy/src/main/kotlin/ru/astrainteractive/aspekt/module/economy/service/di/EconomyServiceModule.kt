@@ -25,15 +25,11 @@ internal class EconomyServiceModule(
         plugin = bukkitCoreModule.plugin,
         repository = databaseModule.economyRepository,
         dispatchers = dispatchers,
-        getCurrencies = {
-            economyConfigModule.currencyConfigKrate.cachedValue.currencies.values.toList()
-        },
+        currencyConfigKrate = economyConfigModule.currencyConfigKrate,
     )
 
     private val preHeatService = PreHeatService(
-        getCurrencies = {
-            economyConfigModule.currencyConfigKrate.cachedValue.currencies.values.toList()
-        },
+        currencyConfigKrate = economyConfigModule.currencyConfigKrate,
         dispatchers = dispatchers,
         repository = databaseModule.economyRepository
     )

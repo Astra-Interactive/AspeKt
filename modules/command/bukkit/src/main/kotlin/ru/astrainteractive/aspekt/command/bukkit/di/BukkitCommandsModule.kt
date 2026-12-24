@@ -24,24 +24,24 @@ class BukkitCommandsModule(
             translationKrate = coreModule.translationKrate,
             multiplatformCommand = coreModule.multiplatformCommand,
             commandExceptionHandler = coreModule.commandExceptionHandler
-        ).create(),
+        ).build(),
         AtemFrameLiteralArgumentBuilder(
             multiplatformCommand = coreModule.multiplatformCommand,
             commandExceptionHandler = coreModule.commandExceptionHandler
-        ).create(),
+        ).build(),
         MaxOnlineLiteralArgumentBuilder(
             multiplatformCommand = coreModule.multiplatformCommand,
             commandExceptionHandler = coreModule.commandExceptionHandler
-        ).create(),
+        ).build(),
         TellChatLiteralArgumentBuilder(
             multiplatformCommand = coreModule.multiplatformCommand,
             kyoriKrate = coreModule.kyoriKrate,
             commandExceptionHandler = coreModule.commandExceptionHandler
-        ).create(),
+        ).build(),
         RtpBypassLiteralArgumentBuilder(
             multiplatformCommand = coreModule.multiplatformCommand,
             commandExceptionHandler = coreModule.commandExceptionHandler
-        ).create()
+        ).build()
     )
 
     @Suppress("TrivialLambdaReference")

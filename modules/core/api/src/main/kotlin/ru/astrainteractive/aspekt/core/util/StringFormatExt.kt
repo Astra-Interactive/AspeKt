@@ -38,10 +38,7 @@ inline fun <reified T> StringFormat.krateOf(
             if (value == null) {
                 file.delete()
             } else {
-                writeIntoFile<T>(
-                    value = value,
-                    file = file
-                )
+                writeIntoFile<T>(value = value, file = file)
             }
         }
     )

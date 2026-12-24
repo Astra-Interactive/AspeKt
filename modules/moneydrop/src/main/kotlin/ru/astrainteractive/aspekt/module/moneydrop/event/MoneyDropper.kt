@@ -25,14 +25,14 @@ import kotlin.math.roundToInt
 import kotlin.random.Random
 import kotlin.time.Clock
 
-internal class MoneyDropController(
+internal class MoneyDropper(
     moneyDropKrate: CachedKrate<MoneyDropConfiguration>,
     translationDependency: CachedKrate<PluginTranslation>,
     private val repository: MoneyDropLocationRepository,
     private val clock: Clock,
     private val dispatchers: KotlinDispatchers
 ) : CoroutineFeature by CoroutineFeature.Default(dispatchers.IO).withTimings(),
-    Logger by JUtiltLogger("AspeKt-MoneyDropController") {
+    Logger by JUtiltLogger("AspeKt-MoneyDropper") {
     private val moneyDropConfig by moneyDropKrate
     private val translation by translationDependency
 
@@ -75,7 +75,7 @@ internal class MoneyDropController(
             meta.setPersistentDataType(MoneyDropFlag.Flag, true)
             meta.setPersistentDataType(MoneyDropFlag.Amount, amount)
             entry.currencyId?.let { currencyId ->
-                meta.setPersistentDataType(MoneyDropFlag.CurrencyId, currencyId)
+                meta.setPersistentDataType(MoneyDropFlag.CurrencyId, currencyId.value)
             }
         }
         val item = withContext(dispatchers.Main) { location.world.dropItemNaturally(location, itemStack) }

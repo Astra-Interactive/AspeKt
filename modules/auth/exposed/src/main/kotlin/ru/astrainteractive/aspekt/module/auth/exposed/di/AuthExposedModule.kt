@@ -46,9 +46,5 @@ class AuthExposedModule(
     val authRepository: AuthRepository = ExposedAuthRepository(databaseFlow = databaseFlow)
 
     @Suppress("TrivialLambdaReference")
-    val lifecycle: Lifecycle = Lifecycle.Lambda(
-        onDisable = {
-            moduleIoScope.cancel()
-        }
-    )
+    val lifecycle: Lifecycle = Lifecycle.Lambda(onDisable = { moduleIoScope.cancel() })
 }

@@ -4,8 +4,8 @@ import ru.astrainteractive.aspekt.core.di.BukkitCoreModule
 import ru.astrainteractive.aspekt.core.di.CoreModule
 import ru.astrainteractive.aspekt.core.util.krateOf
 import ru.astrainteractive.aspekt.module.moneydrop.database.di.MoneyDropDaoModule
-import ru.astrainteractive.aspekt.module.moneydrop.event.MoneyDropController
 import ru.astrainteractive.aspekt.module.moneydrop.event.MoneyDropEvent
+import ru.astrainteractive.aspekt.module.moneydrop.event.MoneyDropper
 import ru.astrainteractive.aspekt.module.moneydrop.model.MoneyDropConfiguration
 import ru.astrainteractive.astralibs.lifecycle.Lifecycle
 import ru.astrainteractive.klibs.kstorage.api.asCachedMutableKrate
@@ -18,10 +18,7 @@ class MoneyDropModule(
 ) {
 
     private val moneyDropConfigKrate = coreModule.yamlFormat
-        .krateOf(
-            file = resolveConfigurationFile(coreModule.dataFolder),
-            factory = ::MoneyDropConfiguration
-        )
+        .krateOf(file = resolveConfigurationFile(coreModule.dataFolder), factory = ::MoneyDropConfiguration)
         .asCachedMutableKrate()
 
     private val moneyDropDaoModule = MoneyDropDaoModule(
@@ -30,7 +27,7 @@ class MoneyDropModule(
         ioScope = coreModule.ioScope
     )
 
-    private val moneyDropController = MoneyDropController(
+    private val moneyDropper = MoneyDropper(
         translationDependency = coreModule.translationKrate,
         dispatchers = coreModule.dispatchers,
         moneyDropKrate = moneyDropConfigKrate,
@@ -40,7 +37,7 @@ class MoneyDropModule(
 
     private val moneyDropEvent: MoneyDropEvent = MoneyDropEvent(
         translationKrate = coreModule.translationKrate,
-        moneyDropController = moneyDropController,
+        moneyDropper = moneyDropper,
         currencyEconomyProviderFactory = bukkitCoreModule.currencyEconomyProviderFactory,
         ioScope = coreModule.ioScope
     )

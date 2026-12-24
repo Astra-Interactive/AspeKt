@@ -64,10 +64,7 @@ class SetArenaPointUseCaseWrongValuesTest {
             seedConfiguration(testConfiguration())
             val text = configurationFile.readText()
             val useCase = openUseCase(openRepository())
-            val wrongLocations = listOf(
-                newExit.copy(world = ""),
-                newExit.copy(x = Double.NaN)
-            )
+            val wrongLocations = listOf(newExit.copy(world = ""), newExit.copy(x = Double.NaN))
 
             wrongLocations.forEach { location ->
                 assertEquals(SetPointResult.NotSaved, useCase.invoke(ArenaPointKind.EXIT, location))

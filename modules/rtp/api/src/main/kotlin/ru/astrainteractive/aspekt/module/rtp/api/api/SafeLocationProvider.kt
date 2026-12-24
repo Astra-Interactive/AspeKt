@@ -4,7 +4,7 @@ import kotlinx.coroutines.CoroutineScope
 import java.util.UUID
 
 interface SafeLocationProvider {
-    suspend fun findLocation(ioScope: CoroutineScope, uuid: UUID): RtpSearchResult
+    suspend fun searchLocation(ioScope: CoroutineScope, uuid: UUID): RtpSearchResult
 
     fun hasTimeout(uuid: UUID): Boolean
 

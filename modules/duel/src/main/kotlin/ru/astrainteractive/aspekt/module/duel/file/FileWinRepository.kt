@@ -40,7 +40,7 @@ internal class FileWinRepository(
     }
 
     override fun reload() {
-        val storedText = queuedTextFile.find()
+        val storedText = queuedTextFile.load()
         queuedTextFile.retryWrite()
         winTableState.value = storedText
             .mapCatching { text ->

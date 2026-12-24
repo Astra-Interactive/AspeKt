@@ -53,10 +53,7 @@ class DuelQueueExtTest {
             )
         )
 
-        assertEquals(
-            PlayerPair(first = FIRST_PLAYER_ID, second = SECOND_PLAYER_ID),
-            queue.findNextPair()
-        )
+        assertEquals(PlayerPair(first = FIRST_PLAYER_ID, second = SECOND_PLAYER_ID), queue.findNextPair())
     }
 
     @Test
@@ -76,10 +73,7 @@ class DuelQueueExtTest {
             )
         )
 
-        assertEquals(
-            PlayerPair(first = FIRST_PLAYER_ID, second = SECOND_PLAYER_ID),
-            queue.findNextPair()
-        )
+        assertEquals(PlayerPair(first = FIRST_PLAYER_ID, second = SECOND_PLAYER_ID), queue.findNextPair())
     }
 
     private companion object {

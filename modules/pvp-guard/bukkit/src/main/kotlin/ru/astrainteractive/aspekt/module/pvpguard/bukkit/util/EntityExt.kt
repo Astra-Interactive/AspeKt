@@ -12,10 +12,11 @@ import org.bukkit.projectiles.ProjectileSource
 import ru.astrainteractive.aspekt.module.pvpguard.api.model.PlayerId
 import ru.astrainteractive.aspekt.module.pvpguard.bukkit.model.EntityId
 import ru.astrainteractive.aspekt.module.pvpguard.bukkit.model.HarmOrigin
+import ru.astrainteractive.klibs.mikro.core.util.tryCast
 import java.util.UUID
 
 private fun ProjectileSource.findOwnerUuid(): UUID? {
-    return (this as? Entity)?.findOwnerUuid()
+    return tryCast<Entity>()?.findOwnerUuid()
 }
 
 internal fun Entity.findOwnerUuid(): UUID? {
@@ -44,5 +45,5 @@ internal fun Entity.toHarmOrigin(): HarmOrigin {
 }
 
 internal fun Entity.selectPlayersAboard(): List<Player> {
-    return listOfNotNull(this as? Player) + passengers.flatMap(Entity::selectPlayersAboard)
+    return listOfNotNull(tryCast<Player>()) + passengers.flatMap(Entity::selectPlayersAboard)
 }

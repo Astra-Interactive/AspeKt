@@ -17,21 +17,13 @@ class OreGenerationModule(
     bukkitCoreModule: BukkitCoreModule
 ) {
     private val oreGenerationConfigKrate = coreModule.yamlFormat
-        .krateOf(
-            file = resolveConfigurationFile(coreModule.dataFolder),
-            factory = ::OreGenerationConfiguration
-        )
+        .krateOf(file = resolveConfigurationFile(coreModule.dataFolder), factory = ::OreGenerationConfiguration)
         .asCachedMutableKrate()
 
-    private val oreGenerationBlockPopulator = OreGenerationBlockPopulator(
-        configKrate = oreGenerationConfigKrate
-    )
+    private val oreGenerationBlockPopulator = OreGenerationBlockPopulator(configKrate = oreGenerationConfigKrate)
 
     private val lootGenerationConfigKrate = coreModule.yamlFormat
-        .krateOf(
-            file = coreModule.dataFolder.resolve("loot-generation.yml"),
-            factory = ::LootGenerationConfiguration
-        )
+        .krateOf(file = coreModule.dataFolder.resolve("loot-generation.yml"), factory = ::LootGenerationConfiguration)
         .asCachedMutableKrate()
 
     private val lootGenerationEvent = LootGenerationEvent(configKrate = lootGenerationConfigKrate)

@@ -20,6 +20,7 @@ import ru.astrainteractive.astralibs.server.player.OnlineKPlayer
 import ru.astrainteractive.klibs.kstorage.api.CachedKrate
 import ru.astrainteractive.klibs.kstorage.api.getValue
 import ru.astrainteractive.klibs.mikro.core.coroutines.launch
+import ru.astrainteractive.klibs.mikro.core.util.tryCast
 
 @Suppress("LongParameterList")
 internal class ChatGameLiteralArgumentBuilder(
@@ -38,7 +39,7 @@ internal class ChatGameLiteralArgumentBuilder(
     private fun checkAnswer(player: OnlineKPlayer, answer: String) {
         ioScope.launch(mutex) {
             supervisorScope {
-                val chatGame = chatGameStore.state.first() as? ChatGameStore.State.Started
+                val chatGame = chatGameStore.state.first().tryCast<ChatGameStore.State.Started>()
                 val reward = chatGame?.chatGame?.reward ?: chatGameConfig.defaultReward
                 if (chatGame == null) {
                     player.sendMessage(translation.chatGame.noQuizAvailable)
@@ -65,7 +66,7 @@ internal class ChatGameLiteralArgumentBuilder(
         }
     }
 
-    fun create(): LiteralArgumentBuilder<Any> {
+    fun build(): LiteralArgumentBuilder<Any> {
         return with(multiplatformCommand) {
             command("quiz") {
                 runs(commandExceptionHandler::onException) { ctx ->

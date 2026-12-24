@@ -21,6 +21,7 @@ import ru.astrainteractive.astralibs.event.EventListener
 import ru.astrainteractive.klibs.kstorage.api.CachedKrate
 import ru.astrainteractive.klibs.kstorage.api.getValue
 import ru.astrainteractive.klibs.mikro.core.dispatchers.KotlinDispatchers
+import ru.astrainteractive.klibs.mikro.core.util.tryCast
 import kotlin.random.Random
 
 internal class TCEvent(
@@ -47,16 +48,15 @@ internal class TCEvent(
     private fun damageItem(player: Player, tool: ItemStack) {
         if (!treeCapitatorConfigurationConfig.damageAxe) return
         val meta: ItemMeta = tool.itemMeta ?: return
-        val damageable = meta as? Damageable ?: return
+        val damageable = meta.tryCast<Damageable>() ?: return
         val maxDmg: Short = tool.type.maxDurability
-        var dmg: Int = damageable.damage
         // Check for durability enchantment
         val unbLevel: Int = tool.getEnchantmentLevel(Enchantment.UNBREAKING)
         if (Random.nextInt(unbLevel + 1) == 0) {
-            damageable.damage = ++dmg
+            damageable.damage += 1
         }
         tool.itemMeta = damageable
-        if (dmg < maxDmg) return
+        if (damageable.damage < maxDmg) return
         if (treeCapitatorConfigurationConfig.breakAxe) {
             tool.amount = 0
             player.playSound(
@@ -76,20 +76,6 @@ internal class TCEvent(
         if (mat == Material.NETHER_WART_BLOCK) return true
         if (mat == Material.WARPED_WART_BLOCK) return true
         return mat == Material.SHROOMLIGHT
-    }
-
-    private fun saplingFromBlock(material: Material): Material? {
-        return when (material) {
-            Material.OAK_LOG -> Material.OAK_SAPLING
-            Material.DARK_OAK_LOG -> Material.DARK_OAK_SAPLING
-            Material.SPRUCE_LOG -> Material.SPRUCE_SAPLING
-            Material.ACACIA_LOG -> Material.ACACIA_SAPLING
-            Material.AZALEA -> null
-            Material.BIRCH_LOG -> Material.BIRCH_SAPLING
-            Material.JUNGLE_LOG -> Material.JUNGLE_SAPLING
-            Material.MANGROVE_LOG -> null
-            else -> null
-        }
     }
 
     private tailrec fun placeSapling(sapling: Material, block: Block, i: Int) {
@@ -160,7 +146,15 @@ internal class TCEvent(
             tool
         )
         if (treeCapitatorConfigurationConfig.replant) {
-            val sapling = saplingFromBlock(material) ?: return
+            val sapling = when (material) {
+                Material.OAK_LOG -> Material.OAK_SAPLING
+                Material.DARK_OAK_LOG -> Material.DARK_OAK_SAPLING
+                Material.SPRUCE_LOG -> Material.SPRUCE_SAPLING
+                Material.ACACIA_LOG -> Material.ACACIA_SAPLING
+                Material.BIRCH_LOG -> Material.BIRCH_SAPLING
+                Material.JUNGLE_LOG -> Material.JUNGLE_SAPLING
+                else -> return
+            }
             placeSapling(
                 sapling,
                 block,

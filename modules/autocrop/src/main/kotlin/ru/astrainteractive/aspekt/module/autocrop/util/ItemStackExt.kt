@@ -3,9 +3,10 @@ package ru.astrainteractive.aspekt.module.autocrop.util
 import org.bukkit.Material
 import org.bukkit.inventory.ItemStack
 import org.bukkit.inventory.meta.Damageable
+import ru.astrainteractive.klibs.mikro.core.util.tryCast
 
 internal fun ItemStack.applyHoeDamage(): Result<Unit> {
-    val damageable = itemMeta as? Damageable ?: return Result.success(Unit)
+    val damageable = itemMeta?.tryCast<Damageable>() ?: return Result.success(Unit)
     if (damageable.damage > type.maxDurability) return Result.failure(Error())
     damageable.damage += 1
     itemMeta = damageable

@@ -48,15 +48,7 @@ internal class GatheringLiteralArgumentBuilder(
         return listOf(current, next)
     }
 
-    private fun buildStopReply(result: StopGatheringResult): LocalizableComponent {
-        return when (result) {
-            is StopGatheringResult.Stopped -> translation.gathering.stopDone(result.id.value)
-            StopGatheringResult.NothingRunning -> translation.gathering.statusIdle
-            StopGatheringResult.Unavailable -> translation.gathering.unavailable
-        }
-    }
-
-    fun create(): LiteralArgumentBuilder<Any> {
+    fun build(): LiteralArgumentBuilder<Any> {
         return with(multiplatformCommand) {
             command("gathering") {
                 runs(commandExceptionHandler::onException) { ctx ->
@@ -70,7 +62,15 @@ internal class GatheringLiteralArgumentBuilder(
                     runs(commandExceptionHandler::onException) { ctx ->
                         ctx.requirePermission(PluginPermission.GATHERING_MANAGE)
                         val sender = ctx.getSender()
-                        scope.launch { sender.sendMessage(buildStopReply(stopGatheringUseCase.invoke())) }
+                        scope.launch {
+                            val result = stopGatheringUseCase.invoke()
+                            val reply: LocalizableComponent = when (result) {
+                                is StopGatheringResult.Stopped -> translation.gathering.stopDone(result.id.value)
+                                StopGatheringResult.NothingRunning -> translation.gathering.statusIdle
+                                StopGatheringResult.Unavailable -> translation.gathering.unavailable
+                            }
+                            sender.sendMessage(reply)
+                        }
                     }
                 }
             }

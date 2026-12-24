@@ -13,10 +13,7 @@ internal data class ChatGameConfig(
     val isEnabled: Boolean = false,
     @SerialName("chat_games")
     val chatGames: List<ChatGame> = listOf(
-        ChatGame.Riddle(
-            question = LocalizedText.shared("Висит груша нельзя скушать"),
-            answer = "Лампа",
-        ),
+        ChatGame.Riddle(question = LocalizedText.shared("Висит груша нельзя скушать"), answer = "Лампа"),
         ChatGame.SumOfTwo(),
         ChatGame.TimesOfTwo(),
         ChatGame.EquationEasy(),
@@ -24,11 +21,14 @@ internal data class ChatGameConfig(
     @SerialName("timer")
     val timer: Timer = Timer(),
     @Suppress("MagicNumber")
+    @SerialName("defaultReward")
     val defaultReward: Reward = Reward.Money(0.0, 100.0),
 ) {
     @Serializable
     data class Timer(
+        @SerialName("initialDelaySeconds")
         val initialDelaySeconds: Long = 10.seconds.inWholeSeconds,
+        @SerialName("delaySeconds")
         val delaySeconds: Long = 5.minutes.inWholeSeconds
     ) {
         val initialDelay: Duration

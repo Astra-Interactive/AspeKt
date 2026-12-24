@@ -299,6 +299,7 @@ data class PluginTranslation(
 
     @Serializable
     data class PlaytimeReward(
+        @SerialName("prefix")
         val prefix: LocalizedText = LocalizedText.shared("&7[&#DBB72BНАГРАДА&7] "),
         @SerialName("rewarded")
         internal val rewarded: LocalizedText = prefix.concat(
@@ -317,6 +318,7 @@ data class PluginTranslation(
 
     @Serializable
     data class Rtp(
+        @SerialName("prefix")
         val prefix: LocalizedText = LocalizedText.shared("&7[&#DBB72BRTP&7] "),
         @SerialName("max_rtp_jobs")
         val maxJobs: LocalizedText = prefix.concat(
@@ -381,6 +383,7 @@ data class PluginTranslation(
 
     @Serializable
     data class Tpa(
+        @SerialName("prefix")
         val prefix: LocalizedText = LocalizedText.shared("&7[&#DBB72BTPA&7] "),
         @SerialName("you_have_no_pending_tp")
         val youHaveNoPendingTp: LocalizedText = prefix.concat(
@@ -449,6 +452,7 @@ data class PluginTranslation(
 
     @Serializable
     data class Homes(
+        @SerialName("prefix")
         val prefix: LocalizedText = LocalizedText.shared("&7[&#DBB72BHOMES&7] "),
         @SerialName("homeCreated")
         val created: LocalizedText = prefix.concat(
@@ -509,6 +513,7 @@ data class PluginTranslation(
 
     @Serializable
     data class Jails(
+        @SerialName("prefix")
         val prefix: LocalizedText = LocalizedText.shared("&7[&#DBB72BJAIL&7] "),
         @SerialName("jailsList")
         internal val list: LocalizedText = prefix.concat(
@@ -621,6 +626,7 @@ data class PluginTranslation(
 
     @Serializable
     data class Economy(
+        @SerialName("prefix")
         val prefix: LocalizedText = LocalizedText.shared("&7[&#DBB72BECO&7] "),
         @SerialName("errorTransferMoney")
         val transferFailed: LocalizedText = prefix.concat(
@@ -699,6 +705,7 @@ data class PluginTranslation(
 
     @Serializable
     data class ChatGame(
+        @SerialName("prefix")
         val prefix: LocalizedText = LocalizedText.shared("&7[&#DBB72BКВИЗ&7] "),
         @SerialName("solve_riddle")
         internal val solveRiddle: LocalizedText = prefix.concat(
@@ -775,6 +782,7 @@ data class PluginTranslation(
 
     @Serializable
     data class MoneyAdvancement(
+        @SerialName("prefix")
         val prefix: LocalizedText = LocalizedText.shared("&7[&#DBB72BДОСТИЖЕНИЕ&7] "),
         @SerialName("challenge_completed")
         internal val challengeCompleted: LocalizedText = prefix.concat(
@@ -995,6 +1003,7 @@ data class PluginTranslation(
 
     @Serializable
     data class Swear(
+        @SerialName("prefix")
         val prefix: LocalizedText = LocalizedText.shared("&7[&#DBB72BSF&7] "),
         @SerialName("swearFilterEnabled")
         val enabled: LocalizedText = prefix.concat(

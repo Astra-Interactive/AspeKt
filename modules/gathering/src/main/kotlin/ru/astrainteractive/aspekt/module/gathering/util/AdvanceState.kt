@@ -63,10 +63,7 @@ private fun announceNext(
     )
     if (!isPossible) return unchanged
     val timeLeft = start - now
-    val before = gathering.announceBefore
-        .filter { offset -> offset >= timeLeft }
-        .minOrNull()
-        ?: return unchanged
+    val before = gathering.announceBefore.filter { offset -> offset >= timeLeft }.minOrNull() ?: return unchanged
     val announced = state.announced[gathering.id]?.takeIf { occurrence -> occurrence.start == start }
     if (announced != null && announced.before <= before) return unchanged
     val isMissed = settings.isLate(before - timeLeft)

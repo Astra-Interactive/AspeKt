@@ -17,10 +17,7 @@ internal class AntiSwearKrate(
     folder: File
 ) : SuspendMutableKrate<AntiSwearStorage> by DefaultSuspendMutableKrate(
     factory = {
-        AntiSwearStorage(
-            playerName = kPlayer.name,
-            uuid = kPlayer.uuid.toString()
-        )
+        AntiSwearStorage(playerName = kPlayer.name, uuid = kPlayer.uuid.toString())
     },
     saver = { value ->
         val file = File(folder, "${kPlayer.uuid}.json")

@@ -3,11 +3,12 @@ package ru.astrainteractive.aspekt.module.economy.model
 import com.charleskorn.kaml.YamlComment
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import ru.astrainteractive.aspekt.core.economy.model.CurrencyId
 
 @Serializable
 internal data class Currency(
     @SerialName("id")
-    val id: String,
+    val id: CurrencyId,
     @SerialName("name")
     val name: String,
     @SerialName("priority")

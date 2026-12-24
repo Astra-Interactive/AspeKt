@@ -10,9 +10,9 @@ import ru.astrainteractive.aspekt.core.plugin.model.PluginPermission
 import ru.astrainteractive.aspekt.core.plugin.model.PluginTranslation
 import ru.astrainteractive.aspekt.core.plugin.util.created
 import ru.astrainteractive.aspekt.core.plugin.util.deleted
-import ru.astrainteractive.aspekt.core.plugin.util.hasInmates
 import ru.astrainteractive.aspekt.core.plugin.util.inmateJailed
 import ru.astrainteractive.aspekt.core.plugin.util.inmateReleased
+import ru.astrainteractive.aspekt.core.plugin.util.inmatesRemaining
 import ru.astrainteractive.aspekt.core.plugin.util.jailed
 import ru.astrainteractive.aspekt.core.plugin.util.list
 import ru.astrainteractive.aspekt.module.jail.api.JailCache
@@ -47,14 +47,14 @@ internal class JailLiteralArgumentBuilder(
     private val translation by translationKrate
 
     @Suppress("LongMethod")
-    fun create(): LiteralArgumentBuilder<Any> {
+    fun build(): LiteralArgumentBuilder<Any> {
         return with(multiplatformCommand) {
             command("jail") {
                 literal("list") {
                     runs(commandExceptionHandler::onException) { ctx ->
                         ctx.requirePermission(PluginPermission.JAIL_LIST)
                         scope.launch {
-                            val jails = jailRepository.findJails().getOrNull().orEmpty().map(Jail::name)
+                            val jails = jailRepository.loadJails().getOrNull().orEmpty().map(Jail::name)
                             val jailsString = jails.joinToString()
                             ctx.getSender().sendMessage(translation.jails.list(jailsString))
                         }
@@ -78,9 +78,7 @@ internal class JailLiteralArgumentBuilder(
                                         ctx.getSender().sendMessage(translation.jails.creationFailed)
                                     }
                                     .onSuccess {
-                                        ctx.getSender().sendMessage(
-                                            translation.jails.created(jail.name)
-                                        )
+                                        ctx.getSender().sendMessage(translation.jails.created(jail.name))
                                     }
                             }
                         }
@@ -96,17 +94,15 @@ internal class JailLiteralArgumentBuilder(
                             ctx.requirePermission(PluginPermission.JAIL_DELETE)
                             scope.launch {
                                 val jailName = ctx.requireArgument(jailArg)
-                                if (jailRepository.findJailInmates(jailName).getOrNull().orEmpty().isNotEmpty()) {
-                                    ctx.getSender().sendMessage(translation.jails.hasInmates(jailName))
+                                if (jailRepository.loadJailInmates(jailName).getOrNull().orEmpty().isNotEmpty()) {
+                                    ctx.getSender().sendMessage(translation.jails.inmatesRemaining(jailName))
                                 } else {
                                     jailRepository.deleteJail(jailName)
                                         .onFailure {
                                             ctx.getSender().sendMessage(translation.jails.deletionFailed)
                                         }
                                         .onSuccess {
-                                            ctx.getSender().sendMessage(
-                                                translation.jails.deleted(jailName)
-                                            )
+                                            ctx.getSender().sendMessage(translation.jails.deleted(jailName))
                                         }
                                 }
                             }
@@ -123,7 +119,7 @@ internal class JailLiteralArgumentBuilder(
                             ctx.requirePermission(PluginPermission.JAIL_FREE)
                             scope.launch {
                                 val offlinePlayerToFree = ctx.requireArgument(playerArg, OfflinePlayerArgumentConverter)
-                                val inmate = jailRepository.findInmate(offlinePlayerToFree.uniqueId.toString())
+                                val inmate = jailRepository.loadInmate(offlinePlayerToFree.uniqueId.toString())
                                     .getOrNull()
                                     ?: return@launch
 
@@ -136,9 +132,7 @@ internal class JailLiteralArgumentBuilder(
 
                                         offlinePlayerToFree.sendMessage(translation.jails.released)
                                         ctx.getSender().sendMessage(
-                                            translation.jails.inmateReleased(
-                                                offlinePlayerToFree.name.orEmpty()
-                                            )
+                                            translation.jails.inmateReleased(offlinePlayerToFree.name.orEmpty())
                                         )
                                     }
                             }
@@ -186,9 +180,7 @@ internal class JailLiteralArgumentBuilder(
                                                 ctx.getSender().sendMessage(translation.jails.jailingFailed)
                                             }
                                             .onSuccess {
-                                                jailOfflinePlayer.sendMessage(
-                                                    translation.jails.jailed(jailDuration)
-                                                )
+                                                jailOfflinePlayer.sendMessage(translation.jails.jailed(jailDuration))
                                                 ctx.getSender().sendMessage(
                                                     translation.jails.inmateJailed(
                                                         name = jailOfflinePlayer.name.orEmpty(),

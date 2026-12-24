@@ -20,16 +20,17 @@ import java.io.File
 class RtpModule(
     coreModule: CoreModule,
     commandRegistrarContext: CommandRegistrarContext,
-    safeLocationProviderFactory: (CachedKrate<RtpConfig>) -> SafeLocationProvider,
+    safeLocationProviderFactory: SafeLocationProviderFactory,
     multiplatformCommand: MultiplatformCommand,
 ) {
+    fun interface SafeLocationProviderFactory {
+        operator fun invoke(rtpConfigKrate: CachedKrate<RtpConfig>): SafeLocationProvider
+    }
+
     private val moduleUnconfinedScope = CoroutineScope(coreModule.unconfinedScope.coroutineContext + SupervisorJob())
 
     private val rtpConfigKrate = coreModule.yamlFormat
-        .krateOf(
-            file = resolveConfigurationFile(coreModule.dataFolder),
-            factory = ::RtpConfig
-        )
+        .krateOf(file = resolveConfigurationFile(coreModule.dataFolder), factory = ::RtpConfig)
         .asCachedKrate()
     private val safeLocationProvider = safeLocationProviderFactory.invoke(rtpConfigKrate)
     private val executor = RtpCommandExecutor(
@@ -45,7 +46,7 @@ class RtpModule(
         safeLocationProvider = safeLocationProvider,
         multiplatformCommand = multiplatformCommand,
         commandExceptionHandler = coreModule.commandExceptionHandler
-    ).createNodes()
+    ).buildNodes()
 
     @Suppress("TrivialLambdaReference")
     val lifecycle: Lifecycle = Lifecycle.Lambda(

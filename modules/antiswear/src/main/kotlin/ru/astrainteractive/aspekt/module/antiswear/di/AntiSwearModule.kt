@@ -33,10 +33,7 @@ class AntiSwearModule(
 
     private val packetEventsSwearModule: PacketEventsSwearModule? by lazy {
         if (isPacketEventsEnabled) {
-            PacketEventsSwearModule(
-                swearRepository = swearRepository,
-                plugin = bukkitCoreModule.plugin
-            )
+            PacketEventsSwearModule(swearRepository = swearRepository, plugin = bukkitCoreModule.plugin)
         } else {
             null
         }

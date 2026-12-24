@@ -39,7 +39,7 @@ class ClaimCommandModule(
         multiplatformCommand = coreModule.multiplatformCommand,
         chunkProvider = chunkProvider,
         commandExceptionHandler = coreModule.commandExceptionHandler
-    ).createNodes()
+    ).buildNodes()
 
     @Suppress("TrivialLambdaReference")
     val lifecycle: Lifecycle = Lifecycle.Lambda(

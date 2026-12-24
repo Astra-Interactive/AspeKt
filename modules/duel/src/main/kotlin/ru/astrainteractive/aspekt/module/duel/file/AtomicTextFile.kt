@@ -8,7 +8,7 @@ import java.nio.file.StandardCopyOption
 internal class AtomicTextFile(private val file: File) {
     val name: String = file.name
 
-    fun find(): Result<String?> {
+    fun load(): Result<String?> {
         return runCatching { file.takeIf(File::exists)?.readText() }
     }
 

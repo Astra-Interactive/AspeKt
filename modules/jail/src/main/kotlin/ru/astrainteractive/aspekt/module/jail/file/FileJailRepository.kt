@@ -42,7 +42,7 @@ internal class FileJailRepository(
         }.propagateCancellationException()
     }
 
-    override suspend fun findJails(): Result<List<Jail>> {
+    override suspend fun loadJails(): Result<List<Jail>> {
         return runCatching {
             folder.listFiles()
                 .orEmpty()
@@ -50,20 +50,20 @@ internal class FileJailRepository(
         }.propagateCancellationException()
     }
 
-    override suspend fun findJail(name: String): Result<Jail> {
+    override suspend fun loadJail(name: String): Result<Jail> {
         val file = folder.resolve("$name.yml")
         return stringFormat.parse(file)
     }
 
-    override suspend fun findInmates(): Result<List<JailInmate>> {
+    override suspend fun loadInmates(): Result<List<JailInmate>> {
         val file = folder.resolve("jail.inmates.yml")
         return runCatching {
             stringFormat.parseOrDefault(file = file, factory = { emptyList<JailInmate>() })
         }.propagateCancellationException()
     }
 
-    override suspend fun findJailInmates(jailName: String): Result<List<JailInmate>> {
-        return findInmates().map { inmates -> inmates.filter { inmate -> inmate.jailName == jailName } }
+    override suspend fun loadJailInmates(jailName: String): Result<List<JailInmate>> {
+        return loadInmates().map { inmates -> inmates.filter { inmate -> inmate.jailName == jailName } }
     }
 
     override suspend fun addInmate(inmate: JailInmate): Result<Unit> {
@@ -75,7 +75,7 @@ internal class FileJailRepository(
         }.propagateCancellationException()
     }
 
-    override suspend fun findInmate(uuid: String): Result<JailInmate> {
+    override suspend fun loadInmate(uuid: String): Result<JailInmate> {
         val file = folder.resolve("jail.inmates.yml")
         return runCatching {
             stringFormat.parseOrDefault(file = file, factory = { emptyList<JailInmate>() })

@@ -40,9 +40,7 @@ internal class ClaimCommandExecutor(
         claimPlayer: ClaimPlayer,
         chunk: ClaimChunk
     ) {
-        val result = runCatching {
-            createClaimGridUseCase.invoke(5, chunk)
-        }.propagateCancellationException()
+        val result = runCatching { createClaimGridUseCase.invoke(5, chunk) }.propagateCancellationException()
         result.onSuccess { claims ->
             platformServer
                 .findOnlinePlayer(claimPlayer.uuid)
@@ -55,60 +53,10 @@ internal class ClaimCommandExecutor(
                     ?.sendMessage(desc)
             }
         }
-        result.onFailure { error ->
-            val message = claimErrorMapper.toMessage(error)
+        result.onFailure { t ->
+            val message = claimErrorMapper.toMessage(t)
             platformServer
                 .findOnlinePlayer(claimPlayer.uuid)
-                ?.sendMessage(message)
-        }
-    }
-
-    private suspend fun setFlag(input: ClaimCommand.SetFlag) {
-        val result = setChunkFlagUseCase.invoke(
-            flag = input.flag,
-            value = input.value,
-            key = input.chunk.uniqueWorldKey,
-            uuid = input.claimPlayer.uuid
-        )
-        result.onSuccess {
-            platformServer
-                .findOnlinePlayer(input.claimPlayer.uuid)
-                ?.sendMessage(translation.claim.flagChanged)
-        }
-        result.onFailure { error ->
-            val message = claimErrorMapper.toMessage(error)
-            platformServer
-                .findOnlinePlayer(input.claimPlayer.uuid)
-                ?.sendMessage(message)
-        }
-    }
-
-    private suspend fun claim(input: ClaimCommand.Claim) {
-        val result = claimChunkUseCase.invoke(input.claimPlayer.uuid, input.chunk)
-        result.onSuccess {
-            platformServer
-                .findOnlinePlayer(input.claimPlayer.uuid)
-                ?.sendMessage(translation.claim.claimed)
-        }
-        result.onFailure { error ->
-            val message = claimErrorMapper.toMessage(error)
-            platformServer
-                .findOnlinePlayer(input.claimPlayer.uuid)
-                ?.sendMessage(message)
-        }
-    }
-
-    private suspend fun unclaim(input: ClaimCommand.UnClaim) {
-        val result = claimsRepository.deleteChunk(input.claimPlayer.uuid, input.chunk.uniqueWorldKey)
-        result.onSuccess {
-            platformServer
-                .findOnlinePlayer(input.claimPlayer.uuid)
-                ?.sendMessage(translation.claim.unclaimed)
-        }
-        result.onFailure { error ->
-            val message = claimErrorMapper.toMessage(error)
-            platformServer
-                .findOnlinePlayer(input.claimPlayer.uuid)
                 ?.sendMessage(message)
         }
     }
@@ -146,29 +94,34 @@ internal class ClaimCommandExecutor(
     }
 
     fun execute(input: ClaimCommand) {
-        when (input) {
-            is ClaimCommand.Claim -> scope.launch(dispatchers.IO) {
-                claim(input)
-            }
+        scope.launch(dispatchers.IO) {
+            when (input) {
+                is ClaimCommand.Claim -> {
+                    val result = claimChunkUseCase.invoke(input.claimPlayer.uuid, input.chunk)
+                    val message = result.map { translation.claim.claimed }.getOrElse(claimErrorMapper::toMessage)
+                    platformServer.findOnlinePlayer(input.claimPlayer.uuid)?.sendMessage(message)
+                }
 
-            is ClaimCommand.SetFlag -> scope.launch(dispatchers.IO) {
-                setFlag(input)
-            }
+                is ClaimCommand.SetFlag -> {
+                    val result = setChunkFlagUseCase.invoke(
+                        flag = input.flag,
+                        value = input.value,
+                        key = input.chunk.uniqueWorldKey,
+                        uuid = input.claimPlayer.uuid
+                    )
+                    val message = result.map { translation.claim.flagChanged }.getOrElse(claimErrorMapper::toMessage)
+                    platformServer.findOnlinePlayer(input.claimPlayer.uuid)?.sendMessage(message)
+                }
 
-            is ClaimCommand.ShowMap -> scope.launch(dispatchers.IO) {
-                renderClaimGrid(input.claimPlayer, input.chunk)
-            }
+                is ClaimCommand.UnClaim -> {
+                    val result = claimsRepository.deleteChunk(input.claimPlayer.uuid, input.chunk.uniqueWorldKey)
+                    val message = result.map { translation.claim.unclaimed }.getOrElse(claimErrorMapper::toMessage)
+                    platformServer.findOnlinePlayer(input.claimPlayer.uuid)?.sendMessage(message)
+                }
 
-            is ClaimCommand.UnClaim -> scope.launch(dispatchers.IO) {
-                unclaim(input)
-            }
-
-            is ClaimCommand.AddMember -> scope.launch(dispatchers.IO) {
-                addMember(input)
-            }
-
-            is ClaimCommand.RemoveMember -> scope.launch(dispatchers.IO) {
-                removeMember(input)
+                is ClaimCommand.ShowMap -> renderClaimGrid(input.claimPlayer, input.chunk)
+                is ClaimCommand.AddMember -> addMember(input)
+                is ClaimCommand.RemoveMember -> removeMember(input)
             }
         }
     }

@@ -16,9 +16,7 @@ class EconomyModule(
     bukkitCoreModule: BukkitCoreModule
 ) : Logger by JUtiltLogger("EconomyModule") {
 
-    private val economyConfigModule = EconomyConfigModule(
-        coreModule = coreModule
-    )
+    private val economyConfigModule = EconomyConfigModule(coreModule = coreModule)
 
     private val databaseModule = EconomyDatabaseModule(
         dbConfig = economyConfigModule.dbConfigKrate,

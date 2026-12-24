@@ -91,10 +91,7 @@ class ArenaPointsExtTest {
 
     @Test
     fun GIVEN_corners_in_reverse_order_WHEN_arena_is_resolved_THEN_same_arena_is_built() {
-        val reversed = points.copy(
-            firstCorner = points.secondCorner,
-            secondCorner = points.firstCorner
-        )
+        val reversed = points.copy(firstCorner = points.secondCorner, secondCorner = points.firstCorner)
 
         assertEquals(points.resolveArena(minHeight = 3), reversed.resolveArena(minHeight = 3))
     }

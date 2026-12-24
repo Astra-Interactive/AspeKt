@@ -30,7 +30,7 @@ internal class EkonLiteralArgumentBuilder(
     private fun currencyNames(): List<String> = currencyCache.loadAllCurrencies().map(Currency::name)
 
     @Suppress("LongMethod")
-    fun create(): LiteralArgumentBuilder<Any> {
+    fun build(): LiteralArgumentBuilder<Any> {
         return with(multiplatformCommand) {
             command("ekon") {
                 runs(commandExceptionHandler::onException) { ctx ->
@@ -40,9 +40,7 @@ internal class EkonLiteralArgumentBuilder(
                 literal("list") {
                     runs(commandExceptionHandler::onException) { ctx ->
                         ctx.requirePermission(PluginPermission.ADMIN_CLAIM)
-                        EkonCommand
-                            .ListCurrencies(ctx.getSender())
-                            .run(executor::execute)
+                        executor.execute(EkonCommand.ListCurrencies(ctx.getSender()))
                     }
                 }
                 literal("top") {
@@ -60,11 +58,12 @@ internal class EkonLiteralArgumentBuilder(
                                 ctx.getSender().sendMessage(translation.economy.currencyNotFound)
                                 return@runs
                             }
-                            EkonCommand.Top(
+                            val input = EkonCommand.Top(
                                 sender = ctx.getSender(),
                                 currency = currency,
                                 page = 0
-                            ).run(executor::execute)
+                            )
+                            executor.execute(input)
                         }
                         argument(
                             "page",
@@ -75,20 +74,18 @@ internal class EkonLiteralArgumentBuilder(
                                 val currencyName = ctx.requireArgument(currencyArg)
                                 val page = ctx.requireArgument(pageArg)
                                 val currency = currencyCache.loadAllCurrencies().firstOrNull { candidate ->
-                                    candidate.name.equals(
-                                        currencyName,
-                                        true
-                                    )
+                                    candidate.name.equals(currencyName, true)
                                 }
                                 if (currency == null) {
                                     ctx.getSender().sendMessage(translation.economy.currencyNotFound)
                                     return@runs
                                 }
-                                EkonCommand.Top(
+                                val input = EkonCommand.Top(
                                     sender = ctx.getSender(),
                                     currency = currency,
                                     page = page
-                                ).run(executor::execute)
+                                )
+                                executor.execute(input)
                             }
                         }
                     }
@@ -108,10 +105,7 @@ internal class EkonLiteralArgumentBuilder(
                                 ctx.requirePermission(PluginPermission.ADMIN_CLAIM)
                                 val currencyName = ctx.requireArgument(currencyArg)
                                 val currency = currencyCache.loadAllCurrencies().firstOrNull { candidate ->
-                                    candidate.name.equals(
-                                        currencyName,
-                                        true
-                                    )
+                                    candidate.name.equals(currencyName, true)
                                 }
                                 if (currency == null) {
                                     ctx.getSender().sendMessage(translation.economy.currencyNotFound)
@@ -121,11 +115,12 @@ internal class EkonLiteralArgumentBuilder(
                                     playerArg,
                                     KPlayerArgumentConverter(platformServer)
                                 )
-                                EkonCommand.Balance(
+                                val input = EkonCommand.Balance(
                                     sender = ctx.getSender(),
                                     otherPlayer = offlinePlayer,
                                     currency = currency
-                                ).run(executor::execute)
+                                )
+                                executor.execute(input)
                             }
                         }
                     }
@@ -149,10 +144,7 @@ internal class EkonLiteralArgumentBuilder(
                                     ctx.requirePermission(PluginPermission.SET_BALANCE)
                                     val currencyName = ctx.requireArgument(currencyArg)
                                     val currency = currencyCache.loadAllCurrencies().firstOrNull { candidate ->
-                                        candidate.name.equals(
-                                            currencyName,
-                                            true
-                                        )
+                                        candidate.name.equals(currencyName, true)
                                     }
                                     if (currency == null) {
                                         ctx.getSender().sendMessage(translation.economy.currencyNotFound)
@@ -163,12 +155,13 @@ internal class EkonLiteralArgumentBuilder(
                                         KPlayerArgumentConverter(platformServer)
                                     )
                                     val amount: Double = ctx.requireArgument(amountArg)
-                                    EkonCommand.Set(
+                                    val input = EkonCommand.Set(
                                         sender = ctx.getSender(),
                                         otherPlayer = offlinePlayer,
                                         currency = currency,
                                         amount = amount
-                                    ).run(executor::execute)
+                                    )
+                                    executor.execute(input)
                                 }
                             }
                         }
@@ -193,10 +186,7 @@ internal class EkonLiteralArgumentBuilder(
                                     ctx.requirePermission(PluginPermission.SET_BALANCE)
                                     val currencyName = ctx.requireArgument(currencyArg)
                                     val currency = currencyCache.loadAllCurrencies().firstOrNull { candidate ->
-                                        candidate.name.equals(
-                                            currencyName,
-                                            true
-                                        )
+                                        candidate.name.equals(currencyName, true)
                                     }
                                     if (currency == null) {
                                         ctx.getSender().sendMessage(translation.economy.currencyNotFound)
@@ -207,12 +197,13 @@ internal class EkonLiteralArgumentBuilder(
                                         KPlayerArgumentConverter(platformServer)
                                     )
                                     val amount: Double = ctx.requireArgument(amountArg)
-                                    EkonCommand.Add(
+                                    val input = EkonCommand.Add(
                                         sender = ctx.getSender(),
                                         otherPlayer = offlinePlayer,
                                         currency = currency,
                                         amount = amount
-                                    ).run(executor::execute)
+                                    )
+                                    executor.execute(input)
                                 }
                             }
                         }

@@ -19,15 +19,9 @@ internal fun Chunk.asClaimChunk(): ClaimChunk {
 }
 
 internal fun Player.asClaimPlayer(): ClaimPlayer {
-    return ClaimPlayer(
-        uuid = uniqueId,
-        username = name
-    )
+    return ClaimPlayer(uuid = uniqueId, username = name)
 }
 
 internal fun OnlineKPlayer.asClaimPlayer(): ClaimPlayer {
-    return ClaimPlayer(
-        uuid = uuid,
-        username = name
-    )
+    return ClaimPlayer(uuid = uuid, username = name)
 }

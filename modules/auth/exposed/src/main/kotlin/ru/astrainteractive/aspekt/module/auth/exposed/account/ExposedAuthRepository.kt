@@ -64,7 +64,7 @@ internal class ExposedAuthRepository(private val databaseFlow: Flow<Database>) :
         }.propagateCancellationException()
     }
 
-    override suspend fun findUser(uuid: UUID): Result<AuthData> {
+    override suspend fun loadUser(uuid: UUID): Result<AuthData> {
         return runCatching {
             transaction(requireDatabase()) {
                 UserTable.selectAll()
@@ -82,7 +82,7 @@ internal class ExposedAuthRepository(private val databaseFlow: Flow<Database>) :
         }.propagateCancellationException()
     }
 
-    override suspend fun findUser(username: String): Result<AuthData> {
+    override suspend fun loadUser(username: String): Result<AuthData> {
         return runCatching {
             transaction(requireDatabase()) {
                 UserTable.selectAll()

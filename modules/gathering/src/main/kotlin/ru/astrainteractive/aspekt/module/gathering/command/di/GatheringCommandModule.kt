@@ -49,7 +49,7 @@ internal class GatheringCommandModule(
             ),
             multiplatformCommand = coreModule.multiplatformCommand,
             commandExceptionHandler = coreModule.commandExceptionHandler
-        ).create().run(::add)
+        ).build().run(::add)
     }
 
     val lifecycle: Lifecycle = Lifecycle.Lambda(

@@ -27,23 +27,23 @@ internal class FakeJailRepository(
         return runCatching { jails += jail }.propagateCancellationException()
     }
 
-    override suspend fun findJails(): Result<List<Jail>> = Result.success(jails.toList())
+    override suspend fun loadJails(): Result<List<Jail>> = Result.success(jails.toList())
 
-    override suspend fun findJail(name: String): Result<Jail> {
+    override suspend fun loadJail(name: String): Result<Jail> {
         return runCatching { jails.first { jail -> jail.name == name } }.propagateCancellationException()
     }
 
-    override suspend fun findJailInmates(jailName: String): Result<List<JailInmate>> {
+    override suspend fun loadJailInmates(jailName: String): Result<List<JailInmate>> {
         return Result.success(inmates.filter { inmate -> inmate.jailName == jailName })
     }
 
-    override suspend fun findInmates(): Result<List<JailInmate>> = Result.success(inmates.toList())
+    override suspend fun loadInmates(): Result<List<JailInmate>> = Result.success(inmates.toList())
 
     override suspend fun addInmate(inmate: JailInmate): Result<Unit> {
         return runCatching { inmates += inmate }.propagateCancellationException()
     }
 
-    override suspend fun findInmate(uuid: String): Result<JailInmate> {
+    override suspend fun loadInmate(uuid: String): Result<JailInmate> {
         return runCatching {
             inmates.first { inmate -> inmate.uuid == uuid }
         }.propagateCancellationException()

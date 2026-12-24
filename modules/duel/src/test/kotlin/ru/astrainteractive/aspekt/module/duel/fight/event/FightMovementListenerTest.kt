@@ -76,10 +76,7 @@ class FightMovementListenerTest {
 
     @Test
     fun GIVEN_fight_finished_WHEN_fighter_teleported_out_of_arena_THEN_teleport_is_not_cancelled() {
-        val outcome = FightOutcome.Victory(
-            winner = PlayerId(OPPONENT_ID),
-            loser = PlayerId(FIGHTER_ID)
-        )
+        val outcome = FightOutcome.Victory(winner = PlayerId(OPPONENT_ID), loser = PlayerId(FIGHTER_ID))
         fightCache.save(testFight(stage = FightStage.Finished(outcome)))
         listener.onEnable()
         val event = createTeleport(to = createLocation(loadedWorld, OUTSIDE_X))

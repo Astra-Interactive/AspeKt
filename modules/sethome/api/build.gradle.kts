@@ -18,7 +18,7 @@ dependencies {
     implementation(libs.klibs.kstorage)
     implementation(libs.klibs.mikro.core)
     implementation(libs.kotlin.coroutines.core)
-    implementation(libs.kotlin.serialization.json)
+    implementation(libs.kotlin.json.serialization)
     implementation(libs.minecraft.astralibs.command)
     implementation(libs.minecraft.astralibs.core)
 

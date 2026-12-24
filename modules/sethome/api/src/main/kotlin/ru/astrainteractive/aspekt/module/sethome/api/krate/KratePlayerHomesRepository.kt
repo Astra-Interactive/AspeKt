@@ -16,7 +16,7 @@ internal class KratePlayerHomesRepository(
     private val folder: File,
     private val stringFormat: StringFormat,
 ) : PlayerHomesRepository {
-    private val cache = CacheBuilder<UUID, PlayerHomesKrate>.newBuilder()
+    private val cache = CacheBuilder.newBuilder()
         .expireAfterAccess(60.seconds.toJavaDuration())
         .build<UUID, PlayerHomesKrate>()
 

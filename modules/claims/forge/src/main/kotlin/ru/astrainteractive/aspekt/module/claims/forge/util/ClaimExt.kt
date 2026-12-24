@@ -10,28 +10,19 @@ import ru.astrainteractive.astralibs.server.player.OnlineKPlayer
 import ru.astrainteractive.astralibs.server.util.toPlain
 
 internal fun Player.toClaimPlayer(): ClaimPlayer {
-    return ClaimPlayer(
-        uuid = uuid,
-        username = name.toPlain()
-    )
+    return ClaimPlayer(uuid = uuid, username = name.toPlain())
 }
 
 internal fun GameProfile.toClaimPlayer(): ClaimPlayer {
-    return ClaimPlayer(
-        uuid = id,
-        username = name
-    )
+    return ClaimPlayer(uuid = id, username = name)
 }
 
 internal fun OnlineKPlayer.toClaimPlayer(): ClaimPlayer {
-    return ClaimPlayer(
-        uuid = uuid,
-        username = name
-    )
+    return ClaimPlayer(uuid = uuid, username = name)
 }
 
 @Suppress("MagicNumber")
-internal fun ServerPlayer.findClaimChunk(): ClaimChunk {
+internal fun ServerPlayer.toClaimChunk(): ClaimChunk {
     val chunkPos = chunkPosition()
     val serverLevel = serverLevel()
     val levelData = serverLevel.levelData as ServerLevelData

@@ -11,6 +11,7 @@ import org.bukkit.event.player.PlayerQuitEvent
 import org.bukkit.event.player.PlayerTeleportEvent
 import org.bukkit.inventory.EquipmentSlot
 import org.bukkit.util.Vector
+import ru.astrainteractive.aspekt.module.sit.api.PlayerSeats
 import ru.astrainteractive.aspekt.module.sit.model.SitConfiguration
 import ru.astrainteractive.astralibs.event.EventListener
 import ru.astrainteractive.klibs.kstorage.api.CachedKrate
@@ -18,18 +19,18 @@ import ru.astrainteractive.klibs.kstorage.api.getValue
 
 internal class SitEvent(
     sitKrate: CachedKrate<SitConfiguration>,
-    private val sitController: SitController
+    private val playerSeats: PlayerSeats
 ) : EventListener {
     private val sitConfig by sitKrate
 
     @EventHandler
     fun onDeathEvent(e: PlayerDeathEvent) {
-        sitController.stopSitPlayer(e.entity)
+        playerSeats.stopSitPlayer(e.entity)
     }
 
     @EventHandler
     fun onTeleportEvent(e: PlayerTeleportEvent) {
-        sitController.stopSitPlayer(e.player)
+        playerSeats.stopSitPlayer(e.player)
     }
 
     private enum class SitBlockEnum {
@@ -66,20 +67,17 @@ internal class SitEvent(
                 0.5
             )
         }
-        sitController.toggleSitPlayer(
-            e.player,
-            blockLocation.add(offset)
-        )
+        playerSeats.toggleSitPlayer(e.player, blockLocation.add(offset))
     }
 
     @EventHandler
     fun onDisconnect(e: PlayerQuitEvent) {
-        sitController.stopSitPlayer(e.player)
+        playerSeats.stopSitPlayer(e.player)
     }
 
     @EventHandler
     fun onDismount(e: EntityDismountEvent) {
         if (e.entity !is Player) return
-        sitController.stopSitPlayer(e.entity as Player)
+        playerSeats.stopSitPlayer(e.entity as Player)
     }
 }

@@ -30,8 +30,8 @@ internal class PlayerHomesKrate(
             null
         } else {
             stringFormat.parse<List<PlayerHome>>(file)
-                .onFailure { throwable ->
-                    logger.error(throwable) { "#loader could not parse homes ${file.name} of $uuid" }
+                .onFailure { t ->
+                    logger.error(t) { "#loader could not parse homes ${file.name} of $uuid" }
                 }
                 .getOrNull()
         }

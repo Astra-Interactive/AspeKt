@@ -7,6 +7,6 @@ interface AuthRepository {
     suspend fun createAccount(authData: AuthData): Result<Unit>
     suspend fun deleteAccount(uuid: UUID): Result<Unit>
     suspend fun updateAccount(authData: AuthData): Result<Unit>
-    suspend fun findUser(uuid: UUID): Result<AuthData>
-    suspend fun findUser(username: String): Result<AuthData>
+    suspend fun loadUser(uuid: UUID): Result<AuthData>
+    suspend fun loadUser(username: String): Result<AuthData>
 }

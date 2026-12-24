@@ -39,7 +39,7 @@ class AuthCommandModule(
             translationKrate = translationKrate,
             multiplatformCommand = multiplatformCommand,
             commandExceptionHandler = commandExceptionHandler
-        ).createNodes().run(::addAll)
+        ).buildNodes().run(::addAll)
         RegisterCommandRegistrar(
             ioScope = ioScope,
             authRepository = authRepository,
@@ -47,7 +47,7 @@ class AuthCommandModule(
             translationKrate = translationKrate,
             multiplatformCommand = multiplatformCommand,
             commandExceptionHandler = commandExceptionHandler
-        ).createNodes().run(::addAll)
+        ).buildNodes().run(::addAll)
         UnregisterCommandRegistrar(
             ioScope = ioScope,
             authRepository = authRepository,
@@ -56,7 +56,7 @@ class AuthCommandModule(
             translationKrate = translationKrate,
             multiplatformCommand = multiplatformCommand,
             commandExceptionHandler = commandExceptionHandler
-        ).createNodes().run(::addAll)
+        ).buildNodes().run(::addAll)
     }
 
     @Suppress("TrivialLambdaReference")

@@ -7,10 +7,7 @@ import ru.astrainteractive.astralibs.server.util.MinecraftUtil
 
 internal class DestinationPreparer(private val chunkLoader: ChunkLoader) {
     suspend fun prepare(level: ServerLevel, chunkX: Int, chunkZ: Int): List<LevelChunk> {
-        val simulationDistance = MinecraftUtil.serverOrNull
-            ?.playerList
-            ?.simulationDistance
-            ?: 1
+        val simulationDistance = MinecraftUtil.serverOrNull?.playerList?.simulationDistance ?: 1
         return (-simulationDistance..simulationDistance).flatMap { dx ->
             (-simulationDistance..simulationDistance).map { dz ->
                 val chunk = chunkLoader.loadToFull(

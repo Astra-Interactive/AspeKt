@@ -32,7 +32,7 @@ internal class EconomyCommandModule(
             multiplatformCommand = coreModule.multiplatformCommand,
             platformServer = coreModule.platformServer,
             commandExceptionHandler = coreModule.commandExceptionHandler
-        ).create().run(::add)
+        ).build().run(::add)
     }
 
     @Suppress("TrivialLambdaReference")

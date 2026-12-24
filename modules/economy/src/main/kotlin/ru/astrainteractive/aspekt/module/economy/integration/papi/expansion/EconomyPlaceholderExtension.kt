@@ -17,12 +17,7 @@ internal class EconomyPlaceholderExtension(
     "RomanMakeev",
     "1.0.0"
 ) {
-    private val placeholders = listOf<Placeholder>(
-        BalancePlaceholder(
-            repository = repository,
-            scope = scope
-        ),
-    )
+    private val placeholders = listOf<Placeholder>(BalancePlaceholder(repository = repository, scope = scope))
 
     override fun onRequest(player: OfflinePlayer?, params: String): String {
         val args = params.split("_")

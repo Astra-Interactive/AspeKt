@@ -17,7 +17,6 @@ import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
 import ru.astrainteractive.klibs.mikro.core.logging.Logger
 import java.util.Locale
 import kotlin.random.Random
-import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import ru.astrainteractive.aspekt.module.broadcast.model.AnnouncementsConfiguration.Announcement.BossBar.BarColor as AspektBarColor
 
@@ -50,21 +49,6 @@ internal class AutoBroadcastServiceTask(
         Bukkit.getOnlinePlayers().forEach(bossBar::removeViewer)
     }
 
-    private fun drainBossBarProgress(bossBar: BossBar, duration: Duration) {
-        ioScope.launch(dispatchers.IO) {
-            val progressStep = PROGRESS_STEP_DELAY.inWholeMilliseconds
-                .div(duration.inWholeMilliseconds.toFloat())
-            while (bossBar.progress() >= BossBar.MIN_PROGRESS) {
-                val newProgress = bossBar.progress().minus(progressStep)
-                if (newProgress <= BossBar.MIN_PROGRESS) break
-                bossBar.progress(newProgress)
-                delay(PROGRESS_STEP_DELAY)
-            }
-            hideBossBar(bossBar)
-            shownBossBar = null
-        }
-    }
-
     private fun showBossBar(announcement: AnnouncementsConfiguration.Announcement.BossBar, message: Component) {
         val bossBar = BossBar.bossBar(
             message,
@@ -74,7 +58,18 @@ internal class AutoBroadcastServiceTask(
         )
         shownBossBar = bossBar
         Bukkit.getOnlinePlayers().forEach { player -> player.showBossBar(bossBar) }
-        drainBossBarProgress(bossBar = bossBar, duration = announcement.duration)
+        val duration = announcement.duration
+        ioScope.launch(dispatchers.IO) {
+            val progressStep = PROGRESS_STEP_DELAY.inWholeMilliseconds.div(duration.inWholeMilliseconds.toFloat())
+            while (bossBar.progress() >= BossBar.MIN_PROGRESS) {
+                val newProgress = bossBar.progress().minus(progressStep)
+                if (newProgress <= BossBar.MIN_PROGRESS) break
+                bossBar.progress(newProgress)
+                delay(PROGRESS_STEP_DELAY)
+            }
+            hideBossBar(bossBar)
+            shownBossBar = null
+        }
     }
 
     private fun broadcast(announcement: AnnouncementsConfiguration.Announcement) {

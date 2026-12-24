@@ -53,20 +53,6 @@ internal class YamlGatheringSettingsReader(
             )
     }
 
-    private fun parseNode(text: String): Result<YamlNode> {
-        return runCatching { yaml.parseToYamlNode(text) }
-            .fold(
-                onSuccess = ::success,
-                onFailure = { t ->
-                    val nodeError = when (t) {
-                        is YamlException -> GatheringSyntaxError("${file.name} is not valid YAML: ${t.message}", t)
-                        else -> GatheringUnknownError("Could not parse ${file.name}: $t", t)
-                    }
-                    Result.failure(nodeError)
-                }
-            )
-    }
-
     private inline fun <reified T> decode(node: YamlNode): Result<T> {
         return runCatching { yaml.decodeFromYamlNode<T>(node) }
             .fold(
@@ -81,35 +67,29 @@ internal class YamlGatheringSettingsReader(
             )
     }
 
-    private fun writeDefaults(settings: YamlGatheringSettings): Result<Unit> {
-        return runCatching { yaml.writeIntoFile(settings, file) }
-            .fold(
-                onSuccess = ::success,
-                onFailure = { t ->
-                    val defaultsError = when (t) {
-                        is IOException -> {
-                            GatheringSettingsWriteError("Could not write ${file.name}: ${t.message}", t)
-                        }
-
-                        is SerializationException -> {
-                            GatheringSettingsEncodeError("Could not encode the default keys: ${t.message}", t)
-                        }
-
-                        else -> GatheringUnknownError("Could not save ${file.name}: $t", t)
-                    }
-                    Result.failure(defaultsError)
-                }
-            )
-    }
-
     private fun readSource(): Result<YamlGatheringSettings> {
         val text = readText().getOrElse { t -> return Result.failure(t) }
-        val node = parseNode(text).getOrElse { t -> return Result.failure(t) }
+        val node = runCatching { yaml.parseToYamlNode(text) }.getOrElse { t ->
+            val nodeError = when (t) {
+                is YamlException -> GatheringSyntaxError("${file.name} is not valid YAML: ${t.message}", t)
+                else -> GatheringUnknownError("Could not parse ${file.name}: $t", t)
+            }
+            return Result.failure(nodeError)
+        }
         val source = decode<YamlGatheringSettings>(node).getOrElse { t -> return Result.failure(t) }
         val isFilledIn = node is YamlMap && node.entries.size > 1
         if (!isFilledIn) {
-            writeDefaults(source).onFailure { t ->
-                warn { "The default keys are not filled in, the file is used as it is. ${t.message}" }
+            runCatching { yaml.writeIntoFile(source, file) }.onFailure { t ->
+                val defaultsError = when (t) {
+                    is IOException -> GatheringSettingsWriteError("Could not write ${file.name}: ${t.message}", t)
+
+                    is SerializationException -> {
+                        GatheringSettingsEncodeError("Could not encode the default keys: ${t.message}", t)
+                    }
+
+                    else -> GatheringUnknownError("Could not save ${file.name}: $t", t)
+                }
+                warn { "The default keys are not filled in, the file is used as it is. ${defaultsError.message}" }
             }
         }
         return Result.success(source)
@@ -148,8 +128,7 @@ internal class YamlGatheringSettingsReader(
         val source = readSource().getOrElse { t -> return Result.failure(t) }
         val tickInterval = parseDuration(source.tickInterval, ALLOWED_TICK_INTERVAL)
             .getOrElse { t -> return Result.failure(t) }
-        val missedAfter = parseDuration(source.missedAfter, ALLOWED_WINDOW)
-            .getOrElse { t -> return Result.failure(t) }
+        val missedAfter = parseDuration(source.missedAfter, ALLOWED_WINDOW).getOrElse { t -> return Result.failure(t) }
         val earlyStartWindow = parseDuration(source.earlyStartWindow, ALLOWED_WINDOW)
             .getOrElse { t -> return Result.failure(t) }
         val timeFormat = parseTimeFormat(source.timeFormat).getOrElse { t -> return Result.failure(t) }

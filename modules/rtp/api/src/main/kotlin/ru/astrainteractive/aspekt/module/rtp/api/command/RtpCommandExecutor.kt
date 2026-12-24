@@ -40,7 +40,7 @@ internal class RtpCommandExecutor(
                 return@launch
             }
             player.sendMessage(translation.rtp.searching)
-            when (val result = safeLocationProvider.findLocation(this@launch, player.uuid)) {
+            when (val result = safeLocationProvider.searchLocation(this@launch, player.uuid)) {
                 is RtpSearchResult.Success -> {
                     player.sendMessage(translation.rtp.foundPlace)
                     withContext(dispatchers.Main) {

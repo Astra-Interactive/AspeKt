@@ -5,6 +5,7 @@ package ru.astrainteractive.aspekt.module.chatgame.usecase
 import kotlinx.coroutines.test.TestResult
 import kotlinx.coroutines.test.runTest
 import ru.astrainteractive.aspekt.core.economy.api.CurrencyEconomyProviderFactory
+import ru.astrainteractive.aspekt.core.economy.model.CurrencyId
 import ru.astrainteractive.aspekt.module.chatgame.fake.FakeEconomyFacade
 import ru.astrainteractive.aspekt.module.chatgame.model.Reward
 import ru.astrainteractive.astralibs.economy.EconomyFacade
@@ -29,10 +30,7 @@ class PayMoneyRewardUseCaseTest {
 
             override fun findDefault(): EconomyFacade? = defaultEconomy
         }
-        return PayMoneyRewardUseCase(
-            currencyEconomyProviderFactory = provider,
-            random = Random(seed = 42)
-        )
+        return PayMoneyRewardUseCase(currencyEconomyProviderFactory = provider, random = Random(seed = 42))
     }
 
     @Test
@@ -55,7 +53,7 @@ class PayMoneyRewardUseCaseTest {
             val gemsReward = Reward.Money(
                 minAmount = 3.0,
                 maxAmount = 3.0,
-                currencyId = "gems"
+                currencyId = CurrencyId("gems")
             )
 
             val paid = payer(defaultEconomy, mapOf("gems" to gemsEconomy)).invoke(winnerUuid, gemsReward)
@@ -73,7 +71,7 @@ class PayMoneyRewardUseCaseTest {
             val unknownCurrencyReward = Reward.Money(
                 minAmount = 3.0,
                 maxAmount = 3.0,
-                currencyId = "gems"
+                currencyId = CurrencyId("gems")
             )
 
             val paid = payer(defaultEconomy).invoke(winnerUuid, unknownCurrencyReward)

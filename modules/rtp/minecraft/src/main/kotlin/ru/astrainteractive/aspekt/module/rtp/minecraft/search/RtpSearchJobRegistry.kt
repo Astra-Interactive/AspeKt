@@ -19,9 +19,7 @@ internal class RtpSearchJobRegistry {
         search: suspend () -> RtpSearchResult,
     ): RtpSearchResult {
         return mutex.withLock {
-            val deferred = jobMap.getOrPut(uuid) {
-                ioScope.async { search.invoke() }
-            }
+            val deferred = jobMap.getOrPut(uuid) { ioScope.async { search.invoke() } }
             deferred.invokeOnCompletion {
                 jobMap.remove(uuid)
             }

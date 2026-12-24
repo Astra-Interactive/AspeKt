@@ -26,9 +26,6 @@ internal class DurationArgumentTypeTest {
         val withHours = weekAndDay.plus(1.hours)
         val withMinutes = withHours.plus(1.minutes)
         val expected = withMinutes.plus(1.seconds)
-        assertEquals(
-            expected = expected,
-            actual = DurationArgumentType.transform("1w1d1h1m1s")
-        )
+        assertEquals(expected = expected, actual = DurationArgumentType.transform("1w1d1h1m1s"))
     }
 }

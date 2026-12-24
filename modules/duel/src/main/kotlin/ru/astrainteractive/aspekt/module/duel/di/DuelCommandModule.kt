@@ -17,9 +17,7 @@ internal class DuelCommandModule(
     duelDataModule: DuelDataModule,
     duelUseCaseModule: DuelUseCaseModule
 ) {
-    private val moduleUnconfinedScope = CoroutineScope(
-        coreModule.unconfinedScope.coroutineContext + SupervisorJob()
-    )
+    private val moduleUnconfinedScope = CoroutineScope(coreModule.unconfinedScope.coroutineContext + SupervisorJob())
     private val moduleMainScope = coreModule.mainScope.coroutineContext.job
         .let(::SupervisorJob)
         .let(coreModule.mainScope.coroutineContext::plus)
@@ -38,7 +36,7 @@ internal class DuelCommandModule(
             setPointCommandExecutor = setPointCommandExecutor,
             multiplatformCommand = coreModule.multiplatformCommand,
             commandExceptionHandler = coreModule.commandExceptionHandler
-        ).create()
+        ).build()
     )
 
     val lifecycle: Lifecycle = Lifecycle.Lambda(

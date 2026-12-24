@@ -14,10 +14,7 @@ class RestrictionModule(
     bukkitCoreModule: BukkitCoreModule
 ) {
     private val restrictionConfigKrate = coreModule.yamlFormat
-        .krateOf(
-            file = resolveConfigurationFile(coreModule.dataFolder),
-            factory = ::RestrictionsConfiguration
-        )
+        .krateOf(file = resolveConfigurationFile(coreModule.dataFolder), factory = ::RestrictionsConfiguration)
         .asCachedMutableKrate()
 
     private val restrictionsEvent: RestrictionsEvent by lazy {

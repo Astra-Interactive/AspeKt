@@ -21,7 +21,7 @@ internal class KrateSwearRepository(
 ) : SwearRepository, Logger by JUtiltLogger("AspeKt-KrateSwearRepository") {
     private val swearFilterMap = mutableMapOf<UUID, Boolean>()
 
-    private fun createAntiSwearKrate(
+    private fun buildAntiSwearKrate(
         player: OnlineKPlayer
     ): SuspendMutableKrate<AntiSwearStorage> {
         return AntiSwearKrate(
@@ -33,7 +33,7 @@ internal class KrateSwearRepository(
 
     override suspend fun loadPlayer(player: OnlineKPlayer) {
         return withContext(dispatchers.IO) {
-            swearFilterMap[player.uuid] = createAntiSwearKrate(player).getValue().isSwearFilterEnabled
+            swearFilterMap[player.uuid] = buildAntiSwearKrate(player).getValue().isSwearFilterEnabled
         }
     }
 
@@ -51,7 +51,7 @@ internal class KrateSwearRepository(
     override suspend fun setSwearFilterEnabled(player: OnlineKPlayer, isEnabled: Boolean) {
         return withContext(dispatchers.IO) {
             swearFilterMap[player.uuid] = isEnabled
-            createAntiSwearKrate(player).save { value ->
+            buildAntiSwearKrate(player).save { value ->
                 value.copy(isSwearFilterEnabled = isEnabled)
             }
         }

@@ -20,10 +20,7 @@ class ChatGameModule(
     bukkitCoreModule: BukkitCoreModule
 ) {
     private val chatGameConfigKrate = coreModule.yamlFormat
-        .krateOf(
-            file = resolveConfigurationFile(coreModule.dataFolder),
-            factory = ::ChatGameConfig
-        )
+        .krateOf(file = resolveConfigurationFile(coreModule.dataFolder), factory = ::ChatGameConfig)
         .asStateFlowKrate()
 
     private val chatGameStore = InMemoryChatGameStore(

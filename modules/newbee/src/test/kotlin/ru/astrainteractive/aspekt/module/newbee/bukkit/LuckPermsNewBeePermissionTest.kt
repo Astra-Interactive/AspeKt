@@ -65,10 +65,7 @@ class LuckPermsNewBeePermissionTest {
         )
 
         assertTrue(granted)
-        assertEquals(
-            listOf(THIRD_PERMISSION),
-            luckPerms.readNodes(steve, DataType.TRANSIENT).map(Node::getKey)
-        )
+        assertEquals(listOf(THIRD_PERMISSION), luckPerms.readNodes(steve, DataType.TRANSIENT).map(Node::getKey))
     }
 
     @Test

@@ -25,6 +25,7 @@ import ru.astrainteractive.aspekt.module.pvpguard.bukkit.util.selectHarmSource
 import ru.astrainteractive.aspekt.module.pvpguard.bukkit.util.selectHarmSources
 import ru.astrainteractive.aspekt.module.pvpguard.bukkit.util.selectPlayersAboard
 import ru.astrainteractive.aspekt.module.pvpguard.bukkit.util.toHarmOrigin
+import ru.astrainteractive.klibs.mikro.core.util.tryCast
 
 internal class PlayerHarmListener(
     private val checkHarmForbiddenUseCase: CheckHarmForbiddenUseCase,
@@ -50,7 +51,7 @@ internal class PlayerHarmListener(
     }
 
     private fun onAttack(event: PrePlayerAttackEntityEvent) {
-        val victim = event.attacked as? Player ?: return
+        val victim = event.attacked.tryCast<Player>() ?: return
         val isForbidden = isForbidden(
             source = HarmSource.MELEE,
             culprit = event.player,
@@ -60,7 +61,7 @@ internal class PlayerHarmListener(
     }
 
     private fun onDamage(event: EntityDamageByEntityEvent) {
-        val victim = event.entity as? Player ?: return
+        val victim = event.entity.tryCast<Player>() ?: return
         val isForbidden = isForbidden(
             source = event.selectHarmSource(),
             culprit = event.damageSource.causingEntity ?: event.damager,
@@ -70,7 +71,7 @@ internal class PlayerHarmListener(
     }
 
     private fun onCombust(event: EntityCombustByEntityEvent) {
-        val victim = event.entity as? Player ?: return
+        val victim = event.entity.tryCast<Player>() ?: return
         val isForbidden = isForbidden(
             source = HarmSource.FIRE,
             culprit = event.combuster,

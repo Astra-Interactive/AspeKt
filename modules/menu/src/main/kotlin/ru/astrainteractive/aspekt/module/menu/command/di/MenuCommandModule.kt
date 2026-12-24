@@ -16,7 +16,7 @@ import ru.astrainteractive.klibs.kstorage.api.CachedKrate
 internal class MenuCommandModule(
     coreModule: CoreModule,
     bukkitCoreModule: BukkitCoreModule,
-    menuRouter: () -> MenuRouter,
+    menuRouter: MenuRouter,
     menuModelsKrate: CachedKrate<List<MenuConfiguration>>
 ) {
     private val moduleUnconfinedScope = CoroutineScope(coreModule.unconfinedScope.coroutineContext + SupervisorJob())
@@ -28,11 +28,11 @@ internal class MenuCommandModule(
             menuModelsKrate = menuModelsKrate,
             multiplatformCommand = coreModule.multiplatformCommand,
             commandExceptionHandler = coreModule.commandExceptionHandler
-        ).create(),
+        ).build(),
         InvCloseLiteralArgumentBuilder(
             multiplatformCommand = coreModule.multiplatformCommand,
             commandExceptionHandler = coreModule.commandExceptionHandler
-        ).create()
+        ).build()
     )
 
     @Suppress("TrivialLambdaReference")

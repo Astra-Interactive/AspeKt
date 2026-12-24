@@ -32,7 +32,7 @@ dependencies {
     implementation(libs.klibs.mikro.core)
     implementation(libs.kotlin.coroutines.core)
     implementation(libs.minecraft.astralibs.core)
-    implementation(libs.minecraft.astralibs.core.minecraft)
+    implementation(libs.minecraft.astralibs.minecraft.core)
 
     implementation(projects.modules.core.api)
     implementation(projects.modules.rtp.api)

@@ -14,10 +14,7 @@ class TreeCapitatorModule(
     bukkitCoreModule: BukkitCoreModule
 ) {
     private val tcConfigKrate = coreModule.yamlFormat
-        .krateOf(
-            file = resolveConfigurationFile(coreModule.dataFolder),
-            factory = ::TreeCapitatorConfiguration
-        )
+        .krateOf(file = resolveConfigurationFile(coreModule.dataFolder), factory = ::TreeCapitatorConfiguration)
         .asCachedMutableKrate()
 
     private val tcEvent = TCEvent(

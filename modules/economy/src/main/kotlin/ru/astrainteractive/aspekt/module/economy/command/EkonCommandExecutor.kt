@@ -30,7 +30,7 @@ internal class EkonCommandExecutor(
     private suspend fun addCurrency(input: EkonCommand.Add) {
         val playerCurrency = repository.findPlayerCurrency(
             playerUuid = input.otherPlayer.uuid.toString(),
-            currencyId = input.currency.id
+            currencyId = input.currency.id.value
         ) ?: PlayerCurrency(
             playerModel = EconomyPlayer(
                 name = input.otherPlayer.name.orEmpty(),
@@ -43,25 +43,8 @@ internal class EkonCommandExecutor(
         kotlin.runCatching {
             val updatedCurrency = playerCurrency.copy(balance = playerCurrency.balance + input.amount)
             repository.updatePlayerCurrency(updatedCurrency)
-        }.propagateCancellationException().onFailure { throwable ->
-            error { "#execute_Add: ${throwable.message}" }
-            input.sender.sendMessage(translation.economy.transferFailed)
-        }.onSuccess { input.sender.sendMessage(translation.economy.transferred) }
-    }
-
-    private suspend fun setCurrency(input: EkonCommand.Set) {
-        kotlin.runCatching {
-            val updatedCurrency = PlayerCurrency(
-                playerModel = EconomyPlayer(
-                    name = input.otherPlayer.name.orEmpty(),
-                    uuid = input.otherPlayer.uuid.toString()
-                ),
-                balance = input.amount,
-                currencyModel = input.currency
-            )
-            repository.updatePlayerCurrency(updatedCurrency)
-        }.propagateCancellationException().onFailure { throwable ->
-            error { "#execute_Add: ${throwable.message}" }
+        }.propagateCancellationException().onFailure { t ->
+            error { "#execute_Add: ${t.message}" }
             input.sender.sendMessage(translation.economy.transferFailed)
         }.onSuccess { input.sender.sendMessage(translation.economy.transferred) }
     }
@@ -69,62 +52,60 @@ internal class EkonCommandExecutor(
     private suspend fun balance(input: EkonCommand.Balance) {
         val amount = repository.findPlayerCurrency(
             playerUuid = input.otherPlayer.uuid.toString(),
-            currencyId = input.currency.id
+            currencyId = input.currency.id.value
         )?.balance ?: 0.0
         input.sender.sendMessage(translation.economy.balance(amount))
-    }
-
-    private suspend fun listCurrencies(input: EkonCommand.ListCurrencies) {
-        val currencies = repository.loadAllCurrencies()
-            .map(Currency::name)
-            .joinToString(",")
-
-        input.sender.sendMessage(translation.economy.currencies(currencies))
-    }
-
-    private suspend fun topPlayers(input: EkonCommand.Top) {
-        val top5 = repository.topCurrency(
-            id = input.currency.id,
-            page = input.page,
-            size = 5
-        )
-        if (top5.isEmpty()) {
-            input.sender.sendMessage(translation.economy.topEmpty)
-        } else {
-            input.sender.sendMessage(translation.economy.topTitle)
-            top5.forEachIndexed { i, topItem ->
-                input.sender.sendMessage(
-                    translation.economy.topItem(
-                        index = i + 1,
-                        name = topItem.playerModel.name,
-                        balance = topItem.balance
-                    )
-                )
-            }
-        }
     }
 
     fun execute(input: EkonCommand) {
         launch {
             when (input) {
-                is EkonCommand.Add -> {
-                    addCurrency(input)
-                }
+                is EkonCommand.Add -> addCurrency(input)
 
                 is EkonCommand.Set -> {
-                    setCurrency(input)
+                    kotlin.runCatching {
+                        val updatedCurrency = PlayerCurrency(
+                            playerModel = EconomyPlayer(
+                                name = input.otherPlayer.name.orEmpty(),
+                                uuid = input.otherPlayer.uuid.toString()
+                            ),
+                            balance = input.amount,
+                            currencyModel = input.currency
+                        )
+                        repository.updatePlayerCurrency(updatedCurrency)
+                    }.propagateCancellationException().onFailure { t ->
+                        error { "#execute_Add: ${t.message}" }
+                        input.sender.sendMessage(translation.economy.transferFailed)
+                    }.onSuccess { input.sender.sendMessage(translation.economy.transferred) }
                 }
 
-                is EkonCommand.Balance -> {
-                    balance(input)
-                }
+                is EkonCommand.Balance -> balance(input)
 
                 is EkonCommand.ListCurrencies -> {
-                    listCurrencies(input)
+                    val currencies = repository.loadAllCurrencies().map(Currency::name).joinToString(",")
+                    input.sender.sendMessage(translation.economy.currencies(currencies))
                 }
 
                 is EkonCommand.Top -> {
-                    topPlayers(input)
+                    val top5 = repository.topCurrency(
+                        id = input.currency.id.value,
+                        page = input.page,
+                        size = 5
+                    )
+                    if (top5.isEmpty()) {
+                        input.sender.sendMessage(translation.economy.topEmpty)
+                    } else {
+                        input.sender.sendMessage(translation.economy.topTitle)
+                        top5.forEachIndexed { i, topItem ->
+                            input.sender.sendMessage(
+                                translation.economy.topItem(
+                                    index = i + 1,
+                                    name = topItem.playerModel.name,
+                                    balance = topItem.balance
+                                )
+                            )
+                        }
+                    }
                 }
             }
         }

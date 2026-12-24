@@ -12,7 +12,7 @@ internal class MaxOnlineLiteralArgumentBuilder(
     private val multiplatformCommand: MultiplatformCommand,
     private val commandExceptionHandler: CommandExceptionHandler
 ) {
-    fun create(): LiteralArgumentBuilder<Any> {
+    fun build(): LiteralArgumentBuilder<Any> {
         return with(multiplatformCommand) {
             command("maxonline") {
                 argument(

@@ -25,9 +25,17 @@ internal class TranslationCommandExceptionHandler(
     Logger by JUtiltLogger("AspeKt-CommandExceptionHandler") {
     private val translation by translationKrate
 
-    private fun messageOf(throwable: Throwable, commandName: String): LocalizableComponent {
-        return when (throwable) {
-            is LocalizableComponentCommandException -> throwable.localizableComponent
+    override fun onException(ctx: CommandContext<Any>, t: Throwable) {
+        val commandName = ctx.input.substringBefore(' ')
+        val sender = runCatching { with(multiplatformCommand) { ctx.getSender() } }
+            .getOrElse { senderError ->
+                error(t) {
+                    "#handle /$commandName failed and its sender could not be resolved: ${senderError.message}"
+                }
+                return
+            }
+        val message: LocalizableComponent = when (t) {
+            is LocalizableComponentCommandException -> t.localizableComponent
             is NoPermissionException -> translation.commandError.noPermission
             is NotPlayerExecutorException -> translation.commandError.onlyPlayerCommand
             is NoPlayerException -> translation.commandError.playerNotFound
@@ -37,21 +45,10 @@ internal class TranslationCommandExceptionHandler(
 
             is CommandException -> translation.commandError.wrongUsage
             else -> {
-                error(throwable) { "#messageOf /$commandName failed with an unexpected exception" }
+                error(t) { "#onException /$commandName failed with an unexpected exception" }
                 translation.commandError.unknownError
             }
         }
-    }
-
-    override fun onException(ctx: CommandContext<Any>, throwable: Throwable) {
-        val commandName = ctx.input.substringBefore(' ')
-        val sender = runCatching { with(multiplatformCommand) { ctx.getSender() } }
-            .getOrElse { senderError ->
-                error(throwable) {
-                    "#handle /$commandName failed and its sender could not be resolved: ${senderError.message}"
-                }
-                return
-            }
-        sender.sendMessage(messageOf(throwable, commandName))
+        sender.sendMessage(message)
     }
 }

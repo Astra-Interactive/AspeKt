@@ -7,27 +7,28 @@ import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.event.player.PlayerJoinEvent
 import org.bukkit.event.player.PlayerQuitEvent
 import ru.astrainteractive.astralibs.event.EventListener
+import ru.astrainteractive.klibs.mikro.core.util.tryCast
 
 internal class SortEvent(
-    private val sortController: SortController
+    private val inventorySorter: InventorySorter
 ) : EventListener {
 
     @EventHandler
     fun playerQuitEvent(e: PlayerQuitEvent) {
-        sortController.resetPlayerSort(e.player)
+        inventorySorter.resetPlayerSort(e.player)
     }
 
     @EventHandler
     fun playerJoin(e: PlayerJoinEvent) {
-        sortController.removePlayer(e.player)
+        inventorySorter.removePlayer(e.player)
     }
 
     @EventHandler
     fun inventoryClick(e: InventoryClickEvent) {
         if (e.click != ClickType.SHIFT_RIGHT) return
         val clickedInventory = e.clickedInventory ?: return
-        val player = e.whoClicked as? Player ?: return
+        val player = e.whoClicked.tryCast<Player>() ?: return
         e.isCancelled = true
-        sortController.trySortInventory(clickedInventory, player)
+        inventorySorter.trySortInventory(clickedInventory, player)
     }
 }

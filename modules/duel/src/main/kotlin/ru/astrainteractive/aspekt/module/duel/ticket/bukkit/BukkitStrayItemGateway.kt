@@ -29,9 +29,7 @@ internal class BukkitStrayItemGateway(
     }
 
     private fun detachFromWorld(strayItem: StrayItem): StrayItem {
-        val entity = strayItem.entityUuid
-            ?.findUuid()
-            ?.let(Bukkit::getEntity)
+        val entity = strayItem.entityUuid?.findUuid()?.let(Bukkit::getEntity)
         val itemStack = when (entity) {
             is Item -> entity.itemStack
             is Trident -> entity.itemStack

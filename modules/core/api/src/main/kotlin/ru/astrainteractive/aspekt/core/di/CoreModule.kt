@@ -33,20 +33,24 @@ class CoreModule(
     val dispatchers: KotlinDispatchers,
     val platformServer: PlatformServer,
     val multiplatformCommand: MultiplatformCommand,
-    commandRegistrarContextFactory: (mainScope: CoroutineScope) -> CommandRegistrarContext
+    commandRegistrarContextFactory: CommandRegistrarContextFactory
 ) {
+    fun interface CommandRegistrarContextFactory {
+        operator fun invoke(mainScope: CoroutineScope): CommandRegistrarContext
+    }
+
     val ioScope = CoroutineFeature
-        .Default(dispatchers.IO + SupervisorJob() + createCoroutineExceptionHandler())
+        .Default(dispatchers.IO + SupervisorJob() + buildCoroutineExceptionHandler())
         .withTimings()
 
     val mainScope: CoroutineScope by lazy {
         CoroutineFeature
-            .Default(dispatchers.Main + SupervisorJob() + createCoroutineExceptionHandler())
+            .Default(dispatchers.Main + SupervisorJob() + buildCoroutineExceptionHandler())
             .withTimings()
     }
 
     val unconfinedScope = CoroutineFeature
-        .Default(dispatchers.Unconfined + SupervisorJob() + createCoroutineExceptionHandler())
+        .Default(dispatchers.Unconfined + SupervisorJob() + buildCoroutineExceptionHandler())
         .withTimings()
 
     val commandRegistrarContext = commandRegistrarContextFactory.invoke(unconfinedScope)
@@ -60,10 +64,7 @@ class CoreModule(
     )
 
     val translationKrate = yamlFormat
-        .krateOf(
-            file = dataFolder.resolve("translations.yml"),
-            factory = ::PluginTranslation
-        )
+        .krateOf(file = dataFolder.resolve("translations.yml"), factory = ::PluginTranslation)
         .asCachedMutableKrate()
 
     val commandExceptionHandler: CommandExceptionHandler = TranslationCommandExceptionHandler(
@@ -95,10 +96,10 @@ class CoreModule(
         }
     )
 
-    private fun createCoroutineExceptionHandler(): CoroutineExceptionHandler {
-        return CoroutineExceptionHandler { _, throwable ->
+    private fun buildCoroutineExceptionHandler(): CoroutineExceptionHandler {
+        return CoroutineExceptionHandler { _, t ->
             val logger = JUtiltLogger("CoroutineExceptionHandler-AspeKt")
-            logger.error(throwable) { "Error happened inside global coroutine scope!" }
+            logger.error(t) { "Error happened inside global coroutine scope!" }
         }
     }
 }

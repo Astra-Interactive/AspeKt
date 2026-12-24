@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestCoroutineScheduler
 import kotlinx.coroutines.test.TestResult
 import kotlinx.coroutines.test.runTest
+import ru.astrainteractive.aspekt.core.economy.model.CurrencyId
 import ru.astrainteractive.aspekt.module.economy.database.di.EconomyDatabaseModule
 import ru.astrainteractive.aspekt.module.economy.model.Currency
 import ru.astrainteractive.aspekt.module.economy.model.EconomyPlayer
@@ -71,7 +72,7 @@ class ExposedEconomyRepositoryTest {
 
             val currencies = listOf(
                 Currency(
-                    id = "0",
+                    id = CurrencyId("0"),
                     name = "name",
                     priority = 0
                 )
@@ -98,14 +99,14 @@ class ExposedEconomyRepositoryTest {
         return runTest(scheduler) {
             val currencies = listOf(
                 Currency(
-                    id = "0",
+                    id = CurrencyId("0"),
                     name = "name",
                     priority = 0
                 )
             )
             requireModule.economyRepository.updateCurrencies(currencies)
             assertEquals(1, requireModule.economyRepository.loadAllCurrencies().size)
-            assertEquals(currencies.first(), requireModule.economyRepository.findCurrency(currencies.first().id))
+            assertEquals(currencies.first(), requireModule.economyRepository.findCurrency(currencies.first().id.value))
         }
     }
 
@@ -114,7 +115,7 @@ class ExposedEconomyRepositoryTest {
         return runTest(scheduler) {
             val currencies = listOf(
                 Currency(
-                    id = "0",
+                    id = CurrencyId("0"),
                     name = "name",
                     priority = 0
                 )
@@ -122,7 +123,7 @@ class ExposedEconomyRepositoryTest {
             requireModule.economyRepository.updateCurrencies(currencies)
             val newCurrencies = List(2) { index ->
                 Currency(
-                    id = "$index",
+                    id = CurrencyId("$index"),
                     name = "name$index",
                     priority = 0
                 )
@@ -130,7 +131,7 @@ class ExposedEconomyRepositoryTest {
             requireModule.economyRepository.updateCurrencies(newCurrencies)
             assertContentEquals(newCurrencies, requireModule.economyRepository.loadAllCurrencies())
             newCurrencies.forEach { currency ->
-                assertEquals(currency, requireModule.economyRepository.findCurrency(currency.id))
+                assertEquals(currency, requireModule.economyRepository.findCurrency(currency.id.value))
             }
         }
     }
@@ -140,17 +141,14 @@ class ExposedEconomyRepositoryTest {
         return runTest(scheduler) {
             val currencies = List(2) { index ->
                 Currency(
-                    id = "$index",
+                    id = CurrencyId("$index"),
                     name = "name$index",
                     priority = 0
                 )
             }
             requireModule.economyRepository.updateCurrencies(currencies)
             val playerCurrency = PlayerCurrency(
-                playerModel = EconomyPlayer(
-                    name = "player1",
-                    uuid = "uuid1",
-                ),
+                playerModel = EconomyPlayer(name = "player1", uuid = "uuid1"),
                 balance = 0.0,
                 currencyModel = currencies.first()
             )
@@ -160,14 +158,14 @@ class ExposedEconomyRepositoryTest {
                 playerCurrency,
                 requireModule.economyRepository.findPlayerCurrency(
                     playerCurrency.playerModel.uuid,
-                    playerCurrency.currencyModel.id
+                    playerCurrency.currencyModel.id.value
                 )
             )
             assertEquals(1, requireModule.economyRepository.playerCurrencies(playerCurrency.playerModel.uuid).size)
             assertEquals(
                 1,
                 requireModule.economyRepository.topCurrency(
-                    id = playerCurrency.currencyModel.id,
+                    id = playerCurrency.currencyModel.id.value,
                     page = 0,
                     size = 10
                 ).size
@@ -180,44 +178,38 @@ class ExposedEconomyRepositoryTest {
         return runTest(scheduler) {
             val currencies = List(2) { index ->
                 Currency(
-                    id = "$index",
+                    id = CurrencyId("$index"),
                     name = "name$index",
                     priority = 0
                 )
             }
             requireModule.economyRepository.updateCurrencies(currencies)
             val playerCurrency = PlayerCurrency(
-                playerModel = EconomyPlayer(
-                    name = "player1",
-                    uuid = "uuid1",
-                ),
+                playerModel = EconomyPlayer(name = "player1", uuid = "uuid1"),
                 balance = 100.0,
                 currencyModel = currencies.first()
             )
-            val otherPlayerModel = EconomyPlayer(
-                name = "player2",
-                uuid = "uuid2",
-            )
+            val otherPlayerModel = EconomyPlayer(name = "player2", uuid = "uuid2")
             requireModule.economyRepository.updatePlayerCurrency(playerCurrency)
             assertTrue(
                 requireModule.economyRepository.transfer(
                     from = playerCurrency.playerModel,
                     to = otherPlayerModel,
                     amount = playerCurrency.balance,
-                    currencyId = playerCurrency.currencyModel.id
+                    currencyId = playerCurrency.currencyModel.id.value
                 )
             )
             assertEquals(
                 0.0,
                 requireModule.economyRepository.findPlayerCurrency(
                     playerCurrency.playerModel.uuid,
-                    currencies.first().id
+                    currencies.first().id.value
                 )?.balance
             )
             assertNull(
                 requireModule.economyRepository.findPlayerCurrency(
                     playerCurrency.playerModel.uuid,
-                    currencies.last().id
+                    currencies.last().id.value
                 )
             )
 
@@ -225,14 +217,11 @@ class ExposedEconomyRepositoryTest {
                 100.0,
                 requireModule.economyRepository.findPlayerCurrency(
                     otherPlayerModel.uuid,
-                    currencies.first().id
+                    currencies.first().id.value
                 )?.balance
             )
             assertNull(
-                requireModule.economyRepository.findPlayerCurrency(
-                    otherPlayerModel.uuid,
-                    currencies.last().id
-                )
+                requireModule.economyRepository.findPlayerCurrency(otherPlayerModel.uuid, currencies.last().id.value)
             )
         }
     }
@@ -242,17 +231,17 @@ class ExposedEconomyRepositoryTest {
         return runTest(scheduler) {
             val currencies = listOf(
                 Currency(
-                    id = "0",
+                    id = CurrencyId("0"),
                     name = "first",
                     priority = 0
                 ),
                 Currency(
-                    id = "0",
+                    id = CurrencyId("0"),
                     name = "second",
                     priority = 0
                 ),
                 Currency(
-                    id = "1",
+                    id = CurrencyId("1"),
                     name = "third",
                     priority = 0
                 )
@@ -262,8 +251,8 @@ class ExposedEconomyRepositoryTest {
 
             val loadedCurrencies = requireModule.economyRepository.loadAllCurrencies()
             assertEquals(2, loadedCurrencies.size)
-            assertEquals(setOf("0", "1"), loadedCurrencies.map(Currency::id).toSet())
-            assertEquals("first", loadedCurrencies.single { currency -> currency.id == "0" }.name)
+            assertEquals(setOf(CurrencyId("0"), CurrencyId("1")), loadedCurrencies.map(Currency::id).toSet())
+            assertEquals("first", loadedCurrencies.single { currency -> currency.id == CurrencyId("0") }.name)
         }
     }
 }

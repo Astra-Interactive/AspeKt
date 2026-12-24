@@ -12,7 +12,7 @@ import ru.astrainteractive.klibs.kstorage.api.getValue
 
 internal class MenuLiteralArgumentBuilder(
     translationKrate: CachedKrate<PluginTranslation>,
-    private val menuRouter: () -> MenuRouter,
+    private val menuRouter: MenuRouter,
     menuModelsKrate: CachedKrate<List<MenuConfiguration>>,
     private val multiplatformCommand: MultiplatformCommand,
     private val commandExceptionHandler: CommandExceptionHandler
@@ -20,7 +20,7 @@ internal class MenuLiteralArgumentBuilder(
     private val translation by translationKrate
     private val menuModels by menuModelsKrate
 
-    fun create(): LiteralArgumentBuilder<Any> {
+    fun build(): LiteralArgumentBuilder<Any> {
         return with(multiplatformCommand) {
             command("menu") {
                 runs(commandExceptionHandler::onException) { ctx ->
@@ -29,7 +29,7 @@ internal class MenuLiteralArgumentBuilder(
                     if (menuModel == null) {
                         ctx.getSender().sendMessage(translation.menu.notFound)
                     } else {
-                        menuRouter.invoke().openMenu(player = player, menuModel = menuModel)
+                        menuRouter.openMenu(player = player, menuModel = menuModel)
                     }
                 }
                 argument(
@@ -43,11 +43,9 @@ internal class MenuLiteralArgumentBuilder(
                         val menuModel = menuModels.firstOrNull { menu -> menu.command == cmd }
                             ?: menuModels.firstOrNull()
                         if (menuModel == null) {
-                            ctx.getSender().sendMessage(
-                                translation.menu.notFound
-                            )
+                            ctx.getSender().sendMessage(translation.menu.notFound)
                         } else {
-                            menuRouter.invoke().openMenu(player = player, menuModel = menuModel)
+                            menuRouter.openMenu(player = player, menuModel = menuModel)
                         }
                     }
                 }

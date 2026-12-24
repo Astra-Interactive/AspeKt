@@ -17,9 +17,9 @@ import ru.astrainteractive.aspekt.module.duel.ticket.model.EffectRestoration
 import ru.astrainteractive.aspekt.module.duel.ticket.model.FighterTicket
 import ru.astrainteractive.aspekt.module.duel.ticket.model.ReleaseReason
 import ru.astrainteractive.aspekt.module.duel.ticket.model.RemovedEffect
+import ru.astrainteractive.aspekt.module.duel.ticket.util.buildTicket
 import ru.astrainteractive.aspekt.module.duel.ticket.util.computeClippedHealth
 import ru.astrainteractive.aspekt.module.duel.ticket.util.computeReturnedHealth
-import ru.astrainteractive.aspekt.module.duel.ticket.util.createTicket
 import ru.astrainteractive.aspekt.module.duel.ticket.util.isBoundToFight
 import ru.astrainteractive.aspekt.module.duel.ticket.util.isLeftInPlace
 import ru.astrainteractive.aspekt.module.duel.ticket.util.selectEffectRestoration
@@ -41,51 +41,7 @@ internal class BukkitArenaTransfer(
 ) : ArenaTransfer,
     Logger by JUtiltLogger("AspeKt-BukkitArenaTransfer") {
 
-    private fun feed(player: Player) {
-        player.foodLevel = FULL_FOOD_LEVEL
-        player.saturation = STARTING_SATURATION
-        player.exhaustion = 0f
-    }
-
-    private fun moveOut(
-        player: Player,
-        ticket: FighterTicket,
-        reason: ReleaseReason
-    ): Boolean {
-        val worldSpawn = Bukkit.getWorlds()
-            .firstOrNull()
-            ?.spawnLocation
-            ?.toDuelLocation()
-        return selectReleaseDestinations(ticket, reason)
-            .plus(listOfNotNull(worldSpawn).filterNot { location -> isInBounds(location, ticket.bounds) })
-            .any { destination ->
-                val isMoved = fighterGateway.moveTo(PlayerId(player.uniqueId), destination)
-                isMoved && !isInBounds(player.location.toDuelLocation(), ticket.bounds)
-            }
-    }
-
-    private fun takeOut(
-        player: Player,
-        ticket: FighterTicket,
-        reason: ReleaseReason
-    ): Boolean {
-        player.enderPearls
-            .filter { enderPearl ->
-                enderPearl.isBoundToFight() || isInBounds(enderPearl.location.toDuelLocation(), ticket.bounds)
-            }
-            .forEach(EnderPearl::remove)
-        strayItemGateway.collectHeldItems(PlayerId(player.uniqueId))
-        player.closeInventory()
-        val isOut = moveOut(
-            player = player,
-            ticket = ticket,
-            reason = reason
-        )
-        if (!isOut) error { "Could not take ${player.uniqueId} out of the arena, the ticket is kept: $reason" }
-        return isOut
-    }
-
-    private fun findMaxHealth(player: Player): Double {
+    private fun resolveMaxHealth(player: Player): Double {
         return player.getAttribute(Attribute.MAX_HEALTH)?.value ?: player.health
     }
 
@@ -94,7 +50,7 @@ internal class BukkitArenaTransfer(
         val health = player.health
         player.clearActivePotionEffects()
         val ticket = ticketRepository.findTicket(id) ?: return
-        val clippedHealth = computeClippedHealth(health = health, maxHealth = findMaxHealth(player))
+        val clippedHealth = computeClippedHealth(health = health, maxHealth = resolveMaxHealth(player))
         ticketRepository.save(id, ticket.copy(clippedHealth = clippedHealth))
     }
 
@@ -117,23 +73,8 @@ internal class BukkitArenaTransfer(
         player.health = computeReturnedHealth(
             health = health,
             clippedHealth = ticket.clippedHealth,
-            maxHealth = findMaxHealth(player)
+            maxHealth = resolveMaxHealth(player)
         )
-    }
-
-    private fun giveItemsBack(
-        id: PlayerId,
-        ticket: FighterTicket,
-        reason: ReleaseReason
-    ) {
-        val leftovers = strayItemGateway.giveBack(id)
-        val canDrop = reason != ReleaseReason.QUIT && !Bukkit.isStopping()
-        if (leftovers.isEmpty() || canDrop) {
-            ticketRepository.delete(id)
-            strayItemGateway.drop(id, leftovers)
-        } else {
-            ticketRepository.save(id, ticket.copy(removedEffects = null, strayItems = leftovers))
-        }
     }
 
     override fun enter(
@@ -147,7 +88,7 @@ internal class BukkitArenaTransfer(
         val isFalling = player.isGliding || player.fallDistance > SAFE_FALL_DISTANCE
         val location = player.location.toDuelLocation()
         val canReturn = !isFalling && location.findProblems("return_point").isEmpty()
-        val ticket = createTicket(
+        val ticket = buildTicket(
             arena = arena,
             returnPoint = if (canReturn) location else arena.exit,
             effects = player.activePotionEffects.map(PotionEffect::toRemovedEffect),
@@ -163,9 +104,13 @@ internal class BukkitArenaTransfer(
             return false
         }
         player.gameMode = gameMode
-        if (rules.shouldRestoreHealth) player.health = findMaxHealth(player)
+        if (rules.shouldRestoreHealth) player.health = resolveMaxHealth(player)
         if (rules.shouldRemoveEffects) removeEffects(player)
-        if (rules.shouldRestoreFood) feed(player)
+        if (rules.shouldRestoreFood) {
+            player.foodLevel = FULL_FOOD_LEVEL
+            player.saturation = STARTING_SATURATION
+            player.exhaustion = 0f
+        }
         player.saveData()
         return true
     }
@@ -181,22 +126,39 @@ internal class BukkitArenaTransfer(
             reason = reason,
             location = player.location.toDuelLocation()
         )
-        val isReleased = isLeftInPlace || takeOut(
-            player = player,
-            ticket = ticket,
-            reason = reason
-        )
-        if (!isReleased) return false
+        if (!isLeftInPlace) {
+            player.enderPearls
+                .filter { enderPearl ->
+                    enderPearl.isBoundToFight() || isInBounds(enderPearl.location.toDuelLocation(), ticket.bounds)
+                }
+                .forEach(EnderPearl::remove)
+            strayItemGateway.collectHeldItems(PlayerId(player.uniqueId))
+            player.closeInventory()
+            val worldSpawn = Bukkit.getWorlds().firstOrNull()?.spawnLocation?.toDuelLocation()
+            val isOut = selectReleaseDestinations(ticket, reason)
+                .plus(listOfNotNull(worldSpawn).filterNot { location -> isInBounds(location, ticket.bounds) })
+                .any { destination ->
+                    val isMoved = fighterGateway.moveTo(PlayerId(player.uniqueId), destination)
+                    isMoved && !isInBounds(player.location.toDuelLocation(), ticket.bounds)
+                }
+            if (!isOut) {
+                error { "Could not take ${player.uniqueId} out of the arena, the ticket is kept: $reason" }
+                return false
+            }
+        }
         giveEffectsBack(
             player = player,
             ticket = ticket,
             restoration = ticket.selectEffectRestoration(isLeftInPlace)
         )
-        giveItemsBack(
-            id = id,
-            ticket = ticket,
-            reason = reason
-        )
+        val leftovers = strayItemGateway.giveBack(id)
+        val canDrop = reason != ReleaseReason.QUIT && !Bukkit.isStopping()
+        if (leftovers.isEmpty() || canDrop) {
+            ticketRepository.delete(id)
+            strayItemGateway.drop(id, leftovers)
+        } else {
+            ticketRepository.save(id, ticket.copy(removedEffects = null, strayItems = leftovers))
+        }
         if (reason != ReleaseReason.QUIT) player.saveData()
         return true
     }

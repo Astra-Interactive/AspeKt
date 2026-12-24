@@ -56,9 +56,7 @@ internal class JailEvent(
 
     private fun teleportBackToJail(player: Player) {
         scope.launch {
-            val inmate = jailRepository.findInmate(player.uniqueId.toString())
-                .getOrNull()
-                ?: return@launch
+            val inmate = jailRepository.loadInmate(player.uniqueId.toString()).getOrNull() ?: return@launch
             teleportInmateToJailUseCase.invoke(inmate)
             player.sendMessage(translation.jails.inJail)
         }

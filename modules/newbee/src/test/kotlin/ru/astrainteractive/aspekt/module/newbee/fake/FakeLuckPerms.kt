@@ -50,9 +50,7 @@ internal class FakeLuckPerms {
     }
 
     private inline fun <reified T : Any> createProxy(crossinline answer: (Method, List<Any>) -> Any?): T {
-        val handler = { _: Any, method: Method, args: Array<Any>? ->
-            answer.invoke(method, args?.toList().orEmpty())
-        }
+        val handler = { _: Any, method: Method, args: Array<Any>? -> answer.invoke(method, args?.toList().orEmpty()) }
         return Proxy.newProxyInstance(
             T::class.java.classLoader,
             arrayOf(T::class.java),

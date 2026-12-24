@@ -27,6 +27,7 @@ import ru.astrainteractive.aspekt.module.pvpguard.bukkit.usecase.FindCulpritUseC
 import ru.astrainteractive.aspekt.module.pvpguard.bukkit.util.findHarmOrigin
 import ru.astrainteractive.aspekt.module.pvpguard.bukkit.util.isExplosion
 import ru.astrainteractive.aspekt.module.pvpguard.bukkit.util.toHarmOrigin
+import ru.astrainteractive.klibs.mikro.core.util.tryCast
 
 internal class IgniterListener(
     private val findCulpritUseCase: FindCulpritUseCase,
@@ -47,15 +48,12 @@ internal class IgniterListener(
     }
 
     private fun onTntPrime(event: TNTPrimeEvent) {
-        val priming = TntPriming(
-            igniterId = findCulprit(event.findHarmOrigin()),
-            tick = Bukkit.getCurrentTick()
-        )
+        val priming = TntPriming(igniterId = findCulprit(event.findHarmOrigin()), tick = Bukkit.getCurrentTick())
         tntPrimingCache.saveLast(priming)
     }
 
     private fun onTntAppear(event: EntityAddToWorldEvent) {
-        val tnt = event.entity as? TNTPrimed ?: return
+        val tnt = event.entity.tryCast<TNTPrimed>() ?: return
         val priming = tntPrimingCache.takeLast()?.takeIf { priming -> priming.tick == Bukkit.getCurrentTick() }
         val igniterId = findCulprit(tnt.toHarmOrigin()) ?: priming?.igniterId ?: return
         igniterCache.save(EntityId(tnt.uniqueId), igniterId)
@@ -67,7 +65,7 @@ internal class IgniterListener(
     }
 
     private fun onCrystalHit(event: EntityDamageByEntityEvent) {
-        val crystal = event.entity as? EnderCrystal ?: return
+        val crystal = event.entity.tryCast<EnderCrystal>() ?: return
         if (event.damageSource.isExplosion()) return
         val playerId = findCulprit(event.damageSource.findHarmOrigin()) ?: return
         val hit = CrystalHit(
@@ -79,14 +77,14 @@ internal class IgniterListener(
     }
 
     private fun onMinecartHit(event: ProjectileHitEvent) {
-        val minecart = event.hitEntity as? ExplosiveMinecart ?: return
+        val minecart = event.hitEntity?.tryCast<ExplosiveMinecart>() ?: return
         if (event.entity.fireTicks <= 0) return
         val igniterId = findCulprit(event.entity.toHarmOrigin()) ?: return
         igniterCache.save(EntityId(minecart.uniqueId), igniterId)
     }
 
     private fun onMinecartDestroy(event: VehicleDestroyEvent) {
-        val minecart = event.vehicle as? ExplosiveMinecart ?: return
+        val minecart = event.vehicle.tryCast<ExplosiveMinecart>() ?: return
         if (minecart.isIgnited) return
         val igniterId = findCulprit(event.damageSource.findHarmOrigin()) ?: return
         igniterCache.save(EntityId(minecart.uniqueId), igniterId)

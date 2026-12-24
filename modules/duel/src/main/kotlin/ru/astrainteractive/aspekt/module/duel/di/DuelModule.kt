@@ -32,10 +32,10 @@ class DuelModule(
         duelUseCaseModule = duelUseCaseModule
     )
     private val papiIntegrationModule = PapiIntegrationModule(duelDataModule)
-    private val duelServiceModule = DuelServiceModule(coreModule, duelUseCaseModule)
+    private val duelTaskModule = DuelTaskModule(coreModule, duelUseCaseModule)
 
     private val disableSteps = listOf(
-        duelServiceModule.lifecycle,
+        duelTaskModule.lifecycle,
         Lifecycle.Lambda(onDisable = { duelUseCaseModule.stopDuelsUseCase.invoke() }),
         Lifecycle.Lambda(onDisable = { duelUseCaseModule.endFightUseCase.invoke() }),
         Lifecycle.Lambda(onDisable = { duelUseCaseModule.recoverPlayersUseCase.invoke() }),
@@ -51,7 +51,7 @@ class DuelModule(
             duelEventModule.lifecycle.onEnable()
             duelCommandModule.lifecycle.onEnable()
             papiIntegrationModule.lifecycle.onEnable()
-            duelServiceModule.lifecycle.onEnable()
+            duelTaskModule.lifecycle.onEnable()
         },
         onReload = {
             duelUseCaseModule.reloadDuelsUseCase.invoke()

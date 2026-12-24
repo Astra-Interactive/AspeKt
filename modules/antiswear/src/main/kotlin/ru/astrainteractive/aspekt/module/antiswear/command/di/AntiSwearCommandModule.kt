@@ -25,7 +25,7 @@ internal class AntiSwearCommandModule(
             multiplatformCommand = coreModule.multiplatformCommand,
             platformServer = coreModule.platformServer,
             commandExceptionHandler = coreModule.commandExceptionHandler
-        ).create()
+        ).build()
     )
 
     @Suppress("TrivialLambdaReference")

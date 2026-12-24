@@ -19,6 +19,7 @@ import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.experimental.newSuspendedTransaction
 import org.jetbrains.exposed.v1.jdbc.update
+import ru.astrainteractive.aspekt.core.economy.model.CurrencyId
 import ru.astrainteractive.aspekt.module.economy.api.EconomyRepository
 import ru.astrainteractive.aspekt.module.economy.database.table.CurrencyTable
 import ru.astrainteractive.aspekt.module.economy.database.table.PlayerCurrencyTable
@@ -45,7 +46,7 @@ internal class ExposedEconomyRepository(
 
     private fun toCurrency(row: ResultRow): Currency {
         return Currency(
-            id = row[CurrencyTable.id].value,
+            id = CurrencyId(row[CurrencyTable.id].value),
             name = row[CurrencyTable.name],
             priority = row[CurrencyTable.priority],
         )
@@ -59,7 +60,7 @@ internal class ExposedEconomyRepository(
             ),
             balance = row[PlayerCurrencyTable.amount],
             currencyModel = Currency(
-                id = row[CurrencyTable.id].value,
+                id = CurrencyId(row[CurrencyTable.id].value),
                 name = row[CurrencyTable.name],
                 priority = row[CurrencyTable.priority],
             )
@@ -76,16 +77,17 @@ internal class ExposedEconomyRepository(
     override suspend fun updateCurrencies(currencies: List<Currency>) {
         return withMutex {
             val existingCurrencies = loadAllCurrencies()
+            val configuredIds = currencies.map { currency -> currency.id.value }
             val nonExistingCurrencies = existingCurrencies
-                .map(Currency::id)
+                .map { existingCurrency -> existingCurrency.id.value }
                 .toSet()
-                .minus(currencies.map(Currency::id).toSet())
+                .minus(configuredIds.toSet())
             if (currencies.isEmpty()) {
                 error { "#updateCurrencies you didn't setup any currencies! Economy may break!" }
             }
             val uniqueCurrencies = currencies.distinctBy(Currency::id)
             if (uniqueCurrencies.size != currencies.size) {
-                error { "#updateCurrencies the first of each repeated id is used: ${currencies.map(Currency::id)}" }
+                error { "#updateCurrencies the first of each repeated id is used: $configuredIds" }
             }
             if (nonExistingCurrencies.isNotEmpty()) {
                 newSuspendedTransaction(db = currentDatabase()) {
@@ -96,13 +98,13 @@ internal class ExposedEconomyRepository(
             newSuspendedTransaction(db = currentDatabase()) {
                 uniqueCurrencies.forEach { currency ->
                     if (existingCurrencies.any { existingCurrency -> currency.id == existingCurrency.id }) {
-                        CurrencyTable.update(where = { CurrencyTable.id eq currency.id }) { statement ->
+                        CurrencyTable.update(where = { CurrencyTable.id eq currency.id.value }) { statement ->
                             statement[CurrencyTable.name] = currency.name
                             statement[CurrencyTable.priority] = currency.priority
                         }
                     } else {
                         CurrencyTable.insert { statement ->
-                            statement[CurrencyTable.id] = currency.id
+                            statement[CurrencyTable.id] = currency.id.value
                             statement[CurrencyTable.name] = currency.name
                             statement[CurrencyTable.priority] = currency.priority
                         }
@@ -170,7 +172,7 @@ internal class ExposedEconomyRepository(
 
     private fun updatePlayerCurrencyWithoutTransaction(currency: PlayerCurrency) {
         val isPlayerCurrencyExists = PlayerCurrencyTable.selectAll()
-            .where { PlayerCurrencyTable.currencyId eq currency.currencyModel.id }
+            .where { PlayerCurrencyTable.currencyId eq currency.currencyModel.id.value }
             .andWhere { PlayerCurrencyTable.uuid eq currency.playerModel.uuid }
             .firstOrNull()
         if (isPlayerCurrencyExists == null) {
@@ -178,12 +180,12 @@ internal class ExposedEconomyRepository(
                 statement[PlayerCurrencyTable.amount] = currency.balance
                 statement[PlayerCurrencyTable.lastUsername] = currency.playerModel.name
                 statement[PlayerCurrencyTable.uuid] = currency.playerModel.uuid
-                statement[PlayerCurrencyTable.currencyId] = currency.currencyModel.id
+                statement[PlayerCurrencyTable.currencyId] = currency.currencyModel.id.value
             }
         } else {
             PlayerCurrencyTable.update(
                 where = {
-                    PlayerCurrencyTable.currencyId.eq(currency.currencyModel.id).and {
+                    PlayerCurrencyTable.currencyId.eq(currency.currencyModel.id.value).and {
                         PlayerCurrencyTable.uuid.eq(currency.playerModel.uuid)
                     }
                 },
@@ -207,10 +209,7 @@ internal class ExposedEconomyRepository(
                     ?: return@newSuspendedTransaction false
                 if (fromPlayerCurrency.balance - amount < 0) return@newSuspendedTransaction false
                 val toPlayerCurrency = PlayerCurrency(
-                    playerModel = EconomyPlayer(
-                        name = to.name,
-                        uuid = to.uuid,
-                    ),
+                    playerModel = EconomyPlayer(name = to.name, uuid = to.uuid),
                     balance = amount,
                     currencyModel = fromPlayerCurrency.currencyModel
                 )

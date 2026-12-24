@@ -20,10 +20,7 @@ internal class EconomyConfigModule(coreModule: CoreModule) : Logger by JUtiltLog
         .asStateFlowKrate()
 
     val currencyConfigKrate = coreModule.yamlFormat
-        .krateOf(
-            file = folder.resolve("currencies"),
-            factory = ::CurrencyConfiguration
-        )
+        .krateOf(file = folder.resolve("currencies"), factory = ::CurrencyConfiguration)
         .asStateFlowKrate()
 
     val lifecycle: Lifecycle = Lifecycle.Lambda(

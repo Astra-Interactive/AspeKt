@@ -9,6 +9,7 @@ import ru.astrainteractive.klibs.kstorage.api.CachedKrate
 import ru.astrainteractive.klibs.kstorage.api.getValue
 import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
 import ru.astrainteractive.klibs.mikro.core.logging.Logger
+import ru.astrainteractive.klibs.mikro.core.util.tryCast
 
 internal class InMemoryChatGameStore(
     chatGameConfigProvider: CachedKrate<ChatGameConfig>,
@@ -36,7 +37,7 @@ internal class InMemoryChatGameStore(
     }
 
     override fun isAnswerCorrect(answer: String): Boolean {
-        val currentGame = state.value as? ChatGameStore.State.Started ?: return false
+        val currentGame = state.value.tryCast<ChatGameStore.State.Started>() ?: return false
         return currentGame.chatGame.answers.any { correctAnswer -> correctAnswer.equals(answer, true) }
     }
 

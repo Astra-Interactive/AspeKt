@@ -6,7 +6,7 @@ import ru.astrainteractive.aspekt.module.duel.ticket.model.EffectRestoration
 import ru.astrainteractive.aspekt.module.duel.ticket.model.FighterTicket
 import ru.astrainteractive.aspekt.module.duel.ticket.model.RemovedEffect
 
-internal fun createTicket(
+internal fun buildTicket(
     arena: Arena,
     returnPoint: DuelLocation,
     effects: List<RemovedEffect>,

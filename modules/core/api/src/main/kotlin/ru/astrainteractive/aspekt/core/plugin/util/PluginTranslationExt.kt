@@ -22,10 +22,7 @@ fun PluginTranslation.Gathering.timeLeft(duration: Duration): LocalizableCompone
         }
     }
     return LocalizableComponent { locale ->
-        Component.join(
-            JoinConfiguration.separator(Component.space()),
-            parts.map { part -> part.toComponent(locale) }
-        )
+        Component.join(JoinConfiguration.separator(Component.space()), parts.map { part -> part.toComponent(locale) })
     }
 }
 
@@ -98,10 +95,7 @@ fun PluginTranslation.Gathering.notFound(id: String, knownIds: String): Localiza
 }
 
 fun PluginTranslation.Gathering.overlapped(name: LocalizableComponent, start: String): LocalizableComponent {
-    return overlapped.replaceAll(
-        PlaceholderReplacement("%name%", name),
-        PlaceholderReplacement.plain("%start%", start)
-    )
+    return overlapped.replaceAll(PlaceholderReplacement("%name%", name), PlaceholderReplacement.plain("%start%", start))
 }
 
 fun PluginTranslation.Gathering.wrongDuration(duration: String): LocalizableComponent {
@@ -113,10 +107,7 @@ fun PluginTranslation.Gathering.stopDone(id: String): LocalizableComponent {
 }
 
 fun PluginTranslation.PlaytimeReward.rewarded(amount: Number): LocalizableComponent {
-    return rewarded.replace(
-        "%amount%",
-        DecimalFormat("0.00").format(amount)
-    )
+    return rewarded.replace("%amount%", DecimalFormat("0.00").format(amount))
 }
 
 fun PluginTranslation.Rtp.lowTickTime(tps: Double): LocalizableComponent {
@@ -162,7 +153,7 @@ fun PluginTranslation.Jails.inmateReleased(name: String): LocalizableComponent {
     return inmateReleased.replace("%name%", name)
 }
 
-fun PluginTranslation.Jails.hasInmates(name: String): LocalizableComponent {
+fun PluginTranslation.Jails.inmatesRemaining(name: String): LocalizableComponent {
     return hasInmates.replace("%jail%", name)
 }
 
@@ -171,10 +162,7 @@ fun PluginTranslation.Jails.jailed(time: Duration): LocalizableComponent {
 }
 
 fun PluginTranslation.Economy.balance(amount: Number): LocalizableComponent {
-    return balance.replace(
-        "%balance%",
-        DecimalFormat("0.00").format(amount)
-    )
+    return balance.replace("%balance%", DecimalFormat("0.00").format(amount))
 }
 
 fun PluginTranslation.Economy.currencies(value: String): LocalizableComponent {
@@ -213,24 +201,15 @@ fun PluginTranslation.ChatGame.moneyRewarded(player: String, amount: Number): Lo
 }
 
 fun PluginTranslation.MoneyAdvancement.challengeCompleted(money: Number): LocalizableComponent {
-    return challengeCompleted.replace(
-        "%money%",
-        DecimalFormat("0.00").format(money)
-    )
+    return challengeCompleted.replace("%money%", DecimalFormat("0.00").format(money))
 }
 
 fun PluginTranslation.MoneyAdvancement.goalCompleted(money: Number): LocalizableComponent {
-    return goalCompleted.replace(
-        "%money%",
-        DecimalFormat("0.00").format(money)
-    )
+    return goalCompleted.replace("%money%", DecimalFormat("0.00").format(money))
 }
 
 fun PluginTranslation.MoneyAdvancement.taskCompleted(money: Number): LocalizableComponent {
-    return taskCompleted.replace(
-        "%money%",
-        DecimalFormat("0.00").format(money)
-    )
+    return taskCompleted.replace("%money%", DecimalFormat("0.00").format(money))
 }
 
 fun PluginTranslation.MoneyDrop.pickedUp(amount: Number): LocalizableComponent {

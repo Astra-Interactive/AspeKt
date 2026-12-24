@@ -14,10 +14,10 @@ dependencies {
     compileOnly(libs.minecraft.paper.api)
 
     implementation(libs.klibs.kstorage)
-    implementation(libs.kotlin.serialization.json)
-    implementation(libs.kotlin.serialization.kaml)
+    implementation(libs.kotlin.json.serialization)
+    implementation(libs.kotlin.kaml.serialization)
     implementation(libs.minecraft.astralibs.core)
-    implementation(libs.minecraft.astralibs.core.bukkit)
+    implementation(libs.minecraft.astralibs.bukkit.core)
 
     implementation(projects.modules.core.api)
     implementation(projects.modules.core.bukkit)

@@ -13,7 +13,7 @@ internal class TpaCommandRegistrar(
     private val multiplatformCommand: MultiplatformCommand,
     private val commandExceptionHandler: CommandExceptionHandler
 ) {
-    private fun createTpaNode(): LiteralArgumentBuilder<Any> {
+    private fun buildTpaNode(): LiteralArgumentBuilder<Any> {
         return with(multiplatformCommand) {
             command("tpa") {
                 argument(
@@ -23,18 +23,19 @@ internal class TpaCommandRegistrar(
                     hints { platformServer.getOnlinePlayers().map(OnlineKPlayer::name) }
                     runs(commandExceptionHandler::onException) { ctx ->
                         val targetPlayerName = ctx.requireArgument(playerArg)
-                        TpaCommand.TpaTo(
+                        val input = TpaCommand.TpaTo(
                             executorPlayer = ctx.requirePlayer(),
                             targetPlayer = platformServer.findOnlinePlayer(targetPlayerName)
                                 ?: return@runs
-                        ).run(executor::execute)
+                        )
+                        executor.execute(input)
                     }
                 }
             }
         }
     }
 
-    private fun createTpaHereNode(): LiteralArgumentBuilder<Any> {
+    private fun buildTpaHereNode(): LiteralArgumentBuilder<Any> {
         return with(multiplatformCommand) {
             command("tpahere") {
                 argument(
@@ -44,60 +45,42 @@ internal class TpaCommandRegistrar(
                     hints { platformServer.getOnlinePlayers().map(OnlineKPlayer::name) }
                     runs(commandExceptionHandler::onException) { ctx ->
                         val targetPlayerName = ctx.requireArgument(playerArg)
-                        TpaCommand.TpaHere(
+                        val input = TpaCommand.TpaHere(
                             executorPlayer = ctx.requirePlayer(),
                             targetPlayer = platformServer.findOnlinePlayer(targetPlayerName)
                                 ?: return@runs
-                        ).run(executor::execute)
+                        )
+                        executor.execute(input)
                     }
                 }
             }
         }
     }
 
-    private fun createTpaCancelNode(): LiteralArgumentBuilder<Any> {
+    fun buildNodes(): List<LiteralArgumentBuilder<Any>> {
         return with(multiplatformCommand) {
-            command("tpacancel") {
+            val cancelNode = command("tpacancel") {
                 runs(commandExceptionHandler::onException) { ctx ->
-                    TpaCommand.TpaCancel(
-                        executorPlayer = ctx.requirePlayer()
-                    ).run(executor::execute)
+                    executor.execute(TpaCommand.TpaCancel(executorPlayer = ctx.requirePlayer()))
                 }
             }
-        }
-    }
-
-    private fun createTpaAcceptNode(): LiteralArgumentBuilder<Any> {
-        return with(multiplatformCommand) {
-            command("tpaccept") {
+            val acceptNode = command("tpaccept") {
                 runs(commandExceptionHandler::onException) { ctx ->
-                    TpaCommand.TpaAccept(
-                        executorPlayer = ctx.requirePlayer()
-                    ).run(executor::execute)
+                    executor.execute(TpaCommand.TpaAccept(executorPlayer = ctx.requirePlayer()))
                 }
             }
-        }
-    }
-
-    private fun createTpaDenyNode(): LiteralArgumentBuilder<Any> {
-        return with(multiplatformCommand) {
-            command("tpadeny") {
+            val denyNode = command("tpadeny") {
                 runs(commandExceptionHandler::onException) { ctx ->
-                    TpaCommand.TpaDeny(
-                        executorPlayer = ctx.requirePlayer()
-                    ).run(executor::execute)
+                    executor.execute(TpaCommand.TpaDeny(executorPlayer = ctx.requirePlayer()))
                 }
             }
+            listOf(
+                buildTpaNode(),
+                buildTpaHereNode(),
+                cancelNode,
+                acceptNode,
+                denyNode
+            )
         }
-    }
-
-    fun createNodes(): List<LiteralArgumentBuilder<Any>> {
-        return listOf(
-            createTpaNode(),
-            createTpaHereNode(),
-            createTpaCancelNode(),
-            createTpaAcceptNode(),
-            createTpaDenyNode()
-        )
     }
 }

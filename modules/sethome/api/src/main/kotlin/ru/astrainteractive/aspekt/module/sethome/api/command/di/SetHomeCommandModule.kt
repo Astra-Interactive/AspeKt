@@ -28,7 +28,7 @@ internal class SetHomeCommandModule(
         executor = executor,
         multiplatformCommand = multiplatformCommand,
         commandExceptionHandler = commandExceptionHandler
-    ).createNodes()
+    ).buildNodes()
 
     @Suppress("TrivialLambdaReference")
     val lifecycle: Lifecycle = Lifecycle.Lambda(

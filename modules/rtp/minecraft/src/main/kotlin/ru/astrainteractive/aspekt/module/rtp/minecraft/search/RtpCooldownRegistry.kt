@@ -8,10 +8,7 @@ import kotlin.time.toJavaDuration
 
 internal class RtpCooldownRegistry(cooldown: Duration = COOLDOWN) {
 
-    private val timeout = CacheBuilder
-        .newBuilder()
-        .expireAfterWrite(cooldown.toJavaDuration())
-        .build<UUID, Unit>()
+    private val timeout = CacheBuilder.newBuilder().expireAfterWrite(cooldown.toJavaDuration()).build<UUID, Unit>()
 
     fun hasTimeout(uuid: UUID): Boolean {
         val hasTimeout = timeout.getIfPresent(uuid) != null

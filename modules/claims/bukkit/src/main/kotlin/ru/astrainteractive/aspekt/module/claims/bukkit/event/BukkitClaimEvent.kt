@@ -51,6 +51,7 @@ import ru.astrainteractive.astralibs.server.permission.asKPermissible
 import ru.astrainteractive.astralibs.server.util.asKAudience
 import ru.astrainteractive.klibs.kstorage.api.CachedKrate
 import ru.astrainteractive.klibs.kstorage.api.getValue
+import ru.astrainteractive.klibs.mikro.core.util.tryCast
 import kotlin.time.Duration.Companion.seconds
 
 @Suppress("TooManyFunctions")
@@ -162,7 +163,7 @@ internal class BukkitClaimEvent(
             ),
             e = e,
             claimChunk = e.entity.location.chunk.asClaimChunk(),
-            player = e.remover as? Player,
+            player = e.remover.tryCast<Player>(),
             flag = ChunkFlag.ALLOW_INTERACT
         )
     }
@@ -184,7 +185,7 @@ internal class BukkitClaimEvent(
 
     @EventHandler
     fun armorStandBreakEvent(e: EntityDamageByEntityEvent) {
-        val armorStand = e.entity as? ArmorStand ?: return
+        val armorStand = e.entity.tryCast<ArmorStand>() ?: return
         cancelIfNotAllowed(
             retractKey = RetractKey.Vararg(
                 armorStand.location,
@@ -193,7 +194,7 @@ internal class BukkitClaimEvent(
             ),
             e = e,
             claimChunk = armorStand.location.chunk.asClaimChunk(),
-            player = e.damager as? Player,
+            player = e.damager.tryCast<Player>(),
             flag = ChunkFlag.ALLOW_INTERACT
         )
     }
@@ -315,7 +316,7 @@ internal class BukkitClaimEvent(
 
     @EventHandler
     fun playerDamageEvent(e: EntityDamageEvent) {
-        val player = e.entity as? Player ?: return
+        val player = e.entity.tryCast<Player>() ?: return
         cancelIfNotAllowed(
             retractKey = RetractKey.Vararg(
                 e.entity.location.chunk,
@@ -347,16 +348,10 @@ internal class BukkitClaimEvent(
 
     @EventHandler
     fun portalCreateEvent(e: PortalCreateEvent) {
-        val chunks = e.blocks
-            .map(BlockState::getLocation)
-            .distinctBy(Location::getChunk)
-            .map(Location::getChunk)
+        val chunks = e.blocks.map(BlockState::getLocation).distinctBy(Location::getChunk).map(Location::getChunk)
         chunks.forEach { chunk ->
             cancelIfNotAllowed(
-                retractKey = RetractKey.Vararg(
-                    chunks,
-                    "portalCreateEvent"
-                ),
+                retractKey = RetractKey.Vararg(chunks, "portalCreateEvent"),
                 e = e,
                 claimChunk = chunk.asClaimChunk(),
                 player = null,

@@ -24,10 +24,7 @@ class PlaytimeRewardModule(
     bukkitCoreModule: BukkitCoreModule
 ) {
     private val configKrate = coreModule.yamlFormat
-        .krateOf(
-            file = resolveConfigurationFile(coreModule.dataFolder),
-            factory = ::PlaytimeRewardConfiguration
-        )
+        .krateOf(file = resolveConfigurationFile(coreModule.dataFolder), factory = ::PlaytimeRewardConfiguration)
         .asStateFlowMutableKrate()
 
     private val trackPlaytimeUseCase = TrackPlaytimeUseCase(

@@ -12,31 +12,48 @@ internal sealed interface ChatGame {
     @SerialName("RIDDLE")
     @Serializable
     class Riddle(
+        @SerialName("question")
         val question: LocalizedText,
+        @SerialName("answer")
         val answer: String,
+        @SerialName("reward")
         override val reward: Reward? = null
     ) : ChatGame
 
     @SerialName("SUM_OF_TWO")
     @Serializable
-    class SumOfTwo(override val reward: Reward? = null) : ChatGame
+    class SumOfTwo(
+        @SerialName("reward")
+        override val reward: Reward? = null
+    ) : ChatGame
 
     @SerialName("TIMES_OF_TWO")
     @Serializable
-    class TimesOfTwo(override val reward: Reward? = null) : ChatGame
+    class TimesOfTwo(
+        @SerialName("reward")
+        override val reward: Reward? = null
+    ) : ChatGame
 
     @SerialName("EQUATION_EASY")
     @Serializable
-    class EquationEasy(override val reward: Reward? = null) : ChatGame
+    class EquationEasy(
+        @SerialName("reward")
+        override val reward: Reward? = null
+    ) : ChatGame
 
     @SerialName("EQUATION_QUADRATIC")
     @Serializable
-    class QuadraticEquation(override val reward: Reward? = null) : ChatGame
+    class QuadraticEquation(
+        @SerialName("reward")
+        override val reward: Reward? = null
+    ) : ChatGame
 
     @SerialName("ANAGRAM")
     @Serializable
     class Anagram(
+        @SerialName("words")
         val words: List<String>,
+        @SerialName("reward")
         override val reward: Reward? = null
     ) : ChatGame
 }

@@ -3,11 +3,10 @@ package ru.astrainteractive.aspekt.module.gathering.event
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.job
-import org.bukkit.event.Event
 import org.bukkit.event.EventPriority
 import org.bukkit.event.player.PlayerJoinEvent
 import org.bukkit.event.player.PlayerQuitEvent
@@ -27,20 +26,18 @@ internal class GatheringListener(
         .let(mainScope.coroutineContext::plus)
         .let(::CoroutineScope)
 
-    private fun updateViewers(event: Event) {
-        when (event) {
-            is PlayerJoinEvent -> barDisplay.showTo(event.player.uniqueId)
-            is PlayerQuitEvent -> barDisplay.forget(event.player.uniqueId)
-        }
-    }
-
     fun onEnable() {
-        merge(
-            flowEvent<PlayerJoinEvent>(plugin, EventPriority.MONITOR),
-            flowEvent<PlayerQuitEvent>(plugin, EventPriority.MONITOR)
-        )
+        flowEvent<PlayerJoinEvent>(plugin, EventPriority.MONITOR)
+            .filterIsInstance<PlayerJoinEvent>()
             .onEach { event ->
-                runCatching { updateViewers(event) }
+                runCatching { barDisplay.showTo(event.player.uniqueId) }
+                    .onFailure { t -> error(t) { "The bar is not updated on ${event.eventName}" } }
+            }
+            .launchIn(listenerScope)
+        flowEvent<PlayerQuitEvent>(plugin, EventPriority.MONITOR)
+            .filterIsInstance<PlayerQuitEvent>()
+            .onEach { event ->
+                runCatching { barDisplay.forget(event.player.uniqueId) }
                     .onFailure { t -> error(t) { "The bar is not updated on ${event.eventName}" } }
             }
             .launchIn(listenerScope)

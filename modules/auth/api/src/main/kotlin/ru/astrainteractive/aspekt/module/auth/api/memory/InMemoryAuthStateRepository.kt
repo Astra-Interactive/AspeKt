@@ -20,10 +20,11 @@ internal class InMemoryAuthStateRepository(
 
     override fun loadUserInfo(player: PlayerLogin) {
         scope.launch {
-            authRepository.findUser(player.uuid)
+            authRepository.loadUser(player.uuid)
                 .onFailure {
                     authorizedMap.put(player.uuid, AuthState.NotRegistered)
-                }.onSuccess { user ->
+                }
+                .onSuccess { user ->
                     if (user.lastIpAddress == player.ip) {
                         authorizedMap.put(player.uuid, AuthState.Authorized)
                     } else {

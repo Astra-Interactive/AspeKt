@@ -22,14 +22,8 @@ class FileWinRepositoryTest {
     private val directory: File = createTempDirectory().toFile()
     private val winsFile = directory.resolve("duel_wins.yml")
     private val queuedScope = TestScope()
-    private val queuedTextFile = QueuedTextFile(
-        atomicTextFile = AtomicTextFile(winsFile),
-        ioScope = queuedScope
-    )
-    private val repository = FileWinRepository(
-        queuedTextFile = queuedTextFile,
-        stringFormat = Yaml.default
-    )
+    private val queuedTextFile = QueuedTextFile(atomicTextFile = AtomicTextFile(winsFile), ioScope = queuedScope)
+    private val repository = FileWinRepository(queuedTextFile = queuedTextFile, stringFormat = Yaml.default)
 
     @AfterTest
     fun deleteDirectory() {
@@ -38,10 +32,7 @@ class FileWinRepositoryTest {
 
     private fun reopenRepository(): FileWinRepository {
         return FileWinRepository(
-            queuedTextFile = QueuedTextFile(
-                atomicTextFile = AtomicTextFile(winsFile),
-                ioScope = queuedScope
-            ),
+            queuedTextFile = QueuedTextFile(atomicTextFile = AtomicTextFile(winsFile), ioScope = queuedScope),
             stringFormat = Yaml.default
         )
     }

@@ -10,10 +10,18 @@ import kotlin.reflect.KClass
 class FeatureGate<T : Any>(
     featureClass: KClass<T>,
     private val flagReader: FeatureFlagReader,
-    private val featureFactory: () -> T?,
-    private val lifecycleSelector: (T) -> Lifecycle,
+    private val featureFactory: Factory<T>,
+    private val lifecycleSelector: LifecycleSelector<T>,
 ) : Lifecycle,
     Logger by JUtiltLogger("AspeKt-FeatureGate-${featureClass.java.simpleName}") {
+
+    fun interface Factory<T : Any> {
+        operator fun invoke(): T?
+    }
+
+    fun interface LifecycleSelector<T : Any> {
+        operator fun invoke(feature: T): Lifecycle
+    }
 
     internal val name: String = featureClass.java.simpleName
 
@@ -32,8 +40,8 @@ class FeatureGate<T : Any>(
             }
             state = ModuleState.Enabled(feature)
             info { "Feature '$name' enabled" }
-        }.onFailure { throwable ->
-            error(throwable) { "Could not enable feature '$name'" }
+        }.onFailure { t ->
+            error(t) { "Could not enable feature '$name'" }
         }
     }
 
@@ -41,7 +49,7 @@ class FeatureGate<T : Any>(
         val current = state as? ModuleState.Enabled<T> ?: return
         state = ModuleState.Disabled
         runCatching { lifecycleSelector.invoke(current.feature).onDisable() }
-            .onFailure { throwable -> error(throwable) { "Error while disabling feature '$name'" } }
+            .onFailure { t -> error(t) { "Error while disabling feature '$name'" } }
         info { "Feature '$name' disabled" }
     }
 
@@ -78,7 +86,7 @@ class FeatureGate<T : Any>(
     fun <R : Any> deriveEnabled(
         featureClass: KClass<R>,
         flagReader: FeatureFlagReader,
-        lifecycleSelector: (R) -> Lifecycle,
+        lifecycleSelector: LifecycleSelector<R>,
         transform: (T) -> R,
     ): FeatureGate<R> {
         val parentFeatureGate = this

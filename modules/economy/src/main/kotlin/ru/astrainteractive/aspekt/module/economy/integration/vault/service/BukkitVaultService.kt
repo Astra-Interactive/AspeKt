@@ -7,14 +7,15 @@ import org.bukkit.Bukkit
 import org.bukkit.plugin.ServicePriority
 import org.bukkit.plugin.java.JavaPlugin
 import ru.astrainteractive.aspekt.module.economy.api.EconomyRepository
-import ru.astrainteractive.aspekt.module.economy.model.Currency
+import ru.astrainteractive.aspekt.module.economy.model.CurrencyConfiguration
+import ru.astrainteractive.klibs.kstorage.api.CachedKrate
 import ru.astrainteractive.klibs.mikro.core.dispatchers.KotlinDispatchers
 import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
 import ru.astrainteractive.klibs.mikro.core.logging.Logger
 
 internal class BukkitVaultService(
     private val plugin: JavaPlugin,
-    private val getCurrencies: () -> List<Currency>,
+    private val currencyConfigKrate: CachedKrate<CurrencyConfiguration>,
     private val dispatchers: KotlinDispatchers,
     private val repository: EconomyRepository
 ) : Logger by JUtiltLogger("BukkitService") {
@@ -28,12 +29,12 @@ internal class BukkitVaultService(
     fun tryPrepare() {
         clear()
 
-        val currencies = getCurrencies.invoke()
+        val currencies = currencyConfigKrate.cachedValue.currencies.values.toList()
         if (currencies.isEmpty()) {
             error { "#prepare currency list is empty!" }
         }
         currencies.forEach { currency ->
-            info { "#prepare Registered ${currency.id} currency as VaultEconomyProvider" }
+            info { "#prepare Registered ${currency.id.value} currency as VaultEconomyProvider" }
             plugin.server.servicesManager.register(
                 Economy::class.java,
                 VaultEconomyProvider(
@@ -42,10 +43,7 @@ internal class BukkitVaultService(
                     repository = repository
                 ),
                 plugin,
-                ServicePriority.entries.getOrElse(
-                    index = currency.priority,
-                    defaultValue = { ServicePriority.Normal }
-                )
+                ServicePriority.entries.getOrElse(index = currency.priority, defaultValue = { ServicePriority.Normal })
             )
         }
     }

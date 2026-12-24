@@ -40,9 +40,7 @@ class EndFightUseCaseTest {
         duelNotifier = duelNotifier
     )
     private val firstWon = FightStage.Finished(FightOutcome.Victory(winner = FIRST_PLAYER_ID, loser = SECOND_PLAYER_ID))
-    private val restoreDisabled = DuelConfiguration(
-        finish = DuelConfiguration.Finish(shouldRestoreLoserHealth = false)
-    )
+    private val restoreDisabled = DuelConfiguration(finish = DuelConfiguration.Finish(shouldRestoreLoserHealth = false))
 
     private fun endFight(stage: FightStage, rules: DuelConfiguration = DuelConfiguration()) {
         allowedPairCache.allow(pair)

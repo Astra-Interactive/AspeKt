@@ -50,10 +50,7 @@ internal class RootModule(plugin: LifecyclePlugin) {
         multiplatformCommand = MultiplatformCommand(PaperMultiplatformCommands()),
         commandRegistrarContextFactory = { coroutineScope -> PaperCommandRegistrarContext(coroutineScope, plugin) }
     )
-    private val bukkitCoreModule: BukkitCoreModule = BukkitCoreModule(
-        plugin = plugin,
-        mainScope = coreModule.mainScope
-    )
+    private val bukkitCoreModule: BukkitCoreModule = BukkitCoreModule(plugin = plugin, mainScope = coreModule.mainScope)
 
     private val menuModuleGate = FeatureGate(
         featureClass = MenuModule::class,
@@ -89,10 +86,7 @@ internal class RootModule(plugin: LifecyclePlugin) {
             file = ClaimModule.resolveConfigurationFile(coreModule.dataFolder)
         ),
         featureFactory = {
-            BukkitClaimModule(
-                coreModule = coreModule,
-                bukkitCoreModule = bukkitCoreModule
-            )
+            BukkitClaimModule(coreModule = coreModule, bukkitCoreModule = bukkitCoreModule)
         },
         lifecycleSelector = BukkitClaimModule::lifecycle
     )
@@ -271,16 +265,10 @@ internal class RootModule(plugin: LifecyclePlugin) {
     )
 
     private val bukkitCommandsModule by lazy {
-        BukkitCommandsModule(
-            bukkitCoreModule = bukkitCoreModule,
-            coreModule = coreModule
-        )
+        BukkitCommandsModule(bukkitCoreModule = bukkitCoreModule, coreModule = coreModule)
     }
     private val commandModule by lazy {
-        CommandsModule(
-            coreModule = coreModule,
-            lifecyclePlugin = plugin
-        )
+        CommandsModule(coreModule = coreModule, lifecyclePlugin = plugin)
     }
 
     private val lifecycles: List<Lifecycle>

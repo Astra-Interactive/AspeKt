@@ -38,9 +38,7 @@ internal class MoneyDropDaoModule(
             TransactionManager.manager.defaultIsolationLevel = java.sql.Connection.TRANSACTION_SERIALIZABLE
             transaction(database) {
                 addLogger(Slf4jSqlDebugLogger)
-                SchemaUtils.create(
-                    MoneyDropLocationTable,
-                )
+                SchemaUtils.create(MoneyDropLocationTable)
             }
         }
         .shareIn(
@@ -56,7 +54,5 @@ internal class MoneyDropDaoModule(
     )
 
     @Suppress("TrivialLambdaReference")
-    val lifecycle: Lifecycle = Lifecycle.Lambda(
-        onDisable = { moduleIoScope.cancel() }
-    )
+    val lifecycle: Lifecycle = Lifecycle.Lambda(onDisable = { moduleIoScope.cancel() })
 }

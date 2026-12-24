@@ -18,29 +18,26 @@ internal class SetChunkFlagUseCaseTest {
             val repository = ClaimTestData.createRepository(this)
             val claimChunkUseCase = ClaimChunkUseCase(claimsRepository = repository)
             val setChunkFlagUseCase = SetChunkFlagUseCase(claimsRepository = repository)
-            ClaimTestData.randomChunk.let { chunk ->
-                claimChunkUseCase.invoke(ClaimTestData.claimPlayer.uuid, chunk)
-                setChunkFlagUseCase.invoke(
-                    uuid = ClaimTestData.claimPlayer.uuid,
-                    flag = ChunkFlag.ALLOW_BREAK,
-                    value = true,
-                    key = chunk.uniqueWorldKey
-                )
-                repository.loadAllChunks().first().flags[ChunkFlag.ALLOW_BREAK].let { flagValue ->
-                    assertNotNull(flagValue)
-                    assertTrue(flagValue)
-                }
-                setChunkFlagUseCase.invoke(
-                    uuid = ClaimTestData.claimPlayer.uuid,
-                    flag = ChunkFlag.ALLOW_BREAK,
-                    value = false,
-                    key = chunk.uniqueWorldKey
-                )
-                repository.loadAllChunks().first().flags[ChunkFlag.ALLOW_BREAK].let { flagValue ->
-                    assertNotNull(flagValue)
-                    assertFalse(flagValue)
-                }
-            }
+            val chunk = ClaimTestData.randomChunk
+            claimChunkUseCase.invoke(ClaimTestData.claimPlayer.uuid, chunk)
+            setChunkFlagUseCase.invoke(
+                uuid = ClaimTestData.claimPlayer.uuid,
+                flag = ChunkFlag.ALLOW_BREAK,
+                value = true,
+                key = chunk.uniqueWorldKey
+            )
+            val allowedValue = repository.loadAllChunks().first().flags[ChunkFlag.ALLOW_BREAK]
+            assertNotNull(allowedValue)
+            assertTrue(allowedValue)
+            setChunkFlagUseCase.invoke(
+                uuid = ClaimTestData.claimPlayer.uuid,
+                flag = ChunkFlag.ALLOW_BREAK,
+                value = false,
+                key = chunk.uniqueWorldKey
+            )
+            val forbiddenValue = repository.loadAllChunks().first().flags[ChunkFlag.ALLOW_BREAK]
+            assertNotNull(forbiddenValue)
+            assertFalse(forbiddenValue)
         }
     }
 }

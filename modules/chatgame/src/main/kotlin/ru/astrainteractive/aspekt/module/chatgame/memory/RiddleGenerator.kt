@@ -81,9 +81,7 @@ internal class RiddleGenerator(
                 val nonZeroRandom = ((-12..12).toList() - 0)
                 val b = nonZeroRandom.random()
                 val a = nonZeroRandom.random()
-                val c = nonZeroRandom.random().let { c ->
-                    if (a < 0) c * c.sign else -1
-                }
+                val c = nonZeroRandom.random().let { c -> if (a < 0) c * c.sign else -1 }
                 val equation = buildString {
                     append(a)
                     append("x²")

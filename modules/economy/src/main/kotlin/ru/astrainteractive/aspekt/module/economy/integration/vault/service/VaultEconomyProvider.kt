@@ -24,7 +24,7 @@ internal class VaultEconomyProvider(
     private val primaryCurrencyModel: Currency,
     private val dispatchers: KotlinDispatchers,
     private val repository: EconomyRepository
-) : Economy, Logger by JUtiltLogger("Economy-${primaryCurrencyModel.id}") {
+) : Economy, Logger by JUtiltLogger("Economy-${primaryCurrencyModel.id.value}") {
     private fun <T> runIoBlocking(block: suspend CoroutineScope.() -> T): T {
         return if (Bukkit.isPrimaryThread()) {
             runBlocking(dispatchers.IO) {
@@ -56,7 +56,7 @@ internal class VaultEconomyProvider(
 
     override fun isEnabled(): Boolean = true
 
-    override fun getName(): String = "AspeKt Economy of ${primaryCurrencyModel.id} currency"
+    override fun getName(): String = "AspeKt Economy of ${primaryCurrencyModel.id.value} currency"
 
     override fun hasBankSupport(): Boolean = false
 
@@ -75,7 +75,10 @@ internal class VaultEconomyProvider(
     override fun hasAccount(player: OfflinePlayer?): Boolean {
         return runIoBlocking {
             player ?: return@runIoBlocking false
-            repository.findPlayerCurrency(player.uniqueId.toString(), currencyId = primaryCurrencyModel.id) != null
+            repository.findPlayerCurrency(
+                playerUuid = player.uniqueId.toString(),
+                currencyId = primaryCurrencyModel.id.value
+            ) != null
         }
     }
 
@@ -92,7 +95,7 @@ internal class VaultEconomyProvider(
             player ?: return@runIoBlocking 0.0
             repository.findPlayerCurrency(
                 playerUuid = player.uniqueId.toString(),
-                currencyId = primaryCurrencyModel.id
+                currencyId = primaryCurrencyModel.id.value
             )?.balance ?: 0.0
         }
     }
@@ -124,10 +127,7 @@ internal class VaultEconomyProvider(
     }
 
     override fun withdrawPlayer(playerName: String?, amount: Double): EconomyResponse {
-        return withdrawPlayer(
-            findOfflinePlayer(playerName),
-            amount
-        )
+        return withdrawPlayer(findOfflinePlayer(playerName), amount)
     }
 
     override fun withdrawPlayer(player: OfflinePlayer?, amount: Double): EconomyResponse {
@@ -141,7 +141,7 @@ internal class VaultEconomyProvider(
             )
         }
         val playerCurrency = runIoBlocking {
-            repository.findPlayerCurrency(player.uniqueId.toString(), currencyId = primaryCurrencyModel.id)
+            repository.findPlayerCurrency(player.uniqueId.toString(), currencyId = primaryCurrencyModel.id.value)
         }
         if (playerCurrency == null) {
             return EconomyResponse(
@@ -181,10 +181,7 @@ internal class VaultEconomyProvider(
     override fun withdrawPlayer(p0: OfflinePlayer?, p1: String?, p2: Double): EconomyResponse = withdrawPlayer(p0, p2)
 
     override fun depositPlayer(playerName: String?, amount: Double): EconomyResponse {
-        return depositPlayer(
-            findOfflinePlayer(playerName),
-            amount
-        )
+        return depositPlayer(findOfflinePlayer(playerName), amount)
     }
 
     override fun depositPlayer(player: OfflinePlayer?, amount: Double): EconomyResponse {
@@ -198,12 +195,9 @@ internal class VaultEconomyProvider(
             )
         }
         val playerCurrency = runIoBlocking {
-            repository.findPlayerCurrency(player.uniqueId.toString(), currencyId = primaryCurrencyModel.id)
+            repository.findPlayerCurrency(player.uniqueId.toString(), currencyId = primaryCurrencyModel.id.value)
                 ?: PlayerCurrency(
-                    playerModel = EconomyPlayer(
-                        name = playerName,
-                        uuid = player.uniqueId.toString()
-                    ),
+                    playerModel = EconomyPlayer(name = playerName, uuid = player.uniqueId.toString()),
                     balance = 0.0,
                     currencyModel = primaryCurrencyModel
                 )

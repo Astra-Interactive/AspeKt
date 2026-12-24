@@ -35,12 +35,7 @@ class GatheringModule(
 ) {
     private val settingsReader = YamlGatheringSettingsReader(
         file = resolveConfigurationFile(coreModule.dataFolder),
-        yaml = Yaml(
-            configuration = Yaml.default.configuration.copy(
-                encodeDefaults = true,
-                strictMode = false
-            )
-        ),
+        yaml = Yaml(configuration = Yaml.default.configuration.copy(encodeDefaults = true, strictMode = false)),
         clock = Clock.System
     )
     private val settingsKrate = DefaultMutableKrate<GatheringSettings?>(

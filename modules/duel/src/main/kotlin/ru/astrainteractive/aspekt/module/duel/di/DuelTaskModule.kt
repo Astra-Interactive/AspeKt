@@ -9,7 +9,7 @@ import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
-internal class DuelServiceModule(
+internal class DuelTaskModule(
     coreModule: CoreModule,
     duelUseCaseModule: DuelUseCaseModule
 ) {
