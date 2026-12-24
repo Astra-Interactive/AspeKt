@@ -82,6 +82,10 @@ include(
     ":modules:rtp:api",
     ":modules:rtp:minecraft",
 )
+include(
+    ":modules:pvp-guard:api",
+    ":modules:pvp-guard:bukkit",
+)
 include(":modules:moneydrop")
 include(":modules:money-advancements")
 include(":modules:playtime-reward")

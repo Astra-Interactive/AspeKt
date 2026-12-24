@@ -26,6 +26,8 @@ import ru.astrainteractive.aspekt.module.moneydrop.di.MoneyDropModule
 import ru.astrainteractive.aspekt.module.newbee.di.NewBeeModule
 import ru.astrainteractive.aspekt.module.oregeneration.di.OreGenerationModule
 import ru.astrainteractive.aspekt.module.playtimereward.di.PlaytimeRewardModule
+import ru.astrainteractive.aspekt.module.pvpguard.api.di.PvpGuardModule
+import ru.astrainteractive.aspekt.module.pvpguard.bukkit.di.BukkitPvpGuardModule
 import ru.astrainteractive.aspekt.module.restrictions.di.RestrictionModule
 import ru.astrainteractive.aspekt.module.sethome.api.di.SetHomeModule
 import ru.astrainteractive.aspekt.module.sit.di.SitModule
@@ -225,6 +227,22 @@ internal class RootModule(plugin: LifecyclePlugin) {
         },
         lifecycleSelector = SetHomeModule::lifecycle
     )
+    private val pvpGuardModule = PvpGuardModule()
+    private val pvpGuardModuleGate = FeatureGate(
+        featureClass = BukkitPvpGuardModule::class,
+        flagReader = FileFeatureFlagReader(
+            yamlFormat = coreModule.yamlFormat,
+            file = BukkitPvpGuardModule.resolveConfigurationFile(coreModule.dataFolder)
+        ),
+        featureFactory = {
+            BukkitPvpGuardModule(
+                coreModule = coreModule,
+                bukkitCoreModule = bukkitCoreModule,
+                pvpGuardModule = pvpGuardModule
+            )
+        },
+        lifecycleSelector = BukkitPvpGuardModule::lifecycle
+    )
 
     private val bukkitCommandsModule by lazy {
         BukkitCommandsModule(
@@ -262,7 +280,8 @@ internal class RootModule(plugin: LifecyclePlugin) {
             inventorySortModuleGate,
             jailModuleGate,
             invisibleItemFrameModuleGate,
-            setHomeModuleGate
+            setHomeModuleGate,
+            pvpGuardModuleGate
         )
 
     val lifecycle = Lifecycle.Lambda(
