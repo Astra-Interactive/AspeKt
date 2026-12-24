@@ -35,10 +35,11 @@ internal class VaultCurrencyEconomyProviderFactory :
         }.getOrNull() ?: kotlin.runCatching {
             info { "Could not find default vault economy provider" }
             if (!Bukkit.getServer().pluginManager.isPluginEnabled("Essentials")) {
-                error("Essentials not enabled")
+                info { "Essentials is not enabled, there is no default economy" }
+                null
             } else {
                 EssentialsEconomyFacade
             }
-        }.getOrNull()
+        }.onFailure { t -> error(t) { "#findDefault could not use the Essentials economy" } }.getOrNull()
     }
 }
