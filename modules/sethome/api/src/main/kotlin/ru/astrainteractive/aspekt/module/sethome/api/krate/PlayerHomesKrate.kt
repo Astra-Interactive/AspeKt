@@ -1,6 +1,7 @@
 package ru.astrainteractive.aspekt.module.sethome.api.krate
 
 import kotlinx.serialization.StringFormat
+import ru.astrainteractive.aspekt.core.util.keepBrokenCopy
 import ru.astrainteractive.aspekt.module.sethome.api.model.PlayerHome
 import ru.astrainteractive.astralibs.util.parse
 import ru.astrainteractive.astralibs.util.writeIntoFile
@@ -20,6 +21,7 @@ internal class PlayerHomesKrate(
     factory = { emptyList() },
     saver = { value ->
         val file = folder.resolve("$uuid.json").also(File::createNewFile)
+        stringFormat.keepBrokenCopy<List<PlayerHome>>(file)
         stringFormat.writeIntoFile(value, file)
     },
     loader = {

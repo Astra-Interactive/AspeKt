@@ -25,12 +25,14 @@ class BukkitPvpGuardModule(
     bukkitCoreModule: BukkitCoreModule,
     pvpGuardModule: PvpGuardModule
 ) {
+    private val logger = JUtiltLogger("AspeKt-PvpGuard")
+
     private val configKrate = DefaultMutableKrate(
         factory = ::PvpGuardConfiguration,
         loader = {
             coreModule.yamlFormat.parseOrWriteIntoDefault(
                 file = resolveConfigurationFile(coreModule.dataFolder),
-                logger = JUtiltLogger("AspeKt-PvpGuard"),
+                logger = logger,
                 default = ::PvpGuardConfiguration
             )
         }
@@ -55,28 +57,38 @@ class BukkitPvpGuardModule(
         findCulpritUseCase = findCulpritUseCase,
         igniterCache = igniterCache,
         tntPrimingCache = InMemoryTntPrimingCache(),
-        crystalHitCache = crystalHitCache
+        crystalHitCache = crystalHitCache,
+        mainScope = coreModule.mainScope,
+        plugin = bukkitCoreModule.plugin
     )
 
     private val playerHarmListener = PlayerHarmListener(
         checkHarmForbiddenUseCase = checkHarmForbiddenUseCase,
-        findCulpritUseCase = findCulpritUseCase
+        findCulpritUseCase = findCulpritUseCase,
+        mainScope = coreModule.mainScope,
+        plugin = bukkitCoreModule.plugin
     )
 
     private val respawnBlockListener = RespawnBlockListener(
         checkHarmForbiddenUseCase = checkHarmForbiddenUseCase,
         findCulpritUseCase = findCulpritUseCase,
-        respawnBlockUseCache = respawnBlockUseCache
+        respawnBlockUseCache = respawnBlockUseCache,
+        mainScope = coreModule.mainScope,
+        plugin = bukkitCoreModule.plugin
     )
 
     val lifecycle: Lifecycle = Lifecycle.Lambda(
         onEnable = {
-            igniterListener.onEnable(bukkitCoreModule.plugin)
-            playerHarmListener.onEnable(bukkitCoreModule.plugin)
-            respawnBlockListener.onEnable(bukkitCoreModule.plugin)
+            igniterListener.onEnable()
+            playerHarmListener.onEnable()
+            respawnBlockListener.onEnable()
         },
         onReload = {
-            configKrate.getValue()
+            runCatching { configKrate.getValue() }
+                .onFailure { t -> logger.error(t) { "Could not reload the configuration, the loaded one stays" } }
+            igniterListener.onEnable()
+            playerHarmListener.onEnable()
+            respawnBlockListener.onEnable()
         },
         onDisable = {
             respawnBlockListener.onDisable()

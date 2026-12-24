@@ -50,6 +50,7 @@ dependencies {
     shadow(projects.modules.core.bukkit)
     shadow(projects.modules.duel)
     shadow(projects.modules.economy)
+    shadow(projects.modules.gathering)
     shadow(projects.modules.inventorysort)
     shadow(projects.modules.invisibleItemFrames)
     shadow(projects.modules.jail)

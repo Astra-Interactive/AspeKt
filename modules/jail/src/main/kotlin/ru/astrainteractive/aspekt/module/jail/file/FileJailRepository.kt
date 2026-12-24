@@ -1,6 +1,7 @@
 package ru.astrainteractive.aspekt.module.jail.file
 
 import kotlinx.serialization.StringFormat
+import ru.astrainteractive.aspekt.core.util.keepBrokenCopy
 import ru.astrainteractive.aspekt.module.jail.api.JailRepository
 import ru.astrainteractive.aspekt.module.jail.model.Jail
 import ru.astrainteractive.aspekt.module.jail.model.JailInmate
@@ -9,12 +10,22 @@ import ru.astrainteractive.astralibs.util.parseOrDefault
 import ru.astrainteractive.astralibs.util.parseOrNull
 import ru.astrainteractive.astralibs.util.writeIntoFile
 import ru.astrainteractive.klibs.mikro.core.coroutines.propagateCancellationException
+import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
+import ru.astrainteractive.klibs.mikro.core.logging.Logger
 import java.io.File
 
 internal class FileJailRepository(
     private val folder: File,
     private val stringFormat: StringFormat
-) : JailRepository {
+) : JailRepository,
+    Logger by JUtiltLogger("AspeKt-FileJailRepository") {
+    private fun readInmatesToUpdate(file: File): List<JailInmate> {
+        if (file.length() == 0L) return emptyList()
+        return stringFormat.parse<List<JailInmate>>(file)
+            .onFailure { t -> error(t) { "Could not parse ${file.name}, its inmates are ignored" } }
+            .getOrDefault(emptyList())
+    }
+
     override suspend fun deleteJail(jailName: String): Result<Unit> {
         return runCatching {
             val file = folder.resolve("$jailName.yml")
@@ -26,6 +37,7 @@ internal class FileJailRepository(
     override suspend fun addJail(jail: Jail): Result<Unit> {
         return runCatching {
             val file = folder.resolve("${jail.name}.yml")
+            stringFormat.keepBrokenCopy<Jail>(file)
             stringFormat.writeIntoFile(jail, file)
         }.propagateCancellationException()
     }
@@ -57,7 +69,8 @@ internal class FileJailRepository(
     override suspend fun addInmate(inmate: JailInmate): Result<Unit> {
         return runCatching {
             val file = folder.resolve("jail.inmates.yml")
-            val inmates = stringFormat.parseOrDefault(file = file, factory = { emptyList<JailInmate>() })
+            val inmates = readInmatesToUpdate(file)
+            stringFormat.keepBrokenCopy<List<JailInmate>>(file)
             stringFormat.writeIntoFile(inmates.plus(inmate), file)
         }.propagateCancellationException()
     }
@@ -73,9 +86,8 @@ internal class FileJailRepository(
     override suspend fun free(uuid: String): Result<Unit> {
         val file = folder.resolve("jail.inmates.yml")
         return runCatching {
-            val newInmatesList = stringFormat
-                .parseOrDefault(file = file, factory = { emptyList<JailInmate>() })
-                .filter { inmate -> inmate.uuid != uuid }
+            val newInmatesList = readInmatesToUpdate(file).filter { inmate -> inmate.uuid != uuid }
+            stringFormat.keepBrokenCopy<List<JailInmate>>(file)
             stringFormat.writeIntoFile(newInmatesList, file)
         }.propagateCancellationException()
     }

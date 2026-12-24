@@ -1,1 +1,1 @@
-Protects new players for their first minutes on the server.
+Gives new players extra LuckPerms permissions until they have played for the configured time.
