@@ -103,11 +103,15 @@ class GatheringModule(
         )
     )
 
-    private val gatheringListener = GatheringListener(barDisplay)
+    private val gatheringListener = GatheringListener(
+        plugin = bukkitCoreModule.plugin,
+        barDisplay = barDisplay,
+        mainScope = coreModule.mainScope
+    )
 
     val lifecycle: Lifecycle = Lifecycle.Lambda(
         onEnable = {
-            gatheringListener.onEnable(bukkitCoreModule.plugin)
+            gatheringListener.onEnable()
             gatheringCommandModule.lifecycle.onEnable()
             gatheringService.onEnable()
         },
