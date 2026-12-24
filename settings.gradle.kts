@@ -72,20 +72,10 @@ include(
     ":modules:claims:neoforge",
     ":modules:claims:forge",
 )
-include(
-    ":modules:sethome:api",
-)
-include(
-    ":modules:tpa:api",
-)
-include(
-    ":modules:rtp:api",
-    ":modules:rtp:minecraft",
-)
-include(
-    ":modules:pvp-guard:api",
-    ":modules:pvp-guard:bukkit",
-)
+include(":modules:sethome:api")
+include(":modules:tpa:api")
+include(":modules:rtp:api", ":modules:rtp:minecraft")
+include(":modules:pvp-guard:api", ":modules:pvp-guard:bukkit")
 include(":modules:duel")
 include(":modules:moneydrop")
 include(":modules:money-advancements")

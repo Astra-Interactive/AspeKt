@@ -22,7 +22,7 @@ dependencies {
     implementation(libs.kotlin.coroutines.core)
     implementation(libs.minecraft.astralibs.command)
     implementation(libs.minecraft.astralibs.core)
-    implementation(libs.minecraft.astralibs.core.neoforge)
+    implementation(libs.minecraft.astralibs.neoforge.core)
 
     implementation(projects.modules.auth.api)
     implementation(projects.modules.auth.dao)

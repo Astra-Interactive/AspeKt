@@ -14,7 +14,7 @@ dependencies {
     implementation(libs.minecraft.astralibs.core)
 
     implementation(libs.klibs.mikro.core)
-    implementation(libs.kotlin.serialization.json)
+    implementation(libs.kotlin.json.serialization)
 
     testImplementation(libs.tests.kotlin.test)
 }
