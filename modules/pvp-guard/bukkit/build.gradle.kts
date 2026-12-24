@@ -24,5 +24,7 @@ dependencies {
     implementation(projects.modules.core.bukkit)
     implementation(projects.modules.pvpGuard.api)
 
+    testImplementation(libs.kotlin.coroutines.test)
+    testImplementation(libs.minecraft.paper.api)
     testImplementation(libs.tests.kotlin.test)
 }
