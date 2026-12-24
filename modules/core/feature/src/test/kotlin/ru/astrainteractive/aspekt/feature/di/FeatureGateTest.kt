@@ -14,7 +14,7 @@ class FeatureGateTest {
     private fun createGate(
         flagReader: FakeFeatureFlagReader,
         events: MutableList<String> = mutableListOf(),
-        featureFactory: () -> FakeFeature = { FakeFeature("feature", events) }
+        featureFactory: () -> FakeFeature? = { FakeFeature("feature", events) }
     ): FeatureGate<FakeFeature> {
         return FeatureGate(
             featureClass = FakeFeature::class,
@@ -379,5 +379,39 @@ class FeatureGateTest {
             "grandchild.disable"
         )
         assertEquals(disableEvents, events)
+    }
+
+    @Test
+    fun GIVEN_factory_returns_null_WHEN_enable_reload_and_disable_THEN_gate_stays_disabled() {
+        val gate = createGate(flagReader = FakeFeatureFlagReader(isEnabled = true), featureFactory = { null })
+
+        gate.onEnable()
+        assertEquals(ModuleState.Disabled, gate.currentState)
+
+        gate.onReload()
+        assertEquals(ModuleState.Disabled, gate.currentState)
+
+        gate.onDisable()
+        assertEquals(ModuleState.Disabled, gate.currentState)
+    }
+
+    @Test
+    fun GIVEN_factory_returns_null_first_WHEN_enable_then_reload_THEN_feature_enabled_by_reload() {
+        var factoryInvocations = 0
+        val gate = createGate(
+            flagReader = FakeFeatureFlagReader(isEnabled = true),
+            featureFactory = {
+                factoryInvocations++
+                if (factoryInvocations == 1) null else FakeFeature("feature", mutableListOf())
+            }
+        )
+
+        gate.onEnable()
+        assertEquals(ModuleState.Disabled, gate.currentState)
+
+        gate.onReload()
+
+        val feature = requireEnabledFeature(gate)
+        assertEquals(1, feature.enableCount)
     }
 }

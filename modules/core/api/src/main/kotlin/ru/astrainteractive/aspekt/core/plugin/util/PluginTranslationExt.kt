@@ -2,6 +2,8 @@
 
 package ru.astrainteractive.aspekt.core.plugin.util
 
+import net.kyori.adventure.text.Component
+import net.kyori.adventure.text.JoinConfiguration
 import ru.astrainteractive.aspekt.core.plugin.model.PluginTranslation
 import ru.astrainteractive.astralibs.localization.component.LocalizableComponent
 import ru.astrainteractive.astralibs.localization.component.PlaceholderReplacement
@@ -9,6 +11,106 @@ import ru.astrainteractive.astralibs.localization.component.replace
 import ru.astrainteractive.astralibs.localization.component.replaceAll
 import java.text.DecimalFormat
 import kotlin.time.Duration
+
+fun PluginTranslation.Gathering.timeLeft(duration: Duration): LocalizableComponent {
+    val parts = duration.toComponents { days, hours, minutes, seconds, _ ->
+        buildList {
+            if (days > 0) add(timeDays.replace("%count%", days.toString()))
+            if (hours > 0) add(timeHours.replace("%count%", hours.toString()))
+            if (minutes > 0) add(timeMinutes.replace("%count%", minutes.toString()))
+            if (seconds > 0 || isEmpty()) add(timeSeconds.replace("%count%", seconds.toString()))
+        }
+    }
+    return LocalizableComponent { locale ->
+        Component.join(
+            JoinConfiguration.separator(Component.space()),
+            parts.map { part -> part.toComponent(locale) }
+        )
+    }
+}
+
+fun PluginTranslation.Gathering.approaching(name: LocalizableComponent, timeLeft: Duration): LocalizableComponent {
+    return approaching.replaceAll(
+        PlaceholderReplacement("%name%", name),
+        PlaceholderReplacement("%time%", timeLeft(timeLeft))
+    )
+}
+
+fun PluginTranslation.Gathering.started(name: LocalizableComponent, timeLeft: Duration): LocalizableComponent {
+    return started.replaceAll(
+        PlaceholderReplacement("%name%", name),
+        PlaceholderReplacement("%time%", timeLeft(timeLeft))
+    )
+}
+
+fun PluginTranslation.Gathering.ended(name: LocalizableComponent): LocalizableComponent {
+    return ended.replace("%name%", name)
+}
+
+fun PluginTranslation.Gathering.statusRunning(name: LocalizableComponent, timeLeft: Duration): LocalizableComponent {
+    return statusRunning.replaceAll(
+        PlaceholderReplacement("%name%", name),
+        PlaceholderReplacement("%time%", timeLeft(timeLeft))
+    )
+}
+
+fun PluginTranslation.Gathering.statusNext(
+    name: LocalizableComponent,
+    start: String,
+    timeZone: String,
+    timeLeft: Duration
+): LocalizableComponent {
+    return statusNext.replaceAll(
+        PlaceholderReplacement("%name%", name),
+        PlaceholderReplacement.plain("%start%", start),
+        PlaceholderReplacement.plain("%zone%", timeZone),
+        PlaceholderReplacement("%time%", timeLeft(timeLeft))
+    )
+}
+
+fun PluginTranslation.Gathering.startDone(name: LocalizableComponent, timeLeft: Duration): LocalizableComponent {
+    return startDone.replaceAll(
+        PlaceholderReplacement("%name%", name),
+        PlaceholderReplacement("%time%", timeLeft(timeLeft))
+    )
+}
+
+fun PluginTranslation.Gathering.scheduledStartCounted(start: String): LocalizableComponent {
+    return scheduledStartCounted.replace("%start%", start)
+}
+
+fun PluginTranslation.Gathering.replacementPlanned(name: LocalizableComponent, start: String): LocalizableComponent {
+    return replacementPlanned.replaceAll(
+        PlaceholderReplacement("%name%", name),
+        PlaceholderReplacement.plain("%start%", start)
+    )
+}
+
+fun PluginTranslation.Gathering.alreadyRunning(id: String): LocalizableComponent {
+    return alreadyRunning.replace("%id%", id)
+}
+
+fun PluginTranslation.Gathering.notFound(id: String, knownIds: String): LocalizableComponent {
+    return notFound.replaceAll(
+        PlaceholderReplacement.plain("%id%", id),
+        PlaceholderReplacement.plain("%ids%", knownIds)
+    )
+}
+
+fun PluginTranslation.Gathering.overlapped(name: LocalizableComponent, start: String): LocalizableComponent {
+    return overlapped.replaceAll(
+        PlaceholderReplacement("%name%", name),
+        PlaceholderReplacement.plain("%start%", start)
+    )
+}
+
+fun PluginTranslation.Gathering.wrongDuration(duration: String): LocalizableComponent {
+    return wrongDuration.replace("%duration%", duration)
+}
+
+fun PluginTranslation.Gathering.stopDone(id: String): LocalizableComponent {
+    return stopDone.replace("%id%", id)
+}
 
 fun PluginTranslation.PlaytimeReward.rewarded(amount: Number): LocalizableComponent {
     return rewarded.replace(

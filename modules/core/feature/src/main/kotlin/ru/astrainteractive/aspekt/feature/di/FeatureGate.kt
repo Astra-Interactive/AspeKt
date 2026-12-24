@@ -10,7 +10,7 @@ import kotlin.reflect.KClass
 class FeatureGate<T : Any>(
     featureClass: KClass<T>,
     private val flagReader: FeatureFlagReader,
-    private val featureFactory: () -> T,
+    private val featureFactory: () -> T?,
     private val lifecycleSelector: (T) -> Lifecycle,
 ) : Lifecycle,
     Logger by JUtiltLogger("AspeKt-FeatureGate-${featureClass.java.simpleName}") {
@@ -24,10 +24,12 @@ class FeatureGate<T : Any>(
 
     private fun enableNow() {
         runCatching {
-            val feature = featureFactory.invoke()
-            lifecycleSelector.invoke(feature).onEnable()
-            feature
+            featureFactory.invoke()?.also { feature -> lifecycleSelector.invoke(feature).onEnable() }
         }.onSuccess { feature ->
+            if (feature == null) {
+                warn { "Feature '$name' stays disabled: it cannot be created now" }
+                return
+            }
             state = ModuleState.Enabled(feature)
             info { "Feature '$name' enabled" }
         }.onFailure { throwable ->
@@ -88,9 +90,10 @@ class FeatureGate<T : Any>(
                 delegate = flagReader
             ),
             featureFactory = {
-                val parentState = parentFeatureGate.currentState
-                check(parentState is ModuleState.Enabled) { "Feature '${parentFeatureGate.name}' is not enabled" }
-                transform.invoke(parentState.feature)
+                when (val parentState = parentFeatureGate.currentState) {
+                    is ModuleState.Enabled -> transform.invoke(parentState.feature)
+                    ModuleState.Disabled -> null
+                }
             },
             lifecycleSelector = lifecycleSelector
         )
