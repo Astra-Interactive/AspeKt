@@ -60,9 +60,9 @@ internal class MenuGui(
         e.isCancelled = true
     }
 
-    private fun MenuConfiguration.MenuItem.toItemStack(): ItemStack {
+    private fun MenuConfiguration.MenuItem.toItemStackOrNull(): ItemStack? {
         val menuItem = this
-        val material = Material.getMaterial(menuItem.material) ?: error("No material found named ${menuItem.material}")
+        val material = Material.getMaterial(menuItem.material) ?: return null
         return ItemStack(material, menuItem.amount).apply {
             this.lore(menuItem.lore.map(kyoriComponentSerializer::toComponent))
             this.itemMeta = itemMeta.apply {
@@ -142,9 +142,10 @@ internal class MenuGui(
     override fun render() {
         super.render()
         menuModel.items.values.filter(::isMeetVisibilityConditions).forEach { menuItem ->
+            val itemStack = menuItem.toItemStackOrNull() ?: return@forEach
             setInventorySlot(
                 InventorySlot.Builder()
-                    .setItemStack(menuItem.toItemStack())
+                    .setItemStack(itemStack)
                     .setIndex(menuItem.index)
                     .setOnClickListener {
                         val permission = menuItem.permission?.let(::PluginNamedPermission)

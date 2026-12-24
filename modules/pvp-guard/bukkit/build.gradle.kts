@@ -27,4 +27,6 @@ dependencies {
     testImplementation(libs.kotlin.coroutines.test)
     testImplementation(libs.minecraft.paper.api)
     testImplementation(libs.tests.kotlin.test)
+
+    testImplementation(testFixtures(projects.modules.core.bukkit))
 }

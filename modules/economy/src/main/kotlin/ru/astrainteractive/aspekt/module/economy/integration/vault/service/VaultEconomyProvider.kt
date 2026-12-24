@@ -46,10 +46,12 @@ internal class VaultEconomyProvider(
         )
     }
 
-    private fun requireOfflinePlayer(name: String?): OfflinePlayer {
-        name ?: error("The requested name is null")
-        val offlinePlayer = Bukkit.getOfflinePlayer(name)
-        return offlinePlayer
+    private fun findOfflinePlayer(name: String?): OfflinePlayer? {
+        if (name.isNullOrBlank()) {
+            error { "#findOfflinePlayer the requested player name is empty: '$name'" }
+            return null
+        }
+        return Bukkit.getOfflinePlayer(name)
     }
 
     override fun isEnabled(): Boolean = true
@@ -68,7 +70,7 @@ internal class VaultEconomyProvider(
 
     override fun currencyNameSingular(): String = primaryCurrencyModel.name
 
-    override fun hasAccount(playerName: String?): Boolean = hasAccount(requireOfflinePlayer(playerName))
+    override fun hasAccount(playerName: String?): Boolean = hasAccount(findOfflinePlayer(playerName))
 
     override fun hasAccount(player: OfflinePlayer?): Boolean {
         return runIoBlocking {
@@ -78,12 +80,12 @@ internal class VaultEconomyProvider(
     }
 
     override fun hasAccount(playerName: String?, worldName: String?): Boolean {
-        return hasAccount(requireOfflinePlayer(playerName), worldName)
+        return hasAccount(findOfflinePlayer(playerName), worldName)
     }
 
     override fun hasAccount(player: OfflinePlayer?, p1: String?): Boolean = hasAccount(player)
 
-    override fun getBalance(playerName: String?): Double = getBalance(requireOfflinePlayer(playerName))
+    override fun getBalance(playerName: String?): Double = getBalance(findOfflinePlayer(playerName))
 
     override fun getBalance(player: OfflinePlayer?): Double {
         return runIoBlocking {
@@ -96,20 +98,22 @@ internal class VaultEconomyProvider(
     }
 
     override fun getBalance(playerName: String?, world: String?): Double {
-        return getBalance(requireOfflinePlayer(playerName), world)
+        return getBalance(findOfflinePlayer(playerName), world)
     }
 
     override fun getBalance(player: OfflinePlayer?, p1: String?): Double = getBalance(player)
 
     override fun has(playerName: String?, amount: Double): Boolean {
-        return has(requireOfflinePlayer(playerName), amount)
+        val player = findOfflinePlayer(playerName) ?: return false
+        return has(player, amount)
     }
 
     override fun has(p0: OfflinePlayer?, amount: Double): Boolean = getBalance(p0) >= amount
 
     override fun has(playerName: String?, worldName: String?, amount: Double): Boolean {
+        val player = findOfflinePlayer(playerName) ?: return false
         return has(
-            requireOfflinePlayer(playerName),
+            player,
             worldName,
             amount
         )
@@ -121,7 +125,7 @@ internal class VaultEconomyProvider(
 
     override fun withdrawPlayer(playerName: String?, amount: Double): EconomyResponse {
         return withdrawPlayer(
-            requireOfflinePlayer(playerName),
+            findOfflinePlayer(playerName),
             amount
         )
     }
@@ -168,7 +172,7 @@ internal class VaultEconomyProvider(
 
     override fun withdrawPlayer(playerName: String?, worldName: String?, amount: Double): EconomyResponse {
         return withdrawPlayer(
-            requireOfflinePlayer(playerName),
+            findOfflinePlayer(playerName),
             worldName,
             amount
         )
@@ -178,7 +182,7 @@ internal class VaultEconomyProvider(
 
     override fun depositPlayer(playerName: String?, amount: Double): EconomyResponse {
         return depositPlayer(
-            requireOfflinePlayer(playerName),
+            findOfflinePlayer(playerName),
             amount
         )
     }
@@ -217,7 +221,7 @@ internal class VaultEconomyProvider(
 
     override fun depositPlayer(playerName: String?, worldName: String?, amount: Double): EconomyResponse {
         return depositPlayer(
-            requireOfflinePlayer(playerName),
+            findOfflinePlayer(playerName),
             worldName,
             amount
         )
@@ -254,7 +258,7 @@ internal class VaultEconomyProvider(
     override fun getBanks(): MutableList<String> = mutableListOf()
 
     override fun createPlayerAccount(playerName: String?): Boolean {
-        return createPlayerAccount(requireOfflinePlayer(playerName))
+        return createPlayerAccount(findOfflinePlayer(playerName))
     }
 
     override fun createPlayerAccount(player: OfflinePlayer?): Boolean {
@@ -264,7 +268,7 @@ internal class VaultEconomyProvider(
     }
 
     override fun createPlayerAccount(playerName: String?, worldName: String?): Boolean {
-        return createPlayerAccount(requireOfflinePlayer(playerName), worldName)
+        return createPlayerAccount(findOfflinePlayer(playerName), worldName)
     }
 
     override fun createPlayerAccount(player: OfflinePlayer?, worldName: String?): Boolean {

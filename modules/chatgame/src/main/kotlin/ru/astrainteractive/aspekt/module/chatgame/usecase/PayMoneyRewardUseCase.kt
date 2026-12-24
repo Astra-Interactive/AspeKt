@@ -22,6 +22,10 @@ internal class PayMoneyRewardUseCase(
     }
 
     suspend operator fun invoke(playerUuid: UUID, reward: Reward.Money): Int? {
+        if (reward.minAmount.isNaN() || reward.maxAmount.isNaN()) {
+            error { "#pay ${reward.minAmount}..${reward.maxAmount} is not an amount, $playerUuid is not paid" }
+            return null
+        }
         val currencyName = reward.currencyId ?: "default"
         val economy = findEconomy(reward.currencyId) ?: run {
             error { "#pay no economy serves the $currencyName currency, the reward of $playerUuid is not paid" }

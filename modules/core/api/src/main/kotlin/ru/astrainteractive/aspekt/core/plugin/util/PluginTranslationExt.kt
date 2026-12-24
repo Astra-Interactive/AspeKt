@@ -269,3 +269,30 @@ fun PluginTranslation.Swear.enabledFor(name: String): LocalizableComponent {
 fun PluginTranslation.Swear.disabledFor(name: String): LocalizableComponent {
     return disabledFor.replace("{player}", name)
 }
+
+fun PluginTranslation.Duel.queued(position: Int): LocalizableComponent {
+    return queued.replace("%position%", position.toString())
+}
+
+fun PluginTranslation.Duel.countdown(opponent: String, seconds: Int): LocalizableComponent {
+    return countdown.replaceAll(
+        PlaceholderReplacement.plain("%player%", opponent),
+        PlaceholderReplacement.plain("%seconds%", seconds.toString())
+    )
+}
+
+fun PluginTranslation.Duel.victory(opponent: String): LocalizableComponent {
+    return victory.replace("%player%", opponent)
+}
+
+fun PluginTranslation.Duel.defeat(opponent: String): LocalizableComponent {
+    return defeat.replace("%player%", opponent)
+}
+
+fun PluginTranslation.Duel.pointSaved(point: String): LocalizableComponent {
+    return pointSaved.replace("%point%", point)
+}
+
+fun PluginTranslation.Duel.arenaTooLow(minHeight: Int): LocalizableComponent {
+    return arenaTooLow.replace("%blocks%", minHeight.toString())
+}

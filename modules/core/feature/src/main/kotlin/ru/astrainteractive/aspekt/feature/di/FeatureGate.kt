@@ -63,7 +63,11 @@ class FeatureGate<T : Any>(
         sync()
         val current = state
         if (wasEnabled && current is ModuleState.Enabled) {
-            lifecycleSelector.invoke(current.feature).onReload()
+            runCatching { lifecycleSelector.invoke(current.feature).onReload() }
+                .onFailure { t ->
+                    error(t) { "Could not reload feature '$name', it stays disabled until the next reload" }
+                    disableNow()
+                }
         }
     }
 

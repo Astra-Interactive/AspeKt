@@ -37,9 +37,10 @@ These plugins are **optional** on Paper. AspeKt integrates with them when presen
 | Plugin           | Integration                                                                                                                             |
 |------------------|-----------------------------------------------------------------------------------------------------------------------------------------|
 | **Vault**        | All money features (MoneyDrop, ChatGame, MoneyAdvancements, PlaytimeReward, menu prices) pay through the server's default Vault economy |
-| **EssentialsX**  | Economy fallback when no Vault economy is registered; powers `/rtpbypass`                                                               |
+| **EssentialsX**  | Economy fallback when no Vault economy is registered; powers `/rtpbypass`; its god mode keeps a player out of a Duel                    |
 | **packetevents** | Required for the AntiSwear packet-level chat filter — without it no filtering happens                                                   |
 | **LuckPerms**    | On Forge/NeoForge, required for permission checks on non-op players (fallback: op level 4). On Paper required for the NewBee permissions; for everything else any permission plugin works |
+| **PlaceholderAPI** | Placeholder `%aspektduel_wins%` of the Duel module                                                                                    |
 
 > Money features require an economy provider (a Vault-compatible economy or EssentialsX) to actually pay players. A built-in multi-currency economy module (`/ekon`) exists in the codebase but is not enabled in current builds.
 
@@ -293,6 +294,95 @@ protection: # true = cancel this kind of harm between players
 - With `wind_charge: false` a player whose damage is cancelled is not pushed either. The push comes through only when the player was hurt less than half a second before and the TNT, TNT minecart or crystal was set off by a player who is online.
 - Harm without a known culprit is not cancelled: fire on a block, falling sand, lava from a bucket, the push of a mace with Wind Burst, TNT and TNT minecarts lit by redstone or a dispenser, TNT lit by fire, also when a player placed that fire.
 - The player who lit TNT, a TNT minecart or a creeper is remembered until it is gone, also after leaving. The same player answers for TNT set off by that explosion, by an end crystal, a bed or a respawn anchor. A server restart, and switching the module off and on, forget all of this; then only TNT and creepers lit directly by a player who is online still have a culprit.
+
+---
+
+### 🤺 Duel
+
+> **Platform:** Paper
+
+One-on-one fights in one arena. Two players from the queue are moved into the arena, and after the countdown they fight until one of them would die. Nobody loses items or experience, and both return to the place they came from; a player who quits returns at the exit.
+
+| Command                                      | Permission        | Description                                                            |
+|----------------------------------------------|-------------------|------------------------------------------------------------------------|
+| `/duel join`                                 | —                 | Join the queue                                                         |
+| `/duel leave`                                | —                 | Leave the queue, or give up the fight                                  |
+| `/duel set <pos1\|pos2\|start1\|start2\|exit>` | `aspekt.duel.set` | Save your position, with the head rotation, as this point of the arena |
+
+**Placeholder** (requires PlaceholderAPI): `%aspektduel_wins%` — the number of won duels, `0` for a player without wins.
+
+**Config** (`duel.yml`) — the module **ships disabled**; set `is_enabled: true` to start:
+
+```yaml
+is_enabled: false
+arena: # Written by /duel set
+  pos1: null            # Two opposite corners. The arena is at least bounds.min_height blocks high
+  pos2: null
+  start1: null          # Inside the arena
+  start2: null
+  exit: null            # Outside the arena
+countdown:
+  duration_seconds: 5   # 0..60
+  can_move: false
+  can_use_items: false  # With true a potion thrown in the countdown works on the thrower only
+  quit_outcome: DEFEAT  # DEFEAT | NO_RESULT: what leaving during the countdown means
+time_limit:
+  duration_seconds: 300 # 1..3600
+  outcome: DRAW         # DRAW | HEALTHIER_WINS: what happens when the time is up
+start:
+  restore_health: true  # Both start with full health
+  restore_food: true
+  remove_effects: true  # Take all effects off before the fight. With any value both get the effects from before the fight after it, with the same time left
+finish:
+  restore_loser_health: true
+items:
+  spend_durability: false
+  can_drop: false
+  can_pick_up: false    # Items and arrows lying in the arena, own shot arrows too. An item a fighter dropped and a trident they threw are always for that fighter only
+  can_throw_trident_without_loyalty: false
+bounds:
+  behaviour: WALL       # WALL | DEFEAT: whether the border stops a fighter or leaving means defeat
+  min_height: 3         # 2 or more: the least height of the arena in blocks
+teleports: # Only inside the arena; an outward throw is spent for nothing
+  can_use_ender_pearl: true
+  can_use_chorus_fruit: true
+damage:
+  passing_causes:       # Damage with no player and no mob behind it that hurts a fighter
+    - POISON
+    - WITHER
+    - FIRE_TICK
+    - MAGIC
+commands:
+  allowed:              # Commands allowed in a fight; "duel leave" always works
+    - "duel leave"
+```
+
+`damage.passing_causes` also accepts `FIRE`, `LAVA`, `HOT_FLOOR`, `CAMPFIRE`, `FALL`, `FLY_INTO_WALL`, `DROWNING`, `FREEZE`, `STARVATION`, `CONTACT`, `SUFFOCATION`, `BLOCK_EXPLOSION` and `LIGHTNING`.
+
+**Mechanics:**
+
+- Only `is_enabled` is written on first run; the other keys appear in the file once the module is enabled. After that the plugin writes `duel.yml` only on `/duel set`, which rewrites the whole file: comments are lost and missing keys get their defaults. If the file cannot be written, the point is not saved and the command says so. A file that already holds a comment or another key is not filled in; the missing keys use their defaults.
+- There is one fight at a time, the others wait in order. A player with god mode, with flight, in another game mode than survival, dead or asleep is not admitted; this is checked on `/duel join` and again before the fight.
+- A fighter is hurt only by the opponent, by themselves and by `damage.passing_causes`. Hits, potions, fire, pushes and fishing rods of anybody else have no effect.
+- The lethal hit is cancelled and ends the fight, so a totem is not spent. A fighter who dies anyway, for example by a command of another plugin, keeps the items and the experience.
+- Leaving the server, a kick and `/duel leave` are a defeat. Fighters cannot use other commands, open containers, place or break blocks, and every teleport by a command or by another plugin is cancelled: to take a player out of a fight, kick them.
+- The game mode of a fighter cannot be changed until the fight is over, and flight switched on in the fight is taken away.
+- Changed points and settings apply from the next fight.
+- `/aesreload` with a broken `duel.yml` or `duel_wins.yml`, switching the module off and stopping the server close the fight without a result and take both players out. The reason is in the log: a wrong value is named with its key, duels stay closed until it is corrected, and the file is not changed.
+- After a crash the players keep their items, get their effects back and appear at the exit when they join. This needs the module to be enabled. A player who has left the arena by then, for example while the module was off, stays where they are and keeps the present effects; the effects from before the fight are added to them. With `remove_effects: false` nothing is added, because nothing was removed.
+- If the saved data of an unfinished duel cannot be read, it is kept, the reason is in the log on every join, and the player is not admitted to duels.
+- A player who joins the server inside the arena is moved to the exit.
+- A player who was falling or gliding when the fight started returns to the exit.
+- An ender pearl thrown in a fight disappears when the fight ends, so it cannot take anybody back into the arena. It is not given back.
+- Wins are stored in `duel_wins.yml`. A win counts at once and is written in the background; switching the module off and stopping the server wait for the write. If a write fails, the reason is in the log, the count stays in memory and is written again on the next win, on `/aesreload` and when the module or the server stops. A hand edit of the file needs `/aesreload`; while a write is failing, the count in memory replaces it.
+
+**Server setup:**
+
+- Claims: every chunk of the arena needs `ALLOW_RECEIVE_DAMAGE: true` and `ALLOW_INTERACT: true`. Without the second one a potion, a bow or a shield does not work while the player looks at a near block.
+- HuskTowns: `allow_friendly_fire: true`, or residents of one town cannot fight; `wars.enabled: false`; `pvp: true` for the wilderness in `rules.yml`. Keep the arena out of towns.
+- No global PvP ban, such as `pvp=false`, and no scoreboard teams without friendly fire: they block the damage before any plugin sees it.
+- **PvpGuard** is a separate switch. With it enabled only the two fighters can hurt each other; switching duels off leaves PvP closed.
+- A leaderboard, for example of ajLeaderboards, can use the placeholder: `/ajlb add aspektduel_wins`.
 
 ---
 

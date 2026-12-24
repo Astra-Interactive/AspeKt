@@ -14,6 +14,7 @@ import org.bukkit.event.entity.EntityRemoveEvent
 import org.bukkit.event.entity.ProjectileHitEvent
 import org.bukkit.event.vehicle.VehicleDestroyEvent
 import org.bukkit.plugin.Plugin
+import ru.astrainteractive.aspekt.core.listener.FlowEventListener
 import ru.astrainteractive.aspekt.module.pvpguard.api.model.PlayerId
 import ru.astrainteractive.aspekt.module.pvpguard.bukkit.api.CrystalHitCache
 import ru.astrainteractive.aspekt.module.pvpguard.bukkit.api.IgniterCache
@@ -34,7 +35,11 @@ internal class IgniterListener(
     private val crystalHitCache: CrystalHitCache,
     mainScope: CoroutineScope,
     plugin: Plugin
-) : FlowEventListener(mainScope, plugin) {
+) : FlowEventListener(
+    mainScope = mainScope,
+    plugin = plugin,
+    loggerName = "AspeKt-PvpGuard"
+) {
 
     private fun findCulprit(origin: HarmOrigin?): PlayerId? {
         if (origin == null) return null

@@ -48,6 +48,7 @@ dependencies {
     shadow(projects.modules.core.api)
     shadow(projects.modules.core.feature)
     shadow(projects.modules.core.bukkit)
+    shadow(projects.modules.duel)
     shadow(projects.modules.economy)
     shadow(projects.modules.gathering)
     shadow(projects.modules.inventorysort)
