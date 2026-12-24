@@ -14,7 +14,8 @@ import java.io.File
 class FileFeatureFlagReader(
     private val yamlFormat: StringFormat,
     private val file: File,
-) : FeatureFlagReader, Logger by JUtiltLogger("AspeKt-FileFeatureFlagReader") {
+) : FeatureFlagReader,
+    Logger by JUtiltLogger("AspeKt-FileFeatureFlagReader") {
     private fun writeDefault() {
         runCatching { yamlFormat.writeIntoFile(FeatureFlag.DISABLED, file) }
             .onFailure { t -> error(t) { "#read could not write the default ${file.path}, its feature is disabled" } }

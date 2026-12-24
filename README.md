@@ -261,6 +261,41 @@ is_join_message_enabled: true  # Tell a new player about it in chat on every joi
 
 ---
 
+### ⚔️ PvpGuard
+
+> **Platform:** Paper
+
+Cancels the harm players do to each other in every world. Harm by mobs, by the world and by the player's own arrows, potions or explosions stays as it is.
+
+**Config** (`pvp_guard.yml`) — the module **ships disabled**; set `is_enabled: true` to start:
+
+```yaml
+is_enabled: false
+protection: # true = cancel this kind of harm between players
+  melee: true           # Hits, sweeping edge, thorns, and the push and dismount of a spear
+  projectile: true      # Arrows, tridents, snowballs, eggs, fireworks, fireballs
+  potion: true          # Splash and lingering potions with at least one harmful effect
+  pet: true             # Bites of tamed animals, also while their owner is offline
+  explosion: true       # Damage of TNT, TNT minecarts, end crystals and creepers set off by a player, also after the player left
+  fire: true            # Being set on fire by Fire Aspect, Flame or a player's lightning
+  lightning: true       # Lightning called by a player's trident
+  fishing_rod: true     # Being pulled by a fishing rod, also in a boat or on a horse
+  wind_charge: true     # Damage of a wind charge and the push of every explosion
+  bed_and_anchor: true  # Explosion of a bed or a respawn anchor clicked by a player
+  mace_smash: true      # Push of players around the target of a mace smash
+```
+
+**Mechanics:**
+
+- Only `is_enabled` is written on first run; the other keys appear in the file once the module is enabled.
+- A value that cannot be read is reported in the log. While the file has one, every kind of harm in `protection` is cancelled; a broken `is_enabled` or a broken file leaves the module **disabled**, so PvP is open.
+- `wind_charge` cancels the push of a wind charge, TNT, a TNT minecart, an end crystal, a creeper, a bed and a respawn anchor set off by another player: with `explosion: false` or `bed_and_anchor: false` they hurt players but do not push them.
+- With `wind_charge: false` a player whose damage is cancelled is not pushed either. The push comes through only when the player was hurt less than half a second before and the TNT, TNT minecart or crystal was set off by a player who is online.
+- Harm without a known culprit is not cancelled: fire on a block, falling sand, lava from a bucket, the push of a mace with Wind Burst, TNT and TNT minecarts lit by redstone or a dispenser, TNT lit by fire, also when a player placed that fire.
+- The player who lit TNT, a TNT minecart or a creeper is remembered until it is gone, also after leaving. The same player answers for TNT set off by that explosion, by an end crystal, a bed or a respawn anchor. A server restart, and switching the module off and on, forget all of this; then only TNT and creepers lit directly by a player who is online still have a culprit.
+
+---
+
 ### ⛓️ Jail
 
 > **Platform:** Paper
