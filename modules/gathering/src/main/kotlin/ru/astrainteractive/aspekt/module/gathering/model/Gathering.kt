@@ -23,5 +23,6 @@ internal data class Gathering(
 
     companion object {
         val ALLOWED_DURATION = 1.seconds..7.days.minus(1.seconds)
+        val DURATION_PATTERN = Regex("(\\d{1,6}[wdhms])+")
     }
 }

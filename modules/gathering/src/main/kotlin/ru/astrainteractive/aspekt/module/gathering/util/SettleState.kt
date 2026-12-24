@@ -1,18 +1,15 @@
 package ru.astrainteractive.aspekt.module.gathering.util
 
 import ru.astrainteractive.aspekt.module.gathering.model.GatheringNotice
+import ru.astrainteractive.aspekt.module.gathering.model.GatheringSchedule
 import ru.astrainteractive.aspekt.module.gathering.model.GatheringSettings
 import ru.astrainteractive.aspekt.module.gathering.model.GatheringState
 import ru.astrainteractive.aspekt.module.gathering.model.GatheringStep
-import kotlin.time.Duration.Companion.days
-import kotlin.time.Duration.Companion.minutes
+import ru.astrainteractive.aspekt.module.gathering.model.RunningGathering
 import kotlin.time.Instant
 
-private val WEEK = 7.days
-private val ALLOWED_CLOCK_CORRECTION = 5.minutes
-
 private fun GatheringState.ignoreImpossibleFinished(now: Instant): GatheringStep {
-    val ignored = finished.filterValues { finishedStart -> finishedStart - now >= WEEK }
+    val ignored = finished.filterValues { finishedStart -> finishedStart - now >= GatheringSchedule.PERIOD }
     return GatheringStep(
         state = copy(finished = finished - ignored.keys),
         notices = ignored.map { entry -> GatheringNotice.FinishedStartIgnored(entry.key, entry.value) }
@@ -20,7 +17,8 @@ private fun GatheringState.ignoreImpossibleFinished(now: Instant): GatheringStep
 }
 
 private fun GatheringState.endImpossibleRunning(now: Instant): GatheringStep {
-    val impossible = running?.takeIf { gathering -> gathering.startedAt - now > ALLOWED_CLOCK_CORRECTION }
+    val impossible = running
+        ?.takeIf { gathering -> gathering.startedAt - now > RunningGathering.ALLOWED_CLOCK_CORRECTION }
         ?: return GatheringStep(state = this, notices = emptyList())
     val possibleFinished = finished.filterNot { entry -> entry.key == impossible.id && entry.value > now }
     return GatheringStep(

@@ -5,6 +5,7 @@ import kotlinx.serialization.Serializable
 import ru.astrainteractive.klibs.mikro.extensions.serialization.DurationSerializer
 import ru.astrainteractive.klibs.mikro.extensions.serialization.KInstantSerializer
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 @Serializable
@@ -24,4 +25,8 @@ internal data class RunningGathering(
     val isDurationOverridden: Boolean,
     @SerialName("is_scheduled")
     val isScheduled: Boolean
-)
+) {
+    companion object {
+        val ALLOWED_CLOCK_CORRECTION = 5.minutes
+    }
+}
