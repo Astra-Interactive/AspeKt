@@ -3,6 +3,7 @@ plugins {
     id("org.jetbrains.kotlin.plugin.serialization")
     alias(libs.plugins.klibs.rules.gradle.linter)
     id("ru.astrainteractive.gradleplugin.java.version")
+    `java-test-fixtures`
 }
 
 linter {
@@ -26,4 +27,10 @@ dependencies {
     implementation(libs.minecraft.astralibs.menu.bukkit)
 
     implementation(projects.modules.core.api)
+
+    testFixturesImplementation(libs.minecraft.paper.api)
+
+    testImplementation(libs.kotlin.coroutines.test)
+    testImplementation(libs.minecraft.paper.api)
+    testImplementation(libs.tests.kotlin.test)
 }

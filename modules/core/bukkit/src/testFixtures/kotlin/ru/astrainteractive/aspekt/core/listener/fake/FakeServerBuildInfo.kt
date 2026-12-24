@@ -1,4 +1,4 @@
-package ru.astrainteractive.aspekt.module.pvpguard.bukkit.event.fake
+package ru.astrainteractive.aspekt.core.listener.fake
 
 import io.papermc.paper.ServerBuildInfo
 import net.kyori.adventure.key.Key
@@ -7,7 +7,7 @@ import java.util.OptionalInt
 import kotlin.time.Instant
 import kotlin.time.toJavaInstant
 
-internal class FakeServerBuildInfo : ServerBuildInfo {
+class FakeServerBuildInfo : ServerBuildInfo {
     override fun brandId(): Key = BRAND_ID
 
     override fun isBrandCompatible(brandId: Key): Boolean = brandId == BRAND_ID

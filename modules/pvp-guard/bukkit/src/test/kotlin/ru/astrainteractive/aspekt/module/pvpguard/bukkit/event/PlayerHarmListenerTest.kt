@@ -17,8 +17,8 @@ import org.bukkit.event.HandlerList
 import org.bukkit.event.entity.EntityCombustByEntityEvent
 import org.bukkit.plugin.Plugin
 import org.bukkit.util.Vector
+import ru.astrainteractive.aspekt.core.listener.fake.FakeServer
 import ru.astrainteractive.aspekt.module.pvpguard.api.di.PvpGuardModule
-import ru.astrainteractive.aspekt.module.pvpguard.bukkit.event.fake.FakeServer
 import ru.astrainteractive.aspekt.module.pvpguard.bukkit.memory.InMemoryCrystalHitCache
 import ru.astrainteractive.aspekt.module.pvpguard.bukkit.memory.InMemoryIgniterCache
 import ru.astrainteractive.aspekt.module.pvpguard.bukkit.memory.InMemoryRespawnBlockUseCache

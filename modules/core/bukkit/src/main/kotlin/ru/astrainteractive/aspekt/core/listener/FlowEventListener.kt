@@ -1,4 +1,4 @@
-package ru.astrainteractive.aspekt.module.pvpguard.bukkit.event
+package ru.astrainteractive.aspekt.core.listener
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -18,10 +18,11 @@ import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
 import ru.astrainteractive.klibs.mikro.core.logging.Logger
 import kotlin.reflect.KClass
 
-internal abstract class FlowEventListener(
+abstract class FlowEventListener(
     mainScope: CoroutineScope,
-    private val plugin: Plugin
-) : Logger by JUtiltLogger("AspeKt-PvpGuard") {
+    private val plugin: Plugin,
+    loggerName: String
+) : Logger by JUtiltLogger(loggerName) {
     private val listenerScope = mainScope.coroutineContext.job
         .let(::SupervisorJob)
         .let(mainScope.coroutineContext::plus)
@@ -45,7 +46,7 @@ internal abstract class FlowEventListener(
             .filterIsInstance(eventClass)
             .onEach { event ->
                 runCatching { handle.invoke(event) }
-                    .onFailure { t -> error(t) { "Players may be unprotected: ${event.eventName} is not handled" } }
+                    .onFailure { t -> error(t) { "Protection may be missing: ${event.eventName} is not handled" } }
             }
         listenerScope.launch(start = CoroutineStart.UNDISPATCHED) { handledEvents.collect() }
     }
