@@ -12,6 +12,7 @@ enum class PluginPermission(override val value: String) : Permission {
     JAIL_DELETE("aspekt.jail.delete"),
     JAIL_INMATE("aspekt.jail.inmate"),
     JAIL_FREE("aspekt.jail.free"),
+    DUEL_SET("aspekt.duel.set"),
     ENTITIES("aspekt.entities"),
     ADMIN_CLAIM("aspekt.admin_claim"),
     FORCE_PLAYER_SWEAR("aspekt.set_swear.admin"),

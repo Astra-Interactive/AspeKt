@@ -19,6 +19,7 @@ import ru.astrainteractive.aspekt.module.broadcast.di.AutoBroadcastModule
 import ru.astrainteractive.aspekt.module.chatgame.di.ChatGameModule
 import ru.astrainteractive.aspekt.module.claims.api.di.ClaimModule
 import ru.astrainteractive.aspekt.module.claims.bukkit.di.BukkitClaimModule
+import ru.astrainteractive.aspekt.module.duel.di.DuelModule
 import ru.astrainteractive.aspekt.module.jail.di.JailModule
 import ru.astrainteractive.aspekt.module.menu.di.MenuModule
 import ru.astrainteractive.aspekt.module.moneyadvancement.di.MoneyAdvancementModule
@@ -243,6 +244,21 @@ internal class RootModule(plugin: LifecyclePlugin) {
         },
         lifecycleSelector = BukkitPvpGuardModule::lifecycle
     )
+    private val duelModuleGate = FeatureGate(
+        featureClass = DuelModule::class,
+        flagReader = FileFeatureFlagReader(
+            yamlFormat = coreModule.yamlFormat,
+            file = DuelModule.resolveConfigurationFile(coreModule.dataFolder)
+        ),
+        featureFactory = {
+            DuelModule(
+                coreModule = coreModule,
+                bukkitCoreModule = bukkitCoreModule,
+                pvpGuardModule = pvpGuardModule
+            )
+        },
+        lifecycleSelector = DuelModule::lifecycle
+    )
 
     private val bukkitCommandsModule by lazy {
         BukkitCommandsModule(
@@ -281,7 +297,8 @@ internal class RootModule(plugin: LifecyclePlugin) {
             jailModuleGate,
             invisibleItemFrameModuleGate,
             setHomeModuleGate,
-            pvpGuardModuleGate
+            pvpGuardModuleGate,
+            duelModuleGate
         )
 
     val lifecycle = Lifecycle.Lambda(
