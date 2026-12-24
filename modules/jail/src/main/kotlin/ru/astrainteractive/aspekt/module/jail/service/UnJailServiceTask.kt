@@ -28,7 +28,7 @@ internal class UnJailServiceTask(
         freeInmateUseCase.invoke(inmate)
             .onFailure { throwable -> error(throwable) { "#free could not free ${inmate.uuid}" } }
         jailCache.cache(inmate.uuid)
-        inmate.offlinePlayer.sendMessage(translation.jails.released)
+        inmate.offlinePlayer?.sendMessage(translation.jails.released)
     }
 
     override suspend fun execute() {

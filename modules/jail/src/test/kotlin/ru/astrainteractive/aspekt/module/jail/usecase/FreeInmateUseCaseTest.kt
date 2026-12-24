@@ -28,9 +28,12 @@ class FreeInmateUseCaseTest {
     )
     private val player = FakeOnlineKPlayer(uuid = JailTestData.inmateUuid, name = "Prisoner")
 
-    private fun useCase(onlinePlayers: List<FakeOnlineKPlayer>): FreeInmateUseCase {
+    private fun useCase(
+        onlinePlayers: List<FakeOnlineKPlayer>,
+        jailRepository: FakeJailRepository = repository
+    ): FreeInmateUseCase {
         return FreeInmateUseCase(
-            jailRepository = repository,
+            jailRepository = jailRepository,
             platformServer = FakePlatformServer(onlinePlayers),
             dispatchers = DefaultKotlinDispatchers
         )
@@ -89,5 +92,35 @@ class FreeInmateUseCaseTest {
             assertEquals(listOf(JailTestData.inmate), repository.currentInmates)
             assertTrue(player.teleports.isEmpty())
         }
+    }
+
+    @Test
+    fun GIVEN_non_uuid_inmate_WHEN_freed_THEN_inmate_removed_without_teleport(): TestResult {
+        return runTest {
+            val inmate = JailTestData.inmate.copy(uuid = NOT_A_UUID)
+            val nonUuidRepository = FakeJailRepository(jails = listOf(JailTestData.jail), inmates = listOf(inmate))
+
+            val result = useCase(onlinePlayers = listOf(player), jailRepository = nonUuidRepository).invoke(inmate)
+
+            assertTrue(result.isSuccess)
+            assertTrue(nonUuidRepository.currentInmates.isEmpty())
+            assertTrue(player.teleports.isEmpty())
+        }
+    }
+
+    @Test
+    fun GIVEN_teleport_fails_WHEN_freed_THEN_returns_success_and_inmate_removed(): TestResult {
+        return runTest {
+            player.isTeleportFailing = true
+
+            val result = useCase(onlinePlayers = listOf(player)).invoke(JailTestData.inmate)
+
+            assertTrue(result.isSuccess)
+            assertTrue(repository.currentInmates.isEmpty())
+        }
+    }
+
+    private companion object {
+        const val NOT_A_UUID = "not-a-uuid"
     }
 }

@@ -93,4 +93,35 @@ class TeleportInmateToJailUseCaseTest {
             assertTrue(player.teleports.isEmpty())
         }
     }
+
+    @Test
+    fun GIVEN_non_uuid_inmate_WHEN_teleported_to_jail_THEN_no_exception_and_no_teleport(): TestResult {
+        return runTest {
+            val inmate = JailTestData.inmate.copy(uuid = NOT_A_UUID)
+            val repository = FakeJailRepository(jails = listOf(JailTestData.jail), inmates = listOf(inmate))
+
+            useCase(repository, onlinePlayers = listOf(player)).invoke(inmate)
+
+            assertTrue(player.teleports.isEmpty())
+        }
+    }
+
+    @Test
+    fun GIVEN_teleport_fails_WHEN_teleported_to_jail_THEN_no_exception_and_no_teleport(): TestResult {
+        return runTest {
+            player.isTeleportFailing = true
+            val repository = FakeJailRepository(
+                jails = listOf(JailTestData.jail),
+                inmates = listOf(JailTestData.inmate)
+            )
+
+            useCase(repository, onlinePlayers = listOf(player)).invoke(JailTestData.inmate)
+
+            assertTrue(player.teleports.isEmpty())
+        }
+    }
+
+    private companion object {
+        const val NOT_A_UUID = "not-a-uuid"
+    }
 }

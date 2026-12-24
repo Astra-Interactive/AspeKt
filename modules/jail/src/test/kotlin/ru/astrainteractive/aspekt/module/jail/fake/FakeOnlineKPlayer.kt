@@ -19,6 +19,7 @@ internal class FakeOnlineKPlayer(
     override val locale: Locale = Locale.ROOT
 
     val teleports = mutableListOf<KLocation>()
+    var isTeleportFailing = false
 
     private fun notUsed(): Nothing = error("The tests do not call this")
 
@@ -29,6 +30,7 @@ internal class FakeOnlineKPlayer(
     override fun getLocation(): KLocation = notUsed()
 
     override fun teleport(kLocation: KLocation) {
+        if (isTeleportFailing) error("Teleport failed")
         teleports += kLocation
     }
 

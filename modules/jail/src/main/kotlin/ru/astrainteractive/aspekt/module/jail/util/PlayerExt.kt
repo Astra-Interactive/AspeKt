@@ -8,10 +8,9 @@ import org.bukkit.entity.Player
 import ru.astrainteractive.aspekt.module.jail.model.JailInmate
 import ru.astrainteractive.astralibs.localization.component.LocalizableComponent
 import ru.astrainteractive.astralibs.server.util.asKAudience
-import java.util.UUID
 
-internal val JailInmate.offlinePlayer: OfflinePlayer
-    get() = Bukkit.getOfflinePlayer(UUID.fromString(uuid))
+internal val JailInmate.offlinePlayer: OfflinePlayer?
+    get() = playerUuid?.let(Bukkit::getOfflinePlayer)
 
 internal fun OfflinePlayer.sendMessage(message: LocalizableComponent) {
     Bukkit.getPlayer(uniqueId)?.asKAudience()?.sendMessage(message)
