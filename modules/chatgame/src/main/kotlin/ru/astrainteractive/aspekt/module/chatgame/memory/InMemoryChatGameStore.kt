@@ -28,7 +28,10 @@ internal class InMemoryChatGameStore(
             error { "#startNextGame could not start chat game" }
             return
         }
-        val game = riddleGenerator.generate(nextGame)
+        val game = riddleGenerator.generate(nextGame) ?: run {
+            error { "#startNextGame could not start ${nextGame::class.simpleName}: the config gives it no words" }
+            return
+        }
         _state.value = ChatGameStore.State.Started(game)
     }
 

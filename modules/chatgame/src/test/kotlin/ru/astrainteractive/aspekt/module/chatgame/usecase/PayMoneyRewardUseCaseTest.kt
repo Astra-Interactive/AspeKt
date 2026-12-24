@@ -101,4 +101,17 @@ class PayMoneyRewardUseCaseTest {
             assertEquals(emptyMap(), refusingEconomy.deposits)
         }
     }
+
+    @Test
+    fun GIVEN_reward_amount_that_is_not_a_number_WHEN_paid_THEN_nothing_is_paid(): TestResult {
+        return runTest {
+            val defaultEconomy = FakeEconomyFacade(acceptsDeposits = true)
+            val nanMinReward = Reward.Money(minAmount = Double.NaN, maxAmount = 5.0)
+            val nanMaxReward = Reward.Money(minAmount = 1.0, maxAmount = Double.NaN)
+
+            assertNull(payer(defaultEconomy).invoke(winnerUuid, nanMinReward))
+            assertNull(payer(defaultEconomy).invoke(winnerUuid, nanMaxReward))
+            assertEquals(emptyMap(), defaultEconomy.deposits)
+        }
+    }
 }

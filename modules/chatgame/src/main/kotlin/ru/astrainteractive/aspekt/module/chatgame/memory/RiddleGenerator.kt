@@ -30,7 +30,7 @@ internal class RiddleGenerator(
     )
 
     @Suppress("LongMethod", "CyclomaticComplexMethod", "MagicNumber")
-    fun generate(instance: ChatGame): ChatGameData {
+    fun generate(instance: ChatGame): ChatGameData? {
         return when (instance) {
             is ChatGame.EquationEasy -> {
                 val first = Random.nextInt(0, 99)
