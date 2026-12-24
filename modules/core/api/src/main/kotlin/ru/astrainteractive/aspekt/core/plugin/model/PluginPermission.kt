@@ -17,6 +17,7 @@ enum class PluginPermission(override val value: String) : Permission {
     FORCE_PLAYER_SWEAR("aspekt.set_swear.admin"),
     SET_BALANCE("aspekt.economy.set"),
     RTP_BYPASS("aspekt.rtpbypass"),
+    GATHERING_MANAGE("aspekt.gathering.manage"),
 
     SET_HOME("aspekt.sethome"),
     DEL_HOME("aspekt.delhome"),

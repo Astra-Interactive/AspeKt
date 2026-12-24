@@ -19,6 +19,7 @@ import ru.astrainteractive.aspekt.module.broadcast.di.AutoBroadcastModule
 import ru.astrainteractive.aspekt.module.chatgame.di.ChatGameModule
 import ru.astrainteractive.aspekt.module.claims.api.di.ClaimModule
 import ru.astrainteractive.aspekt.module.claims.bukkit.di.BukkitClaimModule
+import ru.astrainteractive.aspekt.module.gathering.di.GatheringModule
 import ru.astrainteractive.aspekt.module.jail.di.JailModule
 import ru.astrainteractive.aspekt.module.menu.di.MenuModule
 import ru.astrainteractive.aspekt.module.moneyadvancement.di.MoneyAdvancementModule
@@ -209,6 +210,15 @@ internal class RootModule(plugin: LifecyclePlugin) {
         featureFactory = { InvisibleItemFrameModule(bukkitCoreModule) },
         lifecycleSelector = InvisibleItemFrameModule::lifecycle
     )
+    private val gatheringModuleGate = FeatureGate(
+        featureClass = GatheringModule::class,
+        flagReader = FileFeatureFlagReader(
+            yamlFormat = coreModule.yamlFormat,
+            file = GatheringModule.resolveConfigurationFile(coreModule.dataFolder)
+        ),
+        featureFactory = { GatheringModule(coreModule, bukkitCoreModule) },
+        lifecycleSelector = GatheringModule::lifecycle
+    )
     private val setHomeModuleGate = FeatureGate(
         featureClass = SetHomeModule::class,
         flagReader = FileFeatureFlagReader(
@@ -262,6 +272,7 @@ internal class RootModule(plugin: LifecyclePlugin) {
             inventorySortModuleGate,
             jailModuleGate,
             invisibleItemFrameModuleGate,
+            gatheringModuleGate,
             setHomeModuleGate
         )
 
