@@ -9,6 +9,8 @@ import net.milkbowl.vault.economy.Economy
 import net.milkbowl.vault.economy.EconomyResponse
 import org.bukkit.Bukkit
 import org.bukkit.OfflinePlayer
+import ru.astrainteractive.aspekt.core.economy.api.CurrencyEconomy
+import ru.astrainteractive.aspekt.core.economy.model.CurrencyId
 import ru.astrainteractive.aspekt.module.economy.api.EconomyRepository
 import ru.astrainteractive.aspekt.module.economy.model.Currency
 import ru.astrainteractive.aspekt.module.economy.model.EconomyPlayer
@@ -24,7 +26,9 @@ internal class VaultEconomyProvider(
     private val primaryCurrencyModel: Currency,
     private val dispatchers: KotlinDispatchers,
     private val repository: EconomyRepository
-) : Economy, Logger by JUtiltLogger("Economy-${primaryCurrencyModel.id.value}") {
+) : Economy, CurrencyEconomy, Logger by JUtiltLogger("Economy-${primaryCurrencyModel.id.value}") {
+    override val currencyId: CurrencyId = primaryCurrencyModel.id
+
     private fun <T> runIoBlocking(block: suspend CoroutineScope.() -> T): T {
         return if (Bukkit.isPrimaryThread()) {
             runBlocking(dispatchers.IO) {
