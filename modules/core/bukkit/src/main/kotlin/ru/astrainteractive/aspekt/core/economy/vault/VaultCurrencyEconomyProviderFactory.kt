@@ -4,12 +4,15 @@ package ru.astrainteractive.aspekt.core.economy.vault
 
 import net.milkbowl.vault.economy.Economy
 import org.bukkit.Bukkit
+import org.bukkit.plugin.RegisteredServiceProvider
+import ru.astrainteractive.aspekt.core.economy.api.CurrencyEconomy
 import ru.astrainteractive.aspekt.core.economy.api.CurrencyEconomyProviderFactory
 import ru.astrainteractive.astralibs.economy.EconomyFacade
 import ru.astrainteractive.astralibs.economy.EssentialsEconomyFacade
 import ru.astrainteractive.astralibs.economy.VaultEconomyFacade
 import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
 import ru.astrainteractive.klibs.mikro.core.logging.Logger
+import ru.astrainteractive.klibs.mikro.core.util.tryCast
 
 internal class VaultCurrencyEconomyProviderFactory :
     CurrencyEconomyProviderFactory,
@@ -17,10 +20,11 @@ internal class VaultCurrencyEconomyProviderFactory :
     override fun findByCurrencyId(currencyId: String): EconomyFacade? {
         val registrations = Bukkit.getServer().servicesManager.getRegistrations(Economy::class.java)
         info { "#findEconomyProviderByCurrency registrations: ${registrations.size}" }
-        val specificEconomyProvider = registrations
-            .firstOrNull { registration -> registration.provider.currencyNameSingular() == currencyId }
-            ?.provider
-            ?.let(::VaultEconomyFacade)
+        val providers = registrations.map(RegisteredServiceProvider<Economy>::getProvider)
+        val matchedProvider = providers
+            .firstOrNull { provider -> provider.tryCast<CurrencyEconomy>()?.currencyId?.value == currencyId }
+            ?: providers.firstOrNull { provider -> provider.currencyNameSingular() == currencyId }
+        val specificEconomyProvider = matchedProvider?.let(::VaultEconomyFacade)
         if (specificEconomyProvider == null) {
             error { "#economyProvider could not find economy with currency: $currencyId" }
         }
