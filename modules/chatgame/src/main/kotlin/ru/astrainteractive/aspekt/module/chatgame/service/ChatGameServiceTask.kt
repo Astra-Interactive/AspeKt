@@ -11,12 +11,12 @@ import ru.astrainteractive.klibs.mikro.core.util.tryCast
 
 internal class ChatGameServiceTask(
     private val chatGameStore: ChatGameStore,
-    chatGameConfigKrate: CachedKrate<ChatGameConfig>,
+    chatGameConfigKrate: CachedKrate<out ChatGameConfig?>,
 ) : ServiceTask {
     private val chatGameConfig by chatGameConfigKrate
 
     override suspend fun execute() {
-        if (!chatGameConfig.isEnabled) return
+        if (chatGameConfig == null) return
         chatGameStore.startNextGame()
         val state = chatGameStore.state.value.tryCast<ChatGameStore.State.Started>() ?: return
         Bukkit.getServer().broadcast(state.chatGame.question)

@@ -7,7 +7,6 @@ import org.bukkit.entity.ArmorStand
 import org.bukkit.entity.Player
 import ru.astrainteractive.aspekt.core.plugin.model.PluginTranslation
 import ru.astrainteractive.aspekt.module.sit.api.PlayerSeats
-import ru.astrainteractive.aspekt.module.sit.model.SitConfiguration
 import ru.astrainteractive.astralibs.server.util.asKAudience
 import ru.astrainteractive.klibs.kstorage.api.CachedKrate
 import ru.astrainteractive.klibs.kstorage.api.getValue
@@ -15,12 +14,10 @@ import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
 import ru.astrainteractive.klibs.mikro.core.logging.Logger
 
 internal class BukkitPlayerSeats(
-    sitKrate: CachedKrate<SitConfiguration>,
     translation: CachedKrate<PluginTranslation>
 ) : PlayerSeats,
     Logger by JUtiltLogger("AspeKt-PlayerSeats") {
     private val translation by translation
-    private val sitConfig by sitKrate
 
     private val sitPlayers = mutableMapOf<String, ArmorStand>()
 
@@ -29,7 +26,6 @@ internal class BukkitPlayerSeats(
         location: Location,
         locationWithOffset: Location?
     ) {
-        if (!sitConfig.isEnabled) return
         if (!location.isWorldLoaded) {
             error { "#toggleSitPlayer ${player.name} can't sit: the location has no loaded world" }
             return

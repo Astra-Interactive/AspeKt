@@ -10,7 +10,7 @@ import ru.astrainteractive.klibs.kstorage.api.getValue
 import java.util.Random
 
 internal class OreGenerationBlockPopulator(
-    configKrate: CachedKrate<OreGenerationConfiguration>
+    configKrate: CachedKrate<out OreGenerationConfiguration?>
 ) : BlockPopulator() {
     private val configuration by configKrate
 
@@ -58,9 +58,7 @@ internal class OreGenerationBlockPopulator(
         chunkZ: Int,
         limitedRegion: LimitedRegion
     ) {
-        val currentConfiguration = configuration
-        if (!currentConfiguration.isEnabled) return
-        val ores = currentConfiguration.ores
+        val ores = configuration?.ores.orEmpty()
         if (ores.isEmpty()) return
 
         val minX = chunkX * CHUNK_SIZE

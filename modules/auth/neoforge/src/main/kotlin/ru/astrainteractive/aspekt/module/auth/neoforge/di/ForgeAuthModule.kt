@@ -9,7 +9,6 @@ import ru.astrainteractive.aspekt.module.auth.api.di.AuthApiModule
 import ru.astrainteractive.aspekt.module.auth.neoforge.event.ForgeAuthEvent
 import ru.astrainteractive.astralibs.command.api.registrar.CommandRegistrarContext
 import ru.astrainteractive.astralibs.lifecycle.Lifecycle
-import java.io.File
 
 class ForgeAuthModule(
     authApiModule: AuthApiModule,
@@ -46,8 +45,4 @@ class ForgeAuthModule(
             moduleMainScope.cancel()
         }
     )
-
-    companion object {
-        fun resolveConfigurationFile(dataFolder: File): File = dataFolder.resolve("auth.yml")
-    }
 }

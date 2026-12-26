@@ -5,8 +5,6 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 internal data class DuelConfiguration(
-    @SerialName("is_enabled")
-    val isEnabled: Boolean = false,
     @SerialName("arena")
     val arena: ArenaPoints = ArenaPoints(),
     @SerialName("countdown")

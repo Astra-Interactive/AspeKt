@@ -5,7 +5,7 @@ package ru.astrainteractive.aspekt.module.playtimereward.di
 import kotlinx.coroutines.flow.map
 import ru.astrainteractive.aspekt.core.di.BukkitCoreModule
 import ru.astrainteractive.aspekt.core.di.CoreModule
-import ru.astrainteractive.aspekt.core.util.krateOf
+import ru.astrainteractive.aspekt.core.util.krateOrNullOf
 import ru.astrainteractive.aspekt.module.playtimereward.event.PlaytimeRewardEventListener
 import ru.astrainteractive.aspekt.module.playtimereward.krate.KratePlaytimeRewardRepository
 import ru.astrainteractive.aspekt.module.playtimereward.model.PlaytimeRewardConfiguration
@@ -13,7 +13,7 @@ import ru.astrainteractive.aspekt.module.playtimereward.service.PlaytimeServiceT
 import ru.astrainteractive.aspekt.module.playtimereward.usecase.TrackPlaytimeUseCase
 import ru.astrainteractive.astralibs.lifecycle.Lifecycle
 import ru.astrainteractive.astralibs.service.IntervalService
-import ru.astrainteractive.klibs.kstorage.api.asStateFlowMutableKrate
+import ru.astrainteractive.klibs.kstorage.api.asStateFlowKrate
 import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
 import java.io.File
 import kotlin.time.Clock
@@ -24,8 +24,8 @@ class PlaytimeRewardModule(
     bukkitCoreModule: BukkitCoreModule
 ) {
     private val configKrate = coreModule.yamlFormat
-        .krateOf(file = resolveConfigurationFile(coreModule.dataFolder), factory = ::PlaytimeRewardConfiguration)
-        .asStateFlowMutableKrate()
+        .krateOrNullOf(file = resolveConfigurationFile(coreModule.dataFolder), factory = ::PlaytimeRewardConfiguration)
+        .asStateFlowKrate()
 
     private val trackPlaytimeUseCase = TrackPlaytimeUseCase(
         clock = Clock.System,
@@ -48,7 +48,9 @@ class PlaytimeRewardModule(
 
     @Suppress("TrivialLambdaReference")
     private val expireService = IntervalService(
-        interval = configKrate.cachedStateFlow.map { rewardConfiguration -> rewardConfiguration.checkInterval },
+        interval = configKrate.cachedStateFlow.map { rewardConfiguration ->
+            (rewardConfiguration ?: PlaytimeRewardConfiguration()).checkInterval
+        },
         scope = coreModule.ioScope,
         logger = JUtiltLogger("PlaytimeRewardService"),
         task = PlaytimeServiceTask(

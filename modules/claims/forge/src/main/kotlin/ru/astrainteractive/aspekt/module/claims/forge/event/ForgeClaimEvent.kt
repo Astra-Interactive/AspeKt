@@ -3,7 +3,6 @@
 package ru.astrainteractive.aspekt.module.claims.forge.event
 
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import net.minecraft.server.level.ServerPlayer
@@ -24,7 +23,6 @@ import ru.astrainteractive.aspekt.module.claims.api.model.ClaimChunk
 import ru.astrainteractive.aspekt.module.claims.api.usecase.CheckChunkActionUseCase
 import ru.astrainteractive.aspekt.module.claims.api.util.uniqueWorldKey
 import ru.astrainteractive.aspekt.module.claims.forge.util.toClaimPlayer
-import ru.astrainteractive.astralibs.coroutines.MinecraftMainDispatcher
 import ru.astrainteractive.astralibs.event.flowEvent
 import ru.astrainteractive.astralibs.server.util.asKAudience
 import ru.astrainteractive.astralibs.server.util.asPermissible
@@ -37,12 +35,10 @@ import kotlin.time.Duration.Companion.seconds
 
 internal class ForgeClaimEvent(
     private val checkChunkActionUseCase: CheckChunkActionUseCase,
+    private val mainScope: CoroutineScope,
     translationKrate: CachedKrate<PluginTranslation>
 ) : Logger by JUtiltLogger("AspeKt-ForgeClaimEvent") {
     private val translation by translationKrate
-
-    // todo mainScope
-    private val scope = CoroutineScope(SupervisorJob() + MinecraftMainDispatcher())
 
     @Suppress("MagicNumber")
     private val debounce = EventDebounce<RetractKey>(5.seconds)
@@ -65,7 +61,7 @@ internal class ForgeClaimEvent(
                 flag = ChunkFlag.ALLOW_BREAK
             )
         }
-        .launchIn(scope)
+        .launchIn(mainScope)
 
     val entityPlaceEvent = flowEvent<BlockEvent.EntityPlaceEvent>()
         .onEach { e ->
@@ -85,7 +81,7 @@ internal class ForgeClaimEvent(
                 flag = ChunkFlag.ALLOW_PLACE
             )
         }
-        .launchIn(scope)
+        .launchIn(mainScope)
 
     val playerInteractEvent = flowEvent<PlayerInteractEvent>()
         .onEach { e ->
@@ -105,7 +101,7 @@ internal class ForgeClaimEvent(
                 flag = ChunkFlag.ALLOW_INTERACT
             )
         }
-        .launchIn(scope)
+        .launchIn(mainScope)
 
     val explodeEvent = flowEvent<ExplosionEvent>()
         .onEach { e ->
@@ -137,7 +133,7 @@ internal class ForgeClaimEvent(
                 e.affectedEntities.clear()
             }
         }
-        .launchIn(scope)
+        .launchIn(mainScope)
 
     private fun <T : Event> tryCancelEvent(
         retractKey: RetractKey,

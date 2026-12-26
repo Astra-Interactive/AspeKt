@@ -66,8 +66,6 @@ internal class AutoCropEvent(
 
     @EventHandler
     fun onCropInteract(e: PlayerInteractEvent) {
-        if (!autoCropConfig.isEnabled) return
-
         if (e.action != Action.RIGHT_CLICK_BLOCK) return
         val clickedBlock = e.clickedBlock ?: return
         val hoeMaybe = e.player.inventory.itemInMainHand

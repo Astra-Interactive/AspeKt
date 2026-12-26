@@ -6,7 +6,6 @@ import ru.astrainteractive.aspekt.module.tpa.api.command.TpaCommandExecutor
 import ru.astrainteractive.aspekt.module.tpa.api.command.di.TpaCommandModule
 import ru.astrainteractive.astralibs.command.api.registrar.CommandRegistrarContext
 import ru.astrainteractive.astralibs.lifecycle.Lifecycle
-import java.io.File
 
 class TpaModule(
     coreModule: CoreModule,
@@ -36,8 +35,4 @@ class TpaModule(
             commandModule.lifecycle.onDisable()
         }
     )
-
-    companion object {
-        fun resolveConfigurationFile(dataFolder: File): File = dataFolder.resolve("tpa.yml")
-    }
 }

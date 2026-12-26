@@ -9,8 +9,6 @@ import kotlin.time.Duration.Companion.seconds
 
 @Serializable
 internal data class ChatGameConfig(
-    @SerialName("is_enabled")
-    val isEnabled: Boolean = false,
     @SerialName("chat_games")
     val chatGames: List<ChatGame> = listOf(
         ChatGame.Riddle(question = LocalizedText.shared("Висит груша нельзя скушать"), answer = "Лампа"),

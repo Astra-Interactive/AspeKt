@@ -3,7 +3,6 @@ package ru.astrainteractive.aspekt.invisibleitemframes.di
 import ru.astrainteractive.aspekt.core.di.BukkitCoreModule
 import ru.astrainteractive.aspekt.invisibleitemframes.event.InvisibleFramesEvent
 import ru.astrainteractive.astralibs.lifecycle.Lifecycle
-import java.io.File
 
 class InvisibleItemFrameModule(
     bukkitCoreModule: BukkitCoreModule
@@ -19,8 +18,4 @@ class InvisibleItemFrameModule(
             invisibleFramesEvent.onDisable()
         }
     )
-
-    companion object {
-        fun resolveConfigurationFile(dataFolder: File): File = dataFolder.resolve("invisible_frames.yml")
-    }
 }

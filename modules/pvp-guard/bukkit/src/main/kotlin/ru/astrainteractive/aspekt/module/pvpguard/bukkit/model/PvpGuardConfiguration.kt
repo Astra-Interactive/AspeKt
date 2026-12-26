@@ -5,8 +5,6 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 internal data class PvpGuardConfiguration(
-    @SerialName("is_enabled")
-    val isEnabled: Boolean = false,
     @SerialName("protection")
     val protection: Protection = Protection()
 ) {

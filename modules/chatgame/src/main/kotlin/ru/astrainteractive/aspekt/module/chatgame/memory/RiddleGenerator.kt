@@ -19,7 +19,7 @@ import kotlin.math.sqrt
 import kotlin.random.Random
 
 internal class RiddleGenerator(
-    configKrate: CachedKrate<ChatGameConfig>,
+    configKrate: CachedKrate<out ChatGameConfig?>,
     translationKrate: CachedKrate<PluginTranslation>
 ) : Logger by JUtiltLogger("AspeKt-RiddleGenerator") {
     private val config by configKrate
@@ -31,6 +31,7 @@ internal class RiddleGenerator(
 
     @Suppress("LongMethod", "CyclomaticComplexMethod", "MagicNumber")
     fun generate(instance: ChatGame): ChatGameData? {
+        val defaultReward = config?.defaultReward ?: return null
         return when (instance) {
             is ChatGame.EquationEasy -> {
                 val first = Random.nextInt(0, 99)
@@ -43,14 +44,14 @@ internal class RiddleGenerator(
                         }
                     ),
                     answers = listOf("${second - first}"),
-                    reward = instance.reward ?: config.defaultReward
+                    reward = instance.reward ?: defaultReward
                 )
             }
 
             is ChatGame.Riddle -> ChatGameData(
                 question = translation.chatGame.solveRiddle(instance.question),
                 answers = listOf(instance.answer),
-                reward = instance.reward ?: config.defaultReward
+                reward = instance.reward ?: defaultReward
             )
 
             is ChatGame.SumOfTwo -> {
@@ -59,7 +60,7 @@ internal class RiddleGenerator(
                 return ChatGameData(
                     question = translation.chatGame.solveExample("$first+$second"),
                     answers = listOf("${first + second}"),
-                    reward = instance.reward ?: config.defaultReward
+                    reward = instance.reward ?: defaultReward
                 )
             }
 
@@ -69,7 +70,7 @@ internal class RiddleGenerator(
                 return ChatGameData(
                     question = translation.chatGame.solveExample("$first*$second"),
                     answers = listOf("${first * second}"),
-                    reward = instance.reward ?: config.defaultReward
+                    reward = instance.reward ?: defaultReward
                 )
             }
 
@@ -108,7 +109,7 @@ internal class RiddleGenerator(
                     answers = listOf(root1.toString(), root2.toString()).also { roots ->
                         debug { "#generate quadratic equation $equation has roots $roots" }
                     },
-                    reward = instance.reward ?: config.defaultReward
+                    reward = instance.reward ?: defaultReward
                 )
             }
         }

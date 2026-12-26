@@ -9,8 +9,6 @@ import ru.astrainteractive.aspekt.module.gathering.model.OverlapPolicy
 
 @Serializable
 internal data class YamlGatheringSettings(
-    @SerialName("is_enabled")
-    val isEnabled: Boolean = false,
     @SerialName("tick_interval")
     val tickInterval: String = "1s",
     @SerialName("missed_after")

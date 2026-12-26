@@ -70,7 +70,7 @@ class NewBeeConfigurationKrateTest {
     private companion object {
         const val CONFIGURATION_FILE_NAME = "newbee.json"
         const val CUSTOM_PERMISSION = "custom.permission"
-        const val READABLE_TEXT = """{"is_enabled": true, "permissions": ["$CUSTOM_PERMISSION"]}"""
-        const val INVALID_DURATION_TEXT = """{"is_enabled": true, "newbee_duration": "abc"}"""
+        const val READABLE_TEXT = """{"permissions": ["$CUSTOM_PERMISSION"]}"""
+        const val INVALID_DURATION_TEXT = """{"newbee_duration": "abc"}"""
     }
 }

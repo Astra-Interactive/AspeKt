@@ -137,7 +137,6 @@ internal class TCEvent(
         if (e.isCancelled) return
         if (!tool.type.name.contains("AXE", true)) return
         if (!player.isSneaking) return
-        if (!treeCapitatorConfigurationConfig.isEnabled) return
         if (!isLog(block.type)) return
         breakRecursively(
             player,

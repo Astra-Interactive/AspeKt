@@ -12,17 +12,11 @@ import org.bukkit.event.player.PlayerTeleportEvent
 import org.bukkit.inventory.EquipmentSlot
 import org.bukkit.util.Vector
 import ru.astrainteractive.aspekt.module.sit.api.PlayerSeats
-import ru.astrainteractive.aspekt.module.sit.model.SitConfiguration
 import ru.astrainteractive.astralibs.event.EventListener
-import ru.astrainteractive.klibs.kstorage.api.CachedKrate
-import ru.astrainteractive.klibs.kstorage.api.getValue
 
 internal class SitEvent(
-    sitKrate: CachedKrate<SitConfiguration>,
     private val playerSeats: PlayerSeats
 ) : EventListener {
-    private val sitConfig by sitKrate
-
     @EventHandler
     fun onDeathEvent(e: PlayerDeathEvent) {
         playerSeats.stopSitPlayer(e.entity)
@@ -46,7 +40,6 @@ internal class SitEvent(
     @EventHandler
     @Suppress("MagicNumber")
     fun playerInteractEvent(e: PlayerInteractEvent) {
-        if (!sitConfig.isEnabled) return
         if (e.hand != EquipmentSlot.HAND) return
         if (e.player.isSneaking) return
         if (e.action != Action.RIGHT_CLICK_BLOCK) return
