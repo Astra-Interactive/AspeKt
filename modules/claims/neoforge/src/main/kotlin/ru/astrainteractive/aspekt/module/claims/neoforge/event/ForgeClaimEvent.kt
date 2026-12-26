@@ -4,7 +4,6 @@ package ru.astrainteractive.aspekt.module.claims.neoforge.event
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.level.LevelAccessor
 import net.minecraft.world.level.chunk.ChunkAccess
@@ -16,6 +15,7 @@ import net.neoforged.neoforge.event.level.ExplosionEvent
 import ru.astrainteractive.aspekt.core.plugin.model.PluginPermission
 import ru.astrainteractive.aspekt.core.plugin.model.PluginTranslation
 import ru.astrainteractive.aspekt.core.plugin.util.actionBlocked
+import ru.astrainteractive.aspekt.core.util.onEachCatching
 import ru.astrainteractive.aspekt.module.claims.api.debounce.api.RetractKey
 import ru.astrainteractive.aspekt.module.claims.api.debounce.memory.EventDebounce
 import ru.astrainteractive.aspekt.module.claims.api.model.ChunkFlag
@@ -43,10 +43,10 @@ internal class ForgeClaimEvent(
     @Suppress("MagicNumber")
     private val debounce = EventDebounce<RetractKey>(5.seconds)
     val breakEvent = flowEvent<BlockEvent.BreakEvent>()
-        .onEach { e ->
-            val serverPlayer = e.player.tryCast<ServerPlayer>() ?: return@onEach
+        .onEachCatching(this) { e ->
+            val serverPlayer = e.player.tryCast<ServerPlayer>() ?: return@onEachCatching
             val chunk = e.level.getChunk(e.pos)
-            val claimChunk = chunk.toClaimChunk(e.level) ?: return@onEach
+            val claimChunk = chunk.toClaimChunk(e.level) ?: return@onEachCatching
 
             tryCancelEvent(
                 retractKey = RetractKey.Vararg(
@@ -63,10 +63,10 @@ internal class ForgeClaimEvent(
         .launchIn(mainScope)
 
     val entityPlaceEvent = flowEvent<BlockEvent.EntityPlaceEvent>()
-        .onEach { e ->
-            val serverPlayer = e.entity?.tryCast<ServerPlayer>() ?: return@onEach
+        .onEachCatching(this) { e ->
+            val serverPlayer = e.entity?.tryCast<ServerPlayer>() ?: return@onEachCatching
             val chunk = e.level.getChunk(e.pos)
-            val claimChunk = chunk.toClaimChunk(e.level) ?: return@onEach
+            val claimChunk = chunk.toClaimChunk(e.level) ?: return@onEachCatching
 
             tryCancelEvent(
                 retractKey = RetractKey.Vararg(
@@ -83,10 +83,10 @@ internal class ForgeClaimEvent(
         .launchIn(mainScope)
 
     val playerInteractEvent = flowEvent<PlayerInteractEvent>()
-        .onEach { e ->
-            val serverPlayer = e.entity.tryCast<ServerPlayer>() ?: return@onEach
+        .onEachCatching(this) { e ->
+            val serverPlayer = e.entity.tryCast<ServerPlayer>() ?: return@onEachCatching
             val chunk = e.level.getChunk(e.pos)
-            val claimChunk = chunk.toClaimChunk(e.level) ?: return@onEach
+            val claimChunk = chunk.toClaimChunk(e.level) ?: return@onEachCatching
 
             tryCancelEvent(
                 retractKey = RetractKey.Vararg(
@@ -103,7 +103,7 @@ internal class ForgeClaimEvent(
         .launchIn(mainScope)
 
     val explodeEvent = flowEvent<ExplosionEvent>()
-        .onEach { e ->
+        .onEachCatching(this) { e ->
             val blocksPos = if (e is ExplosionEvent.Detonate) {
                 e.affectedBlocks
             } else {

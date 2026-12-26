@@ -1,9 +1,7 @@
 package ru.astrainteractive.aspekt.module.auth.neoforge.event
 
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.entity.player.Player
@@ -19,6 +17,7 @@ import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent
 import net.neoforged.neoforge.event.entity.player.PlayerEvent
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent
 import net.neoforged.neoforge.event.level.BlockEvent
+import ru.astrainteractive.aspekt.core.util.onEachCatching
 import ru.astrainteractive.aspekt.module.auth.api.api.AuthStateRepository
 import ru.astrainteractive.aspekt.module.auth.api.model.AuthState
 import ru.astrainteractive.aspekt.module.auth.api.model.AuthTranslation
@@ -43,11 +42,11 @@ internal class ForgeAuthEvent(
     val translation by translationKrate
 
     val playerLoggedOutEvent = flowEvent<PlayerEvent.PlayerLoggedOutEvent>()
-        .onEach { event -> authStateRepository.forgetUser(event.entity.uuid) }
+        .onEachCatching(this) { event -> authStateRepository.forgetUser(event.entity.uuid) }
         .launchIn(mainScope)
 
     val playerLoggedInEvent = flowEvent<PlayerEvent.PlayerLoggedInEvent>()
-        .onEach { event ->
+        .onEachCatching(this) { event ->
             val playerLoginModel = PlayerLogin(
                 username = event.entity.name.toPlain(),
                 uuid = event.entity.uuid,
@@ -59,9 +58,9 @@ internal class ForgeAuthEvent(
 
     @Suppress("MagicNumber")
     val playerMoveEvent = playerMoveFlowEvent()
-        .filter { event -> authStateRepository.resolveAuthState(event.player.uuid) !is AuthState.Authorized }
-        .onEach { event ->
-            if (event.newKLocation.dist(event.oldKLocation) <= 0.001) return@onEach
+        .onEachCatching(this) { event ->
+            if (authStateRepository.resolveAuthState(event.player.uuid) is AuthState.Authorized) return@onEachCatching
+            if (event.newKLocation.dist(event.oldKLocation) <= 0.001) return@onEachCatching
             // Only a server-side player has a client to send the message to
             event.player
                 .tryCast<ServerPlayer>()
@@ -75,9 +74,9 @@ internal class ForgeAuthEvent(
         .launchIn(mainScope)
 
     val breakEvent = flowEvent<BlockEvent.BreakEvent>(EventPriority.HIGHEST)
-        .filter { event -> event.player.isAlive }
-        .filter { event -> authStateRepository.resolveAuthState(event.player.uuid) !is AuthState.Authorized }
-        .onEach { event ->
+        .onEachCatching(this) { event ->
+            if (!event.player.isAlive) return@onEachCatching
+            if (authStateRepository.resolveAuthState(event.player.uuid) is AuthState.Authorized) return@onEachCatching
             debug { "#breakEvent cancelled for unauthorized player ${event.player.uuid}: $event" }
             event.isCanceled = true
             event.player
@@ -91,16 +90,14 @@ internal class ForgeAuthEvent(
         .merge(flowEvent<LivingEntityUseItemEvent>(EventPriority.HIGHEST))
         .merge(flowEvent<ItemTossEvent>(EventPriority.HIGHEST))
         .merge(flowEvent<ItemEntityPickupEvent>(EventPriority.HIGHEST))
-        .filter { event -> event.findInvolvedPlayer()?.isAlive == true }
-        .filter { event ->
-            val player = event.findInvolvedPlayer() ?: return@filter false
-            authStateRepository.resolveAuthState(player.uuid) !is AuthState.Authorized
-        }
-        .onEach { event ->
+        .onEachCatching(this) { event ->
+            val player = event.findInvolvedPlayer() ?: return@onEachCatching
+            if (!player.isAlive) return@onEachCatching
+            if (authStateRepository.resolveAuthState(player.uuid) is AuthState.Authorized) return@onEachCatching
             event.tryCast<ICancellableEvent>()?.isCanceled = true
             event.tryCast<ItemEntityPickupEvent.Pre>()?.setCanPickup(TriState.FALSE)
-            event.findInvolvedPlayer()
-                ?.tryCast<ServerPlayer>()
+            player
+                .tryCast<ServerPlayer>()
                 ?.let(::notifyPlayer)
         }
         .launchIn(mainScope)
