@@ -10,7 +10,7 @@ import ru.astrainteractive.klibs.kstorage.api.getValue
 import kotlin.random.Random
 
 internal class LootGenerationEvent(
-    configKrate: CachedKrate<out LootGenerationConfiguration?>,
+    configKrate: CachedKrate<LootGenerationConfiguration>,
 ) : EventListener {
     private val configuration by configKrate
 
@@ -28,7 +28,7 @@ internal class LootGenerationEvent(
 
     @EventHandler
     fun onLootGenerate(event: LootGenerateEvent) {
-        val currentConfiguration = configuration ?: return
+        val currentConfiguration = configuration
         if (!currentConfiguration.enabled) return
         val items = currentConfiguration.items
         if (items.isEmpty()) return

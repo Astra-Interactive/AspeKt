@@ -2,6 +2,7 @@ package ru.astrainteractive.aspekt.di
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.serializer
 import ru.astrainteractive.aspekt.core.di.BukkitCoreModule
 import ru.astrainteractive.aspekt.core.di.CoreModule
 import ru.astrainteractive.aspekt.core.di.ModuleEntry
@@ -169,7 +170,7 @@ internal class FeatureModules(
     val lifecycle: Lifecycle = ModulesLifecycle(
         reader = {
             coreModule.yamlFormat.readOrCreate(
-                serializer = ModulesConfiguration.serializer(),
+                serializer = serializer<ModulesConfiguration>(),
                 file = coreModule.dataFolder.resolve("modules.yml"),
                 factory = ::ModulesConfiguration
             )

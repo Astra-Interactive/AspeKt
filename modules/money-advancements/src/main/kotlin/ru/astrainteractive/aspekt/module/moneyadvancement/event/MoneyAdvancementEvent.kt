@@ -21,7 +21,7 @@ import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
 import ru.astrainteractive.klibs.mikro.core.logging.Logger
 
 internal class MoneyAdvancementEvent(
-    mAdvConfigKrate: CachedKrate<out MoneyAdvancementsConfiguration?>,
+    mAdvConfigKrate: CachedKrate<MoneyAdvancementsConfiguration>,
     private val currencyEconomyProviderFactory: CurrencyEconomyProviderFactory,
     translationKrate: CachedKrate<PluginTranslation>,
     dispatchers: KotlinDispatchers
@@ -33,8 +33,7 @@ internal class MoneyAdvancementEvent(
 
     @EventHandler
     fun onAdvancement(e: PlayerAdvancementDoneEvent) {
-        val configuration = mAdvConfig ?: return
-        val economy = when (val currencyId = configuration.currencyId) {
+        val economy = when (val currencyId = mAdvConfig.currencyId) {
             null -> currencyEconomyProviderFactory.findDefault()
             else -> currencyEconomyProviderFactory.findByCurrencyId(currencyId.value)
         } ?: run {
@@ -45,19 +44,19 @@ internal class MoneyAdvancementEvent(
         info { "#onAdvancement ${e.advancement.key} ${e.advancement.display?.title()}" }
         when (frame) {
             AdvancementDisplay.Frame.CHALLENGE -> {
-                val amount = configuration.challenge.toDouble()
+                val amount = mAdvConfig.challenge.toDouble()
                 launch { economy.addMoney(e.player.uniqueId, amount) }
                 e.player.asKAudience().sendMessage(translation.moneyAdvancement.challengeCompleted(amount))
             }
 
             AdvancementDisplay.Frame.GOAL -> {
-                val amount = configuration.goal.toDouble()
+                val amount = mAdvConfig.goal.toDouble()
                 launch { economy.addMoney(e.player.uniqueId, amount) }
                 e.player.asKAudience().sendMessage(translation.moneyAdvancement.goalCompleted(amount))
             }
 
             AdvancementDisplay.Frame.TASK -> {
-                val amount = configuration.task.toDouble()
+                val amount = mAdvConfig.task.toDouble()
                 launch { economy.addMoney(e.player.uniqueId, amount) }
                 e.player.asKAudience().sendMessage(translation.moneyAdvancement.taskCompleted(amount))
             }

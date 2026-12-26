@@ -3,7 +3,7 @@ package ru.astrainteractive.aspekt.module.chatgame.di
 import kotlinx.coroutines.flow.map
 import ru.astrainteractive.aspekt.core.di.BukkitCoreModule
 import ru.astrainteractive.aspekt.core.di.CoreModule
-import ru.astrainteractive.aspekt.core.util.krateOrNullOf
+import ru.astrainteractive.aspekt.core.util.krateOf
 import ru.astrainteractive.aspekt.module.chatgame.command.di.ChatGameCommandModule
 import ru.astrainteractive.aspekt.module.chatgame.memory.InMemoryChatGameStore
 import ru.astrainteractive.aspekt.module.chatgame.memory.RiddleGenerator
@@ -20,7 +20,7 @@ class ChatGameModule(
     bukkitCoreModule: BukkitCoreModule
 ) {
     private val chatGameConfigKrate = coreModule.yamlFormat
-        .krateOrNullOf(file = resolveConfigurationFile(coreModule.dataFolder), factory = ::ChatGameConfig)
+        .krateOf(file = resolveConfigurationFile(coreModule.dataFolder), factory = ::ChatGameConfig)
         .asStateFlowKrate()
 
     private val chatGameStore = InMemoryChatGameStore(
@@ -31,17 +31,14 @@ class ChatGameModule(
         )
     )
 
-    private val chatGameServiceTask = ChatGameServiceTask(
-        chatGameStore = chatGameStore,
-        chatGameConfigKrate = chatGameConfigKrate,
-    )
+    private val chatGameServiceTask = ChatGameServiceTask(chatGameStore = chatGameStore)
 
     private val chatGameService = IntervalService(
-        interval = chatGameConfigKrate.cachedStateFlow.map { config -> (config ?: ChatGameConfig()).timer.delay },
+        interval = chatGameConfigKrate.cachedStateFlow.map { config -> config.timer.delay },
         scope = coreModule.ioScope,
         logger = JUtiltLogger("ChatGameService"),
         task = chatGameServiceTask,
-        getInitialDelay = { (chatGameConfigKrate.cachedValue ?: ChatGameConfig()).timer.initialDelay }
+        getInitialDelay = { chatGameConfigKrate.cachedValue.timer.initialDelay }
     )
 
     private val chatGameCommandModule = ChatGameCommandModule(

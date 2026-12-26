@@ -11,7 +11,6 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class NewBeeConfigurationKrateTest {
@@ -31,19 +30,18 @@ class NewBeeConfigurationKrateTest {
     }
 
     @Test
-    fun GIVEN_file_with_invalid_duration_WHEN_configuration_is_read_THEN_no_permissions_and_join_message_disabled() {
+    fun GIVEN_file_with_invalid_duration_WHEN_configuration_is_read_THEN_defaults_are_returned_and_file_is_unchanged() {
         file.writeText(INVALID_DURATION_TEXT)
         val krate = NewBeeConfigurationKrate(file = file, stringFormat = json)
 
         val configuration = krate.getValue()
 
-        assertTrue(configuration.permissions.isEmpty())
-        assertFalse(configuration.isJoinMessageEnabled)
+        assertEquals(NewBeeConfiguration(), configuration)
         assertEquals(INVALID_DURATION_TEXT, file.readText())
     }
 
     @Test
-    fun GIVEN_readable_file_replaced_by_invalid_duration_WHEN_read_again_THEN_no_permissions_and_no_join_message() {
+    fun GIVEN_readable_file_replaced_by_invalid_duration_WHEN_read_again_THEN_defaults_are_returned() {
         file.writeText(READABLE_TEXT)
         val krate = NewBeeConfigurationKrate(file = file, stringFormat = json)
         val firstConfiguration = krate.getValue()
@@ -52,8 +50,7 @@ class NewBeeConfigurationKrateTest {
         file.writeText(INVALID_DURATION_TEXT)
         val configuration = krate.getValue()
 
-        assertTrue(configuration.permissions.isEmpty())
-        assertFalse(configuration.isJoinMessageEnabled)
+        assertEquals(NewBeeConfiguration(), configuration)
         assertEquals(configuration, krate.cachedValue)
     }
 

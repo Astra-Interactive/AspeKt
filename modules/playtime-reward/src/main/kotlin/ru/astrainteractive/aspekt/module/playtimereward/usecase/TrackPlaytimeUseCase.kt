@@ -24,15 +24,14 @@ internal class TrackPlaytimeUseCase(
     private val clock: Clock,
     private val playtimeRewardRepository: PlaytimeRewardRepository,
     private val economyFacade: EconomyFacade?,
-    playtimeRewardConfigurationKrate: CachedKrate<out PlaytimeRewardConfiguration?>,
+    playtimeRewardConfigurationKrate: CachedKrate<PlaytimeRewardConfiguration>,
     pluginTranslationKrate: CachedKrate<PluginTranslation>
 ) {
-    private val configurationOrNull by playtimeRewardConfigurationKrate
+    private val configuration by playtimeRewardConfigurationKrate
     private val translation by pluginTranslationKrate
     private val mutex = Mutex()
 
     private suspend fun rewardIfDue(player: OnlineKPlayer, krate: MutableKrate<PlaytimeReward>) {
-        val configuration = configurationOrNull ?: return
         val playtimeReward = krate.saveAndGet { reward -> reward.countedUntil(clock.now()) }
         if (!playtimeReward.isRewardDue(configuration.requiredDuration)) return
         krate.reset()

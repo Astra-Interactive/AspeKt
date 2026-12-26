@@ -12,7 +12,7 @@ import ru.astrainteractive.klibs.mikro.core.logging.Logger
 import ru.astrainteractive.klibs.mikro.core.util.tryCast
 
 internal class InMemoryChatGameStore(
-    chatGameConfigProvider: CachedKrate<out ChatGameConfig?>,
+    chatGameConfigProvider: CachedKrate<ChatGameConfig>,
     private val riddleGenerator: RiddleGenerator
 ) : ChatGameStore, Logger by JUtiltLogger("ChatGameStore") {
     private val chatGameConfig by chatGameConfigProvider
@@ -25,7 +25,7 @@ internal class InMemoryChatGameStore(
     }
 
     override fun startNextGame() {
-        val nextGame = chatGameConfig?.chatGames?.randomOrNull() ?: run {
+        val nextGame = chatGameConfig.chatGames.randomOrNull() ?: run {
             error { "#startNextGame could not start chat game" }
             return
         }

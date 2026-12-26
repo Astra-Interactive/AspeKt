@@ -10,7 +10,7 @@ import ru.astrainteractive.klibs.kstorage.api.getValue
 import kotlin.random.Random
 
 internal class AnagramRiddleGenerator(
-    configKrate: CachedKrate<out ChatGameConfig?>,
+    configKrate: CachedKrate<ChatGameConfig>,
     translationKrate: CachedKrate<PluginTranslation>
 ) {
     private val config by configKrate
@@ -23,14 +23,13 @@ internal class AnagramRiddleGenerator(
         }
 
     fun generate(instance: ChatGame.Anagram): ChatGameData? {
-        val defaultReward = config?.defaultReward ?: return null
         if (instance.words.isEmpty()) return null
         val word = instance.words[++lastAnagramIndex % instance.words.size]
         val anagram: String = buildString { word.indices.shuffled().forEach { i -> this.append(word[i]) } }
         return ChatGameData(
             question = translation.chatGame.solveAnagram(anagram),
             answers = listOf(word),
-            reward = instance.reward ?: defaultReward
+            reward = instance.reward ?: config.defaultReward
         )
     }
 }

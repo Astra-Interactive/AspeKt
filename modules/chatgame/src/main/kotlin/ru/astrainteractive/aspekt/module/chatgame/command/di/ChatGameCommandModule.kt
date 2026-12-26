@@ -18,7 +18,7 @@ internal class ChatGameCommandModule(
     coreModule: CoreModule,
     bukkitCoreModule: BukkitCoreModule,
     chatGameStore: ChatGameStore,
-    chatGameConfigKrate: CachedKrate<out ChatGameConfig?>
+    chatGameConfigKrate: CachedKrate<ChatGameConfig>
 ) {
     private val moduleUnconfinedScope = CoroutineScope(coreModule.unconfinedScope.coroutineContext + SupervisorJob())
 

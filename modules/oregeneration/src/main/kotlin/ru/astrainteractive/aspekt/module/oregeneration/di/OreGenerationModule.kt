@@ -2,14 +2,14 @@ package ru.astrainteractive.aspekt.module.oregeneration.di
 
 import ru.astrainteractive.aspekt.core.di.BukkitCoreModule
 import ru.astrainteractive.aspekt.core.di.CoreModule
-import ru.astrainteractive.aspekt.core.util.krateOrNullOf
+import ru.astrainteractive.aspekt.core.util.krateOf
 import ru.astrainteractive.aspekt.module.oregeneration.event.LootGenerationEvent
 import ru.astrainteractive.aspekt.module.oregeneration.event.OreGenerationBlockPopulator
 import ru.astrainteractive.aspekt.module.oregeneration.event.OreGenerationEvent
 import ru.astrainteractive.aspekt.module.oregeneration.model.LootGenerationConfiguration
 import ru.astrainteractive.aspekt.module.oregeneration.model.OreGenerationConfiguration
 import ru.astrainteractive.astralibs.lifecycle.Lifecycle
-import ru.astrainteractive.klibs.kstorage.api.asCachedKrate
+import ru.astrainteractive.klibs.kstorage.api.asCachedMutableKrate
 import java.io.File
 
 class OreGenerationModule(
@@ -17,17 +17,14 @@ class OreGenerationModule(
     bukkitCoreModule: BukkitCoreModule
 ) {
     private val oreGenerationConfigKrate = coreModule.yamlFormat
-        .krateOrNullOf(file = resolveConfigurationFile(coreModule.dataFolder), factory = ::OreGenerationConfiguration)
-        .asCachedKrate()
+        .krateOf(file = resolveConfigurationFile(coreModule.dataFolder), factory = ::OreGenerationConfiguration)
+        .asCachedMutableKrate()
 
     private val oreGenerationBlockPopulator = OreGenerationBlockPopulator(configKrate = oreGenerationConfigKrate)
 
     private val lootGenerationConfigKrate = coreModule.yamlFormat
-        .krateOrNullOf(
-            file = coreModule.dataFolder.resolve("loot-generation.yml"),
-            factory = ::LootGenerationConfiguration
-        )
-        .asCachedKrate()
+        .krateOf(file = coreModule.dataFolder.resolve("loot-generation.yml"), factory = ::LootGenerationConfiguration)
+        .asCachedMutableKrate()
 
     private val lootGenerationEvent = LootGenerationEvent(configKrate = lootGenerationConfigKrate)
     private val oreGenerationEvent: OreGenerationEvent = OreGenerationEvent(

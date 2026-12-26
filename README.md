@@ -275,7 +275,7 @@ chat_games:
 
 Answers are case-insensitive; multi-word answers work without quotes. The reward is a random whole amount between `minAmount` and `maxAmount`.
 
-While the file cannot be read, no challenge is posted and nothing is paid. The reason is in the server log and the file stays as it is; fix it and run `/aesreload`.
+While the file cannot be read, the module runs on the default values and the console says so with the reason. The file stays as it is; fix it and run `/aesreload`.
 
 ---
 
@@ -304,7 +304,7 @@ is_join_message_enabled: true  # Tell a new player about it in chat on every joi
 - They are taken back when the player quits, and when the module is switched off or the plugin is disabled. `/aesreload` applies a changed list or duration to online players.
 - Take the listed permissions away from the default group, otherwise every player keeps them.
 - Wrong values are reported in the server log: a `newbee_duration` below one minute is replaced by the default, and a blank entry of `permissions` is skipped. An empty list grants nothing and sends no chat line.
-- When a value cannot be read (for example `newbee_duration: abc`) or the file is not valid YAML (for example a missing bracket), at start or on reload, new players get no permissions and no chat line, and the permissions already given are taken back. The reason is in the server log, the file stays as it is, and a file with the defaults is written next to it as `newbee.default.yml`.
+- When a value cannot be read (for example `newbee_duration: abc`) or the file is not valid YAML (for example a missing bracket), at start or on reload, the module runs on the default values and the console says so with the reason. The file stays as it is, and a file with the defaults is written next to it as `newbee.default.yml`; fix the file and run `/aesreload`.
 - The chat line is in `translations.yml`, section `newbee`: `welcome_back_permissions` when the list has both `essentials.back` and `essentials.back.ondeath`, `welcome_other_permissions` for any other list. `%duration%` is `newbee_duration`, written with `duration_minutes`, or with `duration_minutes_seconds` when it does not end on a whole minute.
 
 ---
@@ -334,7 +334,7 @@ protection: # true = cancel this kind of harm between players
 
 **Mechanics:**
 
-- A value that cannot be read, or a file that is not valid YAML, is reported in the log. Until it is fixed, every kind of harm in `protection` is cancelled.
+- While a value cannot be read, or the file is not valid YAML, the module runs on the default values, so every kind of harm in `protection` is cancelled, and the console says so with the reason. The file stays as it is; fix it and run `/aesreload`.
 - `wind_charge` cancels the push of a wind charge, TNT, a TNT minecart, an end crystal, a creeper, a bed and a respawn anchor set off by another player: with `explosion: false` or `bed_and_anchor: false` they hurt players but do not push them.
 - With `wind_charge: false` a player whose damage is cancelled is not pushed either. The push comes through only when the player was hurt less than half a second before and the TNT, TNT minecart or crystal was set off by a player who is online.
 - Harm without a known culprit is not cancelled: fire on a block, falling sand, lava from a bucket, the push of a mace with Wind Burst, TNT and TNT minecarts lit by redstone or a dispenser, TNT lit by fire, also when a player placed that fire.
@@ -676,7 +676,7 @@ task: 1000         # Reward for a Task-type advancement
 currency_id: null  # null = default economy
 ```
 
-While the file cannot be read, nothing is paid. The reason is in the server log and the file stays as it is; fix it and run `/aesreload`.
+While the file cannot be read, the module runs on the default values and the console says so with the reason. The file stays as it is; fix it and run `/aesreload`.
 
 ---
 
@@ -696,7 +696,7 @@ check_interval_seconds: "0d1m" # How often progress is checked (duration string)
 
 Durations use compound strings like `30m`, `1h30m`, `3w4d6h10m30s`. Per-player progress is persisted across restarts.
 
-While the file cannot be read, nothing is paid. The reason is in the server log and the file stays as it is; fix it and run `/aesreload`.
+While the file cannot be read, the module runs on the default values and the console says so with the reason. The file stays as it is; fix it and run `/aesreload`.
 
 ---
 
@@ -732,7 +732,7 @@ items:
 
 Existing terrain is not affected.
 
-While `ore-generation.yml` cannot be read, no chunk is changed; while `loot-generation.yml` cannot be read, no chest is changed. The other file keeps working. The reason is in the server log and the broken file stays as it is; fix it and run `/aesreload`.
+While `ore-generation.yml` or `loot-generation.yml` cannot be read, the default values of that file are used and the console says so with the reason. The other file keeps its own values. The broken file stays as it is; fix it and run `/aesreload`.
 
 ---
 

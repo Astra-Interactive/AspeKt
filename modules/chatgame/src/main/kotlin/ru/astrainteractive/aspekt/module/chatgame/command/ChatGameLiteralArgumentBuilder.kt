@@ -26,7 +26,7 @@ import ru.astrainteractive.klibs.mikro.core.util.tryCast
 internal class ChatGameLiteralArgumentBuilder(
     translationKrate: CachedKrate<PluginTranslation>,
     private val chatGameStore: ChatGameStore,
-    chatGameConfigKrate: CachedKrate<out ChatGameConfig?>,
+    chatGameConfigKrate: CachedKrate<ChatGameConfig>,
     private val payMoneyRewardUseCase: PayMoneyRewardUseCase,
     private val ioScope: CoroutineScope,
     private val multiplatformCommand: MultiplatformCommand,
@@ -40,7 +40,8 @@ internal class ChatGameLiteralArgumentBuilder(
         ioScope.launch(mutex) {
             supervisorScope {
                 val chatGame = chatGameStore.state.first().tryCast<ChatGameStore.State.Started>()
-                if (chatGame == null || chatGameConfig == null) {
+                val reward = chatGame?.chatGame?.reward ?: chatGameConfig.defaultReward
+                if (chatGame == null) {
                     player.sendMessage(translation.chatGame.noQuizAvailable)
                     return@supervisorScope
                 }
@@ -48,7 +49,7 @@ internal class ChatGameLiteralArgumentBuilder(
                     player.sendMessage(translation.chatGame.wrongAnswer)
                     return@supervisorScope
                 } else {
-                    when (val reward = chatGame.chatGame.reward) {
+                    when (reward) {
                         is Reward.Money -> {
                             val amount = payMoneyRewardUseCase.invoke(player.uuid, reward)
                             if (amount == null) {
