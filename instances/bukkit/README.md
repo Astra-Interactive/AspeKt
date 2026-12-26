@@ -1,1 +1,1 @@
-Starts AspeKt on Paper and wires the modules enabled in its config.
+Starts AspeKt on Paper and wires the modules switched on in `modules.yml`.

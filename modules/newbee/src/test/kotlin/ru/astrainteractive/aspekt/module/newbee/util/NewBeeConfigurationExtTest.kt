@@ -14,7 +14,6 @@ import kotlin.time.Duration.Companion.minutes
 class NewBeeConfigurationExtTest {
     private val defaultConfiguration = NewBeeConfiguration()
     private val customConfiguration = NewBeeConfiguration(
-        isEnabled = true,
         permissions = listOf("essentials.back"),
         isJoinMessageEnabled = false
     )

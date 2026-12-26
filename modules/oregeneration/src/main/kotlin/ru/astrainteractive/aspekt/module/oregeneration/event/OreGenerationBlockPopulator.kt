@@ -58,9 +58,7 @@ internal class OreGenerationBlockPopulator(
         chunkZ: Int,
         limitedRegion: LimitedRegion
     ) {
-        val currentConfiguration = configuration
-        if (!currentConfiguration.isEnabled) return
-        val ores = currentConfiguration.ores
+        val ores = configuration.ores
         if (ores.isEmpty()) return
 
         val minX = chunkX * CHUNK_SIZE

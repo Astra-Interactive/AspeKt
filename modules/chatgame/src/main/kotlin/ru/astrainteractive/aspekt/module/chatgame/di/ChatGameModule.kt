@@ -31,10 +31,7 @@ class ChatGameModule(
         )
     )
 
-    private val chatGameServiceTask = ChatGameServiceTask(
-        chatGameStore = chatGameStore,
-        chatGameConfigKrate = chatGameConfigKrate,
-    )
+    private val chatGameServiceTask = ChatGameServiceTask(chatGameStore = chatGameStore)
 
     private val chatGameService = IntervalService(
         interval = chatGameConfigKrate.cachedStateFlow.map { config -> config.timer.delay },

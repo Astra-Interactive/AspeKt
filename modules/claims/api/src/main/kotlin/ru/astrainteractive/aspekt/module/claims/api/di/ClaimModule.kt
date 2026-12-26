@@ -42,8 +42,4 @@ class ClaimModule(
 
     @Suppress("TrivialLambdaReference")
     val lifecycle: Lifecycle = Lifecycle.Lambda(onDisable = { moduleIoScope.cancel() })
-
-    companion object {
-        fun resolveConfigurationFile(dataFolder: File): File = dataFolder.resolve("claims.yml")
-    }
 }

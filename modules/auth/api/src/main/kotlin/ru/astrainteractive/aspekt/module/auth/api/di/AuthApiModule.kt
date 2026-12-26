@@ -38,8 +38,4 @@ class AuthApiModule(
             moduleIoScope.cancel()
         }
     )
-
-    companion object {
-        fun resolveConfigurationFile(dataFolder: File): File = dataFolder.resolve("api.yml")
-    }
 }

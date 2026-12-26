@@ -52,8 +52,4 @@ class AntiSwearModule(
             swearRepository.clear()
         }
     )
-
-    companion object {
-        fun resolveConfigurationFile(dataFolder: File): File = dataFolder.resolve("antiswear.yml")
-    }
 }

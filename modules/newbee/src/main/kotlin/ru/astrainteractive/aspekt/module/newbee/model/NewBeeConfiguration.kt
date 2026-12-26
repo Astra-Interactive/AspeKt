@@ -9,8 +9,6 @@ import kotlin.time.Duration.Companion.minutes
 
 @Serializable
 internal data class NewBeeConfiguration(
-    @SerialName("is_enabled")
-    val isEnabled: Boolean = false,
     @SerialName("newbee_duration")
     @Serializable(DurationSerializer::class)
     val newBeeDuration: Duration = 1.hours,

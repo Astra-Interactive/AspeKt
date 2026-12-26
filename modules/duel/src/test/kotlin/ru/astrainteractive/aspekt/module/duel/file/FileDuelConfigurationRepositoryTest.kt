@@ -3,6 +3,7 @@
 package ru.astrainteractive.aspekt.module.duel.file
 
 import com.charleskorn.kaml.Yaml
+import com.charleskorn.kaml.YamlConfiguration
 import kotlinx.coroutines.test.TestScope
 import kotlinx.serialization.encodeToString
 import ru.astrainteractive.aspekt.module.duel.model.DuelConfiguration
@@ -15,6 +16,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class FileDuelConfigurationRepositoryTest {
+    private val yaml = Yaml(configuration = YamlConfiguration(strictMode = false))
     private val directory: File = createTempDirectory().toFile()
     private val configurationFile = directory.resolve("duel.yml")
     private val queuedScope = TestScope()
@@ -22,10 +24,7 @@ class FileDuelConfigurationRepositoryTest {
         atomicTextFile = AtomicTextFile(configurationFile),
         ioScope = queuedScope
     )
-    private val repository = FileDuelConfigurationRepository(
-        queuedTextFile = queuedTextFile,
-        stringFormat = Yaml.default
-    )
+    private val repository = FileDuelConfigurationRepository(queuedTextFile = queuedTextFile, stringFormat = yaml)
 
     @AfterTest
     fun deleteDirectory() {
@@ -35,7 +34,7 @@ class FileDuelConfigurationRepositoryTest {
     private fun reopenRepository(): FileDuelConfigurationRepository {
         return FileDuelConfigurationRepository(
             queuedTextFile = QueuedTextFile(atomicTextFile = AtomicTextFile(configurationFile), ioScope = queuedScope),
-            stringFormat = Yaml.default
+            stringFormat = yaml
         )
     }
 
@@ -49,7 +48,7 @@ class FileDuelConfigurationRepositoryTest {
     }
 
     @Test
-    fun GIVEN_file_with_only_is_enabled_WHEN_reloaded_and_awaited_THEN_defaults_are_filled_and_flag_is_kept() {
+    fun GIVEN_file_with_only_is_enabled_WHEN_reloaded_and_awaited_THEN_defaults_are_filled() {
         configurationFile.writeText("is_enabled: true\n")
 
         repository.reload()
@@ -58,7 +57,7 @@ class FileDuelConfigurationRepositoryTest {
         assertTrue(configurationFile.readText().contains("time_limit:"))
         val reopened = reopenRepository()
         reopened.reload()
-        assertEquals(DuelConfiguration(isEnabled = true), reopened.find())
+        assertEquals(DuelConfiguration(), reopened.find())
     }
 
     @Test
@@ -97,7 +96,7 @@ class FileDuelConfigurationRepositoryTest {
 
     @Test
     fun GIVEN_saved_configuration_WHEN_write_is_pending_THEN_find_and_reload_keep_it_until_awaited() {
-        val saved = DuelConfiguration(isEnabled = true, timeLimit = DuelConfiguration.TimeLimit(durationSeconds = 120))
+        val saved = DuelConfiguration(timeLimit = DuelConfiguration.TimeLimit(durationSeconds = 120))
 
         repository.save(saved)
         assertEquals(saved, repository.find())

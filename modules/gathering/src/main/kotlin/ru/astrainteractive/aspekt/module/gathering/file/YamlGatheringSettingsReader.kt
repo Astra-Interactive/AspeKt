@@ -67,7 +67,23 @@ internal class YamlGatheringSettingsReader(
             )
     }
 
+    private fun writeDefaultKeys(source: YamlGatheringSettings) {
+        runCatching { yaml.writeIntoFile(source, file) }.onFailure { t ->
+            val defaultsError = when (t) {
+                is IOException -> GatheringSettingsWriteError("Could not write ${file.name}: ${t.message}", t)
+
+                is SerializationException -> {
+                    GatheringSettingsEncodeError("Could not encode the default keys: ${t.message}", t)
+                }
+
+                else -> GatheringUnknownError("Could not save ${file.name}: $t", t)
+            }
+            warn { "The default keys are not filled in, the file is used as it is. ${defaultsError.message}" }
+        }
+    }
+
     private fun readSource(): Result<YamlGatheringSettings> {
+        if (file.length() == 0L) return Result.success(YamlGatheringSettings().also(::writeDefaultKeys))
         val text = readText().getOrElse { t -> return Result.failure(t) }
         val node = runCatching { yaml.parseToYamlNode(text) }.getOrElse { t ->
             val nodeError = when (t) {
@@ -77,21 +93,8 @@ internal class YamlGatheringSettingsReader(
             return Result.failure(nodeError)
         }
         val source = decode<YamlGatheringSettings>(node).getOrElse { t -> return Result.failure(t) }
-        val isFilledIn = node is YamlMap && node.entries.size > 1
-        if (!isFilledIn) {
-            runCatching { yaml.writeIntoFile(source, file) }.onFailure { t ->
-                val defaultsError = when (t) {
-                    is IOException -> GatheringSettingsWriteError("Could not write ${file.name}: ${t.message}", t)
-
-                    is SerializationException -> {
-                        GatheringSettingsEncodeError("Could not encode the default keys: ${t.message}", t)
-                    }
-
-                    else -> GatheringUnknownError("Could not save ${file.name}: $t", t)
-                }
-                warn { "The default keys are not filled in, the file is used as it is. ${defaultsError.message}" }
-            }
-        }
+        val isOnlyOldFlag = node is YamlMap && node.entries.keys.all { key -> key.content == OLD_FLAG_KEY }
+        if (isOnlyOldFlag) writeDefaultKeys(source)
         return Result.success(source)
     }
 
@@ -176,6 +179,7 @@ internal class YamlGatheringSettingsReader(
     }
 
     companion object {
+        private const val OLD_FLAG_KEY = "is_enabled"
         private val ALLOWED_TICK_INTERVAL = 1.seconds..1.minutes
         private val ALLOWED_WINDOW = Duration.ZERO..Gathering.ALLOWED_DURATION.endInclusive
     }

@@ -89,7 +89,7 @@ internal fun testArenaPoints(): ArenaPoints {
 }
 
 internal fun testConfiguration(): DuelConfiguration {
-    return DuelConfiguration(isEnabled = true, arena = testArenaPoints())
+    return DuelConfiguration(arena = testArenaPoints())
 }
 
 internal fun testFight(

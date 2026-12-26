@@ -10,7 +10,6 @@ import ru.astrainteractive.astralibs.lifecycle.Lifecycle
 import ru.astrainteractive.klibs.kstorage.api.asCachedKrate
 import ru.astrainteractive.klibs.kstorage.api.impl.DefaultMutableKrate
 import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
-import java.io.File
 
 class MenuModule(
     coreModule: CoreModule,
@@ -49,9 +48,5 @@ class MenuModule(
                 menuCommandModule.lifecycle.onDisable()
             }
         )
-    }
-
-    companion object {
-        fun resolveConfigurationFile(dataFolder: File): File = dataFolder.resolve("menu.yml")
     }
 }

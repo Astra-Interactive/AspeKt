@@ -1,5 +1,8 @@
 package ru.astrainteractive.aspekt.module.claims.forge.di
 
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import ru.astrainteractive.aspekt.core.di.CoreModule
 import ru.astrainteractive.aspekt.module.claims.api.command.di.ClaimCommandModule
 import ru.astrainteractive.aspekt.module.claims.api.di.ClaimModule
@@ -12,6 +15,8 @@ class ForgeClaimModule(
     commandRegistrarContext: CommandRegistrarContext,
     coreModule: CoreModule
 ) {
+    private val moduleMainScope = CoroutineScope(coreModule.dispatchers.Main + SupervisorJob())
+
     private val claimModule = ClaimModule(
         stringFormat = coreModule.jsonStringFormat,
         dataFolder = coreModule.dataFolder,
@@ -23,7 +28,8 @@ class ForgeClaimModule(
     @Suppress("UnusedPrivateProperty")
     private val forgeClaimEvent = ForgeClaimEvent(
         translationKrate = coreModule.translationKrate,
-        checkChunkActionUseCase = claimModule.checkChunkActionUseCase
+        checkChunkActionUseCase = claimModule.checkChunkActionUseCase,
+        mainScope = moduleMainScope
     )
 
     private val claimCommandModule = ClaimCommandModule(
@@ -40,6 +46,7 @@ class ForgeClaimModule(
         },
         onDisable = {
             claimCommandModule.lifecycle.onDisable()
+            moduleMainScope.cancel()
             claimModule.lifecycle.onDisable()
         }
     )

@@ -2,6 +2,7 @@ package ru.astrainteractive.aspekt.module.pvpguard.bukkit.di
 
 import ru.astrainteractive.aspekt.core.di.BukkitCoreModule
 import ru.astrainteractive.aspekt.core.di.CoreModule
+import ru.astrainteractive.aspekt.core.util.krateOf
 import ru.astrainteractive.aspekt.module.pvpguard.api.di.PvpGuardModule
 import ru.astrainteractive.aspekt.module.pvpguard.bukkit.event.IgniterListener
 import ru.astrainteractive.aspekt.module.pvpguard.bukkit.event.PlayerHarmListener
@@ -14,10 +15,7 @@ import ru.astrainteractive.aspekt.module.pvpguard.bukkit.model.PvpGuardConfigura
 import ru.astrainteractive.aspekt.module.pvpguard.bukkit.usecase.CheckHarmForbiddenUseCase
 import ru.astrainteractive.aspekt.module.pvpguard.bukkit.usecase.FindCulpritUseCase
 import ru.astrainteractive.astralibs.lifecycle.Lifecycle
-import ru.astrainteractive.astralibs.util.parseOrWriteIntoDefault
 import ru.astrainteractive.klibs.kstorage.api.asCachedMutableKrate
-import ru.astrainteractive.klibs.kstorage.api.impl.DefaultMutableKrate
-import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
 import java.io.File
 
 class BukkitPvpGuardModule(
@@ -25,18 +23,9 @@ class BukkitPvpGuardModule(
     bukkitCoreModule: BukkitCoreModule,
     pvpGuardModule: PvpGuardModule
 ) {
-    private val logger = JUtiltLogger("AspeKt-PvpGuard")
-
-    private val configKrate = DefaultMutableKrate(
-        factory = ::PvpGuardConfiguration,
-        loader = {
-            coreModule.yamlFormat.parseOrWriteIntoDefault(
-                file = resolveConfigurationFile(coreModule.dataFolder),
-                logger = logger,
-                default = ::PvpGuardConfiguration
-            )
-        }
-    ).asCachedMutableKrate()
+    private val configKrate = coreModule.yamlFormat
+        .krateOf(file = resolveConfigurationFile(coreModule.dataFolder), factory = ::PvpGuardConfiguration)
+        .asCachedMutableKrate()
 
     private val checkHarmForbiddenUseCase = CheckHarmForbiddenUseCase(
         configKrate = configKrate,
@@ -84,8 +73,7 @@ class BukkitPvpGuardModule(
             respawnBlockListener.onEnable()
         },
         onReload = {
-            runCatching { configKrate.getValue() }
-                .onFailure { t -> logger.error(t) { "Could not reload the configuration, the loaded one stays" } }
+            configKrate.getValue()
             igniterListener.onEnable()
             playerHarmListener.onEnable()
             respawnBlockListener.onEnable()

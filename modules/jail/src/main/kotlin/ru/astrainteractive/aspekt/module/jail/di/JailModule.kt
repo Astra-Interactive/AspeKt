@@ -14,7 +14,6 @@ import ru.astrainteractive.aspekt.module.jail.usecase.TeleportInmateToJailUseCas
 import ru.astrainteractive.astralibs.lifecycle.Lifecycle
 import ru.astrainteractive.astralibs.service.IntervalService
 import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
-import java.io.File
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
 
@@ -82,7 +81,5 @@ class JailModule(
 
     companion object {
         private val UN_JAIL_CHECK_INTERVAL = 10.seconds
-
-        fun resolveConfigurationFile(dataFolder: File): File = dataFolder.resolve("jail.yml")
     }
 }

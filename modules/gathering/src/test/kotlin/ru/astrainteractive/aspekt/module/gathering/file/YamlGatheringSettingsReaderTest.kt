@@ -275,7 +275,6 @@ class YamlGatheringSettingsReaderTest {
 
     private companion object {
         val REQUIRED_KEYS = listOf(
-            "is_enabled",
             "tick_interval",
             "missed_after",
             "missed_announcements",
