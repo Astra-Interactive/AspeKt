@@ -14,7 +14,6 @@ import ru.astrainteractive.aspekt.core.plugin.model.PluginTranslation
 import ru.astrainteractive.aspekt.core.util.krateOf
 import ru.astrainteractive.astralibs.command.api.brigadier.command.MultiplatformCommand
 import ru.astrainteractive.astralibs.command.api.registrar.CommandRegistrarContext
-import ru.astrainteractive.astralibs.coroutines.withTimings
 import ru.astrainteractive.astralibs.lifecycle.Lifecycle
 import ru.astrainteractive.astralibs.localization.markup.AutoComponentSerializer
 import ru.astrainteractive.astralibs.localization.markup.KyoriComponentSerializer
@@ -39,19 +38,15 @@ class CoreModule(
         operator fun invoke(mainScope: CoroutineScope): CommandRegistrarContext
     }
 
-    val ioScope = CoroutineFeature
-        .Default(dispatchers.IO + SupervisorJob() + buildCoroutineExceptionHandler())
-        .withTimings()
+    val ioScope = CoroutineFeature.Default(dispatchers.IO + SupervisorJob() + buildCoroutineExceptionHandler())
 
     val mainScope: CoroutineScope by lazy {
         CoroutineFeature
             .Default(dispatchers.Main + SupervisorJob() + buildCoroutineExceptionHandler())
-            .withTimings()
     }
 
     val unconfinedScope = CoroutineFeature
         .Default(dispatchers.Unconfined + SupervisorJob() + buildCoroutineExceptionHandler())
-        .withTimings()
 
     val commandRegistrarContext = commandRegistrarContextFactory.invoke(unconfinedScope)
 
