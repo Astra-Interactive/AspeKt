@@ -7,13 +7,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import net.kyori.adventure.text.Component
 import org.bukkit.Bukkit
-import org.bukkit.Material
 import org.bukkit.entity.Player
 import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.event.inventory.InventoryOpenEvent
 import org.bukkit.inventory.ItemStack
 import ru.astrainteractive.aspekt.core.plugin.model.PluginNamedPermission
 import ru.astrainteractive.aspekt.core.plugin.model.PluginTranslation
+import ru.astrainteractive.aspekt.module.menu.item.api.MenuItemStackResolver
 import ru.astrainteractive.aspekt.module.menu.model.MenuConfiguration
 import ru.astrainteractive.astralibs.coroutines.withTimings
 import ru.astrainteractive.astralibs.economy.EconomyFacade
@@ -41,7 +41,8 @@ internal class MenuGui(
     private val translation: PluginTranslation,
     private val menuModel: MenuConfiguration,
     private val dispatchers: KotlinDispatchers,
-    private val kyoriComponentSerializer: KyoriComponentSerializer
+    private val kyoriComponentSerializer: KyoriComponentSerializer,
+    private val menuItemStackResolver: MenuItemStackResolver
 ) : InventoryMenu() {
     override val menuScope: CoroutineScope = CoroutineFeature.Default(dispatchers.Main).withTimings()
     override val childComponents: List<CoroutineScope> = emptyList()
@@ -60,12 +61,10 @@ internal class MenuGui(
 
     private fun MenuConfiguration.MenuItem.toItemStackOrNull(): ItemStack? {
         val menuItem = this
-        val material = Material.getMaterial(menuItem.material) ?: return null
-        val itemStack = ItemStack(material, menuItem.amount)
+        val itemStack = menuItemStackResolver.findItemStack(menuItem.material, menuItem.amount) ?: return null
         itemStack.lore(menuItem.lore.map(kyoriComponentSerializer::toComponent))
         val itemMeta = itemStack.itemMeta
         itemMeta.displayName(kyoriComponentSerializer.toComponent(menuItem.name))
-        itemMeta.setCustomModelData(menuItem.customModelData)
         itemStack.itemMeta = itemMeta
         return itemStack
     }

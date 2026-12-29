@@ -30,9 +30,7 @@ internal data class MenuConfiguration(
         @SerialName("amount")
         val amount: Int = 1,
         @SerialName("material")
-        val material: String,
-        @SerialName("custom_model_data")
-        val customModelData: Int = 0,
+        val material: ItemMaterial,
         @SerialName("price")
         val price: Price = Price.Nothing,
         @SerialName("reward")
@@ -42,6 +40,25 @@ internal data class MenuConfiguration(
         @SerialName("visibility_conditions")
         val visibilityConditions: List<Condition> = emptyList()
     )
+
+    @Serializable
+    sealed interface ItemMaterial {
+        @Serializable
+        @SerialName("material")
+        data class Vanilla(
+            @SerialName("material")
+            val material: String,
+            @SerialName("custom_model_data")
+            val customModelData: Int = 0
+        ) : ItemMaterial
+
+        @Serializable
+        @SerialName("items_adder")
+        data class ItemsAdder(
+            @SerialName("namespace_id")
+            val namespaceId: ItemsAdderId
+        ) : ItemMaterial
+    }
 
     @Serializable
     sealed interface Condition {
