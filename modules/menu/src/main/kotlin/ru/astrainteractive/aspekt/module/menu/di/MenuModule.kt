@@ -4,6 +4,7 @@ import ru.astrainteractive.aspekt.core.di.BukkitCoreModule
 import ru.astrainteractive.aspekt.core.di.CoreModule
 import ru.astrainteractive.aspekt.module.menu.command.di.MenuCommandModule
 import ru.astrainteractive.aspekt.module.menu.file.readMenuModels
+import ru.astrainteractive.aspekt.module.menu.item.di.MenuItemModule
 import ru.astrainteractive.aspekt.module.menu.router.api.MenuRouter
 import ru.astrainteractive.aspekt.module.menu.router.bukkit.BukkitMenuRouter
 import ru.astrainteractive.astralibs.lifecycle.Lifecycle
@@ -26,7 +27,13 @@ class MenuModule(
         factory = { emptyList() }
     ).asCachedKrate()
 
-    private val menuRouter: MenuRouter = BukkitMenuRouter(coreModule, bukkitCoreModule)
+    private val menuItemModule = MenuItemModule()
+
+    private val menuRouter: MenuRouter = BukkitMenuRouter(
+        coreModule = coreModule,
+        bukkitCoreModule = bukkitCoreModule,
+        menuItemStackResolver = menuItemModule.menuItemStackResolver
+    )
 
     private val menuCommandModule = MenuCommandModule(
         coreModule = coreModule,
