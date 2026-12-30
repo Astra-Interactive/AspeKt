@@ -106,6 +106,7 @@ class FindGatheringStatusUseCaseTest {
             isWaitingForPlayers = true,
             isStartMessageSent = true,
             isEndMessageSent = false,
+            noticeCommands = emptyList(),
             isRestartedAfterStop = false,
             earlyStart = EarlyStartPolicy.OWN_DURATION,
             earlyStartWindow = 3.hours,

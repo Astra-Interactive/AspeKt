@@ -148,6 +148,7 @@ internal class YamlGatheringSettingsReader(
             isWaitingForPlayers = source.isWaitingForPlayers,
             isStartMessageSent = source.isStartMessageSent,
             isEndMessageSent = source.isEndMessageSent,
+            noticeCommands = source.noticeCommands.orEmpty(),
             isRestartedAfterStop = source.isRestartedAfterStop,
             earlyStart = source.earlyStart,
             earlyStartWindow = earlyStartWindow,

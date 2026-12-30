@@ -141,6 +141,7 @@ class StartGatheringUseCaseTest {
             isWaitingForPlayers = true,
             isStartMessageSent = true,
             isEndMessageSent = false,
+            noticeCommands = emptyList(),
             isRestartedAfterStop = false,
             earlyStart = earlyStart,
             earlyStartWindow = 3.hours,

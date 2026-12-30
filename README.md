@@ -523,6 +523,7 @@ missed_announcements: SINGLE   # SINGLE — one message with the real time left 
 missed_announcements_wait_for_players: true # Hold a missed message until somebody is online
 start_message: true            # Tell everyone when a gathering starts
 end_message: false             # Tell everyone when a gathering ends
+notice_commands: []            # Console commands for every message to the players, %message% is its text
 restart_after_stop: false      # true — stopping an early start keeps the scheduled start of the same day
 early_start: OWN_DURATION      # OWN_DURATION — an early start lasts its own duration | SCHEDULED_END — until the scheduled end
 early_start_window: 3h         # A start by hand this long before the schedule counts as the scheduled one;
@@ -555,6 +556,18 @@ gatherings:
 ```
 
 `name`, `bar_text` and `duration` are required. `name` and `bar_text` may be a map of language codes, as in [Localization](#localization). The bar is one for everyone, so its text is in one language, the first one of the map; the other messages are in the `gathering` section of `translations.yml`.
+
+**Notice commands** repeat the messages somewhere else, for example in Telegram and Discord through another plugin:
+
+```yaml
+notice_commands: ["mbsend all %message%"]
+```
+
+- `%message%` is the chat message without colours, in one line. Commands are written without `/`.
+- Every command runs once per message, whether anybody is online or not: for each `announce_before` moment, for a start when `start_message` is `true` and for an end when `end_message` is `true`. A message that is not sent to the chat runs no command. A late message follows `missed_announcements`; while `missed_announcements_wait_for_players` is `true`, it waits for a player, and so do its commands.
+- The text is in the default language: the first one of each text in the `gathering` section of `translations.yml` (the message and the time units) and of the `name` of the gathering. To send another language, put it first there.
+- An unknown or failed command is written to the console log, the gathering goes on.
+- A file without the key works as before; add the key by hand.
 
 **Mechanics:**
 

@@ -21,6 +21,8 @@ internal data class YamlGatheringSettings(
     val isStartMessageSent: Boolean = true,
     @SerialName("end_message")
     val isEndMessageSent: Boolean = false,
+    @SerialName("notice_commands")
+    val noticeCommands: List<String>? = emptyList(),
     @SerialName("restart_after_stop")
     val isRestartedAfterStop: Boolean = false,
     @SerialName("early_start")

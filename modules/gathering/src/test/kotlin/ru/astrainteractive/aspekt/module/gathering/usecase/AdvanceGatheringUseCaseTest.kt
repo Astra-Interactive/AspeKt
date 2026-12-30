@@ -121,6 +121,7 @@ class AdvanceGatheringUseCaseTest {
             isWaitingForPlayers = true,
             isStartMessageSent = true,
             isEndMessageSent = false,
+            noticeCommands = emptyList(),
             isRestartedAfterStop = isRestartedAfterStop,
             earlyStart = EarlyStartPolicy.OWN_DURATION,
             earlyStartWindow = 3.hours,

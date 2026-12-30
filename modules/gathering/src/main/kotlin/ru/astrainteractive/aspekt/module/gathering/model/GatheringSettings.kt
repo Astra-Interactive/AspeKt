@@ -10,6 +10,7 @@ internal data class GatheringSettings(
     val isWaitingForPlayers: Boolean,
     val isStartMessageSent: Boolean,
     val isEndMessageSent: Boolean,
+    val noticeCommands: List<String>,
     val isRestartedAfterStop: Boolean,
     val earlyStart: EarlyStartPolicy,
     val earlyStartWindow: Duration,
