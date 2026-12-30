@@ -20,12 +20,18 @@ internal class MenuLiteralArgumentBuilder(
     private val translation by translationKrate
     private val menuModels by menuModelsKrate
 
+    private fun findMenu(command: String): MenuConfiguration? {
+        return menuModels.firstOrNull { menu -> menu.command == command }
+            ?: menuModels.firstOrNull { menu -> menu.command == MAIN_MENU_COMMAND }
+            ?: menuModels.firstOrNull()
+    }
+
     fun build(): LiteralArgumentBuilder<Any> {
         return with(multiplatformCommand) {
             command("menu") {
                 runs(commandExceptionHandler::onException) { ctx ->
                     val player = ctx.requirePlayer()
-                    val menuModel = menuModels.firstOrNull()
+                    val menuModel = findMenu(MAIN_MENU_COMMAND)
                     if (menuModel == null) {
                         ctx.getSender().sendMessage(translation.menu.notFound)
                     } else {
@@ -39,9 +45,7 @@ internal class MenuLiteralArgumentBuilder(
                     hints { menuModels.map(MenuConfiguration::command) }
                     runs(commandExceptionHandler::onException) { ctx ->
                         val player = ctx.requirePlayer()
-                        val cmd = ctx.requireArgument(menuArg)
-                        val menuModel = menuModels.firstOrNull { menu -> menu.command == cmd }
-                            ?: menuModels.firstOrNull()
+                        val menuModel = findMenu(ctx.requireArgument(menuArg))
                         if (menuModel == null) {
                             ctx.getSender().sendMessage(translation.menu.notFound)
                         } else {
@@ -51,5 +55,9 @@ internal class MenuLiteralArgumentBuilder(
                 }
             }
         }
+    }
+
+    private companion object {
+        const val MAIN_MENU_COMMAND = "menu"
     }
 }
