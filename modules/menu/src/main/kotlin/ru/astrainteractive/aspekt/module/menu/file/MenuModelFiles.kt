@@ -18,6 +18,7 @@ internal fun readMenuModels(
         .orEmpty()
         .filter(File::exists)
         .filter(File::isFile)
+        .sortedBy(File::getName)
         .mapNotNull { file ->
             yamlFormat.parse<MenuConfiguration>(file)
                 .onFailure { t -> logger.error(t) { "The menu ${file.name} is skipped: it can't be read" } }

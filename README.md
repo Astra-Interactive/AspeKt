@@ -168,7 +168,7 @@ Define fully custom GUI menus in YAML — no coding required. Each file in `plug
 
 | Command              | Permission | Description                                          |
 |----------------------|------------|------------------------------------------------------|
-| `/menu`              | —          | Open the first defined menu                          |
+| `/menu`              | —          | Open the menu with `command: menu`, or the first file by name |
 | `/menu <name>`       | —          | Open the menu whose `command` value matches `<name>` |
 | `/invclose <player>` | —          | Close another player's open inventory                |
 
