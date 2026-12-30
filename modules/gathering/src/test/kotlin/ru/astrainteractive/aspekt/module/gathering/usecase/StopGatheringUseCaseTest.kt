@@ -29,6 +29,7 @@ import java.time.DayOfWeek
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 import java.util.logging.Level
 import java.util.logging.Logger
 import kotlin.test.AfterTest
@@ -134,6 +135,7 @@ class StopGatheringUseCaseTest {
             isStartMessageSent = true,
             isEndMessageSent = false,
             noticeCommands = emptyList(),
+            noticeCommandsLocale = Locale.ROOT,
             isRestartedAfterStop = isRestartedAfterStop,
             earlyStart = EarlyStartPolicy.OWN_DURATION,
             earlyStartWindow = 3.hours,

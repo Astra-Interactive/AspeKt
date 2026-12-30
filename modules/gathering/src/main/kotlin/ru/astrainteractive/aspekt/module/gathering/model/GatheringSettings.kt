@@ -1,6 +1,7 @@
 package ru.astrainteractive.aspekt.module.gathering.model
 
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 import kotlin.time.Duration
 
 internal data class GatheringSettings(
@@ -11,6 +12,7 @@ internal data class GatheringSettings(
     val isStartMessageSent: Boolean,
     val isEndMessageSent: Boolean,
     val noticeCommands: List<String>,
+    val noticeCommandsLocale: Locale,
     val isRestartedAfterStop: Boolean,
     val earlyStart: EarlyStartPolicy,
     val earlyStartWindow: Duration,
@@ -19,4 +21,8 @@ internal data class GatheringSettings(
     val dateTimeFormat: DateTimeFormatter,
     val gatherings: List<Gathering>,
     val invalidIds: Set<GatheringId>
-)
+) {
+    companion object {
+        val LANGUAGE_CODE_PATTERN = Regex("[A-Za-z]{2,4}(_[A-Za-z]{2,4})?")
+    }
+}

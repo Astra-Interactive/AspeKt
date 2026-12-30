@@ -8,6 +8,8 @@ internal class GatheringDurationError(message: String) : GatheringError(message,
 
 internal class GatheringDayError(message: String) : GatheringError(message, null)
 
+internal class GatheringLocaleError(message: String) : GatheringError(message, null)
+
 internal class GatheringTimeError(message: String, cause: Throwable) : GatheringError(message, cause)
 
 internal class GatheringTimeZoneError(message: String, cause: Throwable) : GatheringError(message, cause)

@@ -524,6 +524,7 @@ missed_announcements_wait_for_players: true # Hold a missed message until somebo
 start_message: true            # Tell everyone when a gathering starts
 end_message: false             # Tell everyone when a gathering ends
 notice_commands: []            # Console commands for every message to the players, %message% is its text
+notice_commands_locale: null   # The language of %message% for these commands, for example ru_ru; null — the default language
 restart_after_stop: false      # true — stopping an early start keeps the scheduled start of the same day
 early_start: OWN_DURATION      # OWN_DURATION — an early start lasts its own duration | SCHEDULED_END — until the scheduled end
 early_start_window: 3h         # A start by hand this long before the schedule counts as the scheduled one;
@@ -561,13 +562,16 @@ gatherings:
 
 ```yaml
 notice_commands: ["mbsend all %message%"]
+notice_commands_locale: ru_ru
 ```
 
 - `%message%` is the chat message without colours, in one line. Commands are written without `/`.
 - Every command runs once per message, whether anybody is online or not: for each `announce_before` moment, for a start when `start_message` is `true` and for an end when `end_message` is `true`. A message that is not sent to the chat runs no command. A late message follows `missed_announcements`; while `missed_announcements_wait_for_players` is `true`, it waits for a player, and so do its commands.
-- The text is in the default language: the first one of each text in the `gathering` section of `translations.yml` (the message and the time units) and of the `name` of the gathering. To send another language, put it first there.
+- `notice_commands_locale` is the language of `%message%`, a code like `ru_ru` or `en_us`: of the message and the time units from the `gathering` section of `translations.yml` and of the `name` of the gathering. A text without that language is sent in its default language, the first one of its map. Players still read the chat in their client language.
+- Without `notice_commands_locale`, or when it is `null` or blank, every text is sent in its default language.
+- A value that is not a language code (`ru-ru`, `русский`) pauses the gatherings until it is fixed, like any other wrong value outside `gatherings`; the reason is in the console.
 - An unknown or failed command is written to the console log, the gathering goes on.
-- A file without the key works as before; add the key by hand.
+- A file without these keys works as before; add them by hand.
 
 **Mechanics:**
 

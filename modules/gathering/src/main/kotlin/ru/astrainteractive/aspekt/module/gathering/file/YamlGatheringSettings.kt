@@ -23,6 +23,8 @@ internal data class YamlGatheringSettings(
     val isEndMessageSent: Boolean = false,
     @SerialName("notice_commands")
     val noticeCommands: List<String>? = emptyList(),
+    @SerialName("notice_commands_locale")
+    val noticeCommandsLocale: String? = null,
     @SerialName("restart_after_stop")
     val isRestartedAfterStop: Boolean = false,
     @SerialName("early_start")

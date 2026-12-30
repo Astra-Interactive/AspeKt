@@ -36,10 +36,10 @@ internal class BukkitGatheringNotifier(
             .onFailure { t -> error(t) { "The notice command failed: $command" } }
     }
 
-    private suspend fun runCommands(templates: List<String>, message: LocalizableComponent) {
+    private suspend fun runCommands(templates: List<String>, message: LocalizableComponent, locale: Locale) {
         if (templates.isEmpty()) return
         val text = PlainTextComponentSerializer.plainText()
-            .serialize(message.toComponent(Locale.ROOT))
+            .serialize(message.toComponent(locale))
             .replace(LINE_BREAK, " ")
         val commands = templates.map { template -> template.replace(MESSAGE_PLACEHOLDER, text) }
         withContext(dispatchers.Main) {
@@ -78,7 +78,11 @@ internal class BukkitGatheringNotifier(
             is GatheringNotice.ImpossibleRunningEnded -> return
         }
         Bukkit.getOnlinePlayers().forEach { player -> player.sendMessage(message.toComponent(player.locale())) }
-        runCommands(templates = settings.noticeCommands, message = message)
+        runCommands(
+            templates = settings.noticeCommands,
+            message = message,
+            locale = settings.noticeCommandsLocale
+        )
     }
 
     companion object {

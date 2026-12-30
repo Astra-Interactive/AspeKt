@@ -28,6 +28,7 @@ import java.time.DayOfWeek
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -122,6 +123,7 @@ class AdvanceGatheringUseCaseTest {
             isStartMessageSent = true,
             isEndMessageSent = false,
             noticeCommands = emptyList(),
+            noticeCommandsLocale = Locale.ROOT,
             isRestartedAfterStop = isRestartedAfterStop,
             earlyStart = EarlyStartPolicy.OWN_DURATION,
             earlyStartWindow = 3.hours,

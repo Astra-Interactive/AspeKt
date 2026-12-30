@@ -26,6 +26,7 @@ import java.time.DayOfWeek
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -107,6 +108,7 @@ class FindGatheringStatusUseCaseTest {
             isStartMessageSent = true,
             isEndMessageSent = false,
             noticeCommands = emptyList(),
+            noticeCommandsLocale = Locale.ROOT,
             isRestartedAfterStop = false,
             earlyStart = EarlyStartPolicy.OWN_DURATION,
             earlyStartWindow = 3.hours,

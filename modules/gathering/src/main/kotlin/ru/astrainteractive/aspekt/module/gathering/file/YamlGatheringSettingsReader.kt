@@ -18,6 +18,7 @@ import ru.astrainteractive.aspekt.module.gathering.util.findScheduleOverlaps
 import ru.astrainteractive.aspekt.module.gathering.util.parseDuration
 import ru.astrainteractive.aspekt.module.gathering.util.parseGatheringId
 import ru.astrainteractive.aspekt.module.gathering.util.parseGatheringSchedule
+import ru.astrainteractive.aspekt.module.gathering.util.parseNoticeLocale
 import ru.astrainteractive.aspekt.module.gathering.util.parseTimeFormat
 import ru.astrainteractive.astralibs.util.writeIntoFile
 import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
@@ -134,6 +135,8 @@ internal class YamlGatheringSettingsReader(
         val missedAfter = parseDuration(source.missedAfter, ALLOWED_WINDOW).getOrElse { t -> return Result.failure(t) }
         val earlyStartWindow = parseDuration(source.earlyStartWindow, ALLOWED_WINDOW)
             .getOrElse { t -> return Result.failure(t) }
+        val noticeCommandsLocale = parseNoticeLocale(source.noticeCommandsLocale.orEmpty())
+            .getOrElse { t -> return Result.failure(t) }
         val timeFormat = parseTimeFormat(source.timeFormat).getOrElse { t -> return Result.failure(t) }
         val dateTimeFormat = parseTimeFormat(source.dateTimeFormat).getOrElse { t -> return Result.failure(t) }
         val gatheringById = source.gatherings.orEmpty().mapValues { entry ->
@@ -149,6 +152,7 @@ internal class YamlGatheringSettingsReader(
             isStartMessageSent = source.isStartMessageSent,
             isEndMessageSent = source.isEndMessageSent,
             noticeCommands = source.noticeCommands.orEmpty(),
+            noticeCommandsLocale = noticeCommandsLocale,
             isRestartedAfterStop = source.isRestartedAfterStop,
             earlyStart = source.earlyStart,
             earlyStartWindow = earlyStartWindow,
