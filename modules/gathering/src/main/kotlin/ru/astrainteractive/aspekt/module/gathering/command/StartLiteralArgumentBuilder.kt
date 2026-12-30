@@ -79,6 +79,7 @@ internal class StartLiteralArgumentBuilder(
                 ) { idArg ->
                     hints {
                         settingsKrate.cachedValue
+                            ?.catalog
                             ?.gatherings
                             .orEmpty()
                             .map { gathering -> gathering.id.value }

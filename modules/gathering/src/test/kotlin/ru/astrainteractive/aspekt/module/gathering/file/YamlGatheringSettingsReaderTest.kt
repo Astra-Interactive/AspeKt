@@ -111,9 +111,9 @@ class YamlGatheringSettingsReaderTest {
 
         val settings = assertNotNull(reader.read())
 
-        assertEquals(listOf(GatheringId("sunday")), settings.gatherings.map(Gathering::id))
-        assertEquals(2.hours, settings.gatherings.single().duration)
-        assertEquals(setOf(GatheringId("broken")), settings.invalidIds)
+        assertEquals(listOf(GatheringId("sunday")), settings.catalog.gatherings.map(Gathering::id))
+        assertEquals(2.hours, settings.catalog.gatherings.single().duration)
+        assertEquals(setOf(GatheringId("broken")), settings.catalog.errorById.keys)
     }
 
     @Test
@@ -131,7 +131,7 @@ class YamlGatheringSettingsReaderTest {
         assertEquals(OverlapPolicy.REFUSE, first.overlap)
         assertEquals(first.tickInterval, second.tickInterval)
         assertEquals(first.overlap, second.overlap)
-        assertTrue(second.gatherings.isEmpty())
+        assertTrue(second.catalog.gatherings.isEmpty())
     }
 
     @Test
@@ -200,8 +200,8 @@ class YamlGatheringSettingsReaderTest {
     private fun assertBrokenGatheringSkipped(value: String) {
         val settings = assertNotNull(reader.read(), value)
 
-        assertEquals(listOf(GatheringId("sunday")), settings.gatherings.map(Gathering::id))
-        assertEquals(setOf(GatheringId("broken")), settings.invalidIds)
+        assertEquals(listOf(GatheringId("sunday")), settings.catalog.gatherings.map(Gathering::id))
+        assertEquals(setOf(GatheringId("broken")), settings.catalog.errorById.keys)
         val severe = logHandler.records.filter { record -> record.level == Level.SEVERE }
         assertEquals(
             1,
@@ -250,8 +250,8 @@ class YamlGatheringSettingsReaderTest {
 
             val settings = assertNotNull(reader.read(), value)
 
-            assertEquals(listOf(GatheringId("sunday")), settings.gatherings.map(Gathering::id))
-            assertTrue(settings.invalidIds.isEmpty())
+            assertEquals(listOf(GatheringId("sunday")), settings.catalog.gatherings.map(Gathering::id))
+            assertTrue(settings.catalog.errorById.isEmpty())
         }
     }
 

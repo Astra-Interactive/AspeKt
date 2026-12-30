@@ -40,7 +40,7 @@ internal class FindGatheringStatusUseCase(
     }
 
     private fun findNext(state: GatheringState, settings: GatheringSettings, now: Instant): GatheringStatus.Next? {
-        val occurrence = settings.gatherings
+        val occurrence = settings.catalog.gatherings
             .mapNotNull { gathering ->
                 findNextOccurrence(
                     gathering = gathering,

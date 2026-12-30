@@ -79,9 +79,9 @@ internal class BukkitGatheringNotifier(
         }
         Bukkit.getOnlinePlayers().forEach { player -> player.sendMessage(message.toComponent(player.locale())) }
         runCommands(
-            templates = settings.noticeCommands,
+            templates = settings.noticeCommands.orEmpty(),
             message = message,
-            locale = settings.noticeCommandsLocale
+            locale = settings.noticeCommandsLocale ?: Locale.ROOT
         )
     }
 

@@ -11,6 +11,7 @@ import ru.astrainteractive.aspekt.module.gathering.model.EarlyStartPolicy
 import ru.astrainteractive.aspekt.module.gathering.model.Gathering
 import ru.astrainteractive.aspekt.module.gathering.model.GatheringBarColor
 import ru.astrainteractive.aspekt.module.gathering.model.GatheringBarStyle
+import ru.astrainteractive.aspekt.module.gathering.model.GatheringCatalog
 import ru.astrainteractive.aspekt.module.gathering.model.GatheringId
 import ru.astrainteractive.aspekt.module.gathering.model.GatheringSchedule
 import ru.astrainteractive.aspekt.module.gathering.model.GatheringSettings
@@ -25,7 +26,6 @@ import ru.astrainteractive.klibs.kstorage.api.impl.DefaultMutableKrate
 import java.time.DayOfWeek
 import java.time.LocalTime
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -113,10 +113,9 @@ class FindGatheringStatusUseCaseTest {
             earlyStart = EarlyStartPolicy.OWN_DURATION,
             earlyStartWindow = 3.hours,
             overlap = overlap,
-            timeFormat = DateTimeFormatter.ofPattern("HH:mm"),
-            dateTimeFormat = DateTimeFormatter.ofPattern("dd.MM HH:mm"),
-            gatherings = listOf(sunday, party),
-            invalidIds = emptySet()
+            timeFormat = "HH:mm",
+            dateTimeFormat = "dd.MM HH:mm",
+            catalog = GatheringCatalog(gatherings = listOf(sunday, party), errorById = emptyMap())
         )
     }
 
@@ -187,7 +186,7 @@ class FindGatheringStatusUseCaseTest {
     @Test
     fun GIVEN_unformattable_time_WHEN_status_is_read_THEN_start_is_local_date_time(): TestResult {
         return runTest {
-            val unformattable = DateTimeFormatter.ofPattern("pH:mm")
+            val unformattable = "pH:mm"
             settingsKrate.save(buildSettings().copy(timeFormat = unformattable, dateTimeFormat = unformattable))
             clock.current = SUNDAY_START - 1.hours
 
