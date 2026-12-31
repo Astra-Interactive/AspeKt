@@ -29,6 +29,7 @@ import ru.astrainteractive.aspekt.module.pvpguard.bukkit.di.BukkitPvpGuardModule
 import ru.astrainteractive.aspekt.module.restrictions.di.RestrictionModule
 import ru.astrainteractive.aspekt.module.sethome.api.di.SetHomeModule
 import ru.astrainteractive.aspekt.module.sit.di.SitModule
+import ru.astrainteractive.aspekt.module.street.di.StreetModule
 import ru.astrainteractive.aspekt.module.treecapitator.di.TreeCapitatorModule
 import ru.astrainteractive.astralibs.lifecycle.Lifecycle
 
@@ -132,6 +133,11 @@ internal class FeatureModules(
             lifecycleFactory = { GatheringModule(coreModule, bukkitCoreModule).lifecycle }
         ),
         ModuleEntry(
+            name = "street",
+            enabledSelector = ModulesConfiguration::street,
+            lifecycleFactory = { StreetModule(coreModule, bukkitCoreModule).lifecycle }
+        ),
+        ModuleEntry(
             name = "sethome",
             enabledSelector = ModulesConfiguration::sethome,
             lifecycleFactory = {
@@ -222,6 +228,8 @@ internal class FeatureModules(
         @SerialName("pvp_guard")
         val pvpGuard: Boolean = false,
         @SerialName("duel")
-        val duel: Boolean = false
+        val duel: Boolean = false,
+        @SerialName("street")
+        val street: Boolean = false
     )
 }

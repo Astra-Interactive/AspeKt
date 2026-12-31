@@ -45,6 +45,8 @@ data class PluginTranslation(
     val duel: Duel = Duel(),
     @SerialName("gathering")
     val gathering: Gathering = Gathering(),
+    @SerialName("street")
+    val street: Street = Street(),
 ) {
     @Serializable
     data class CommandError(
@@ -1252,5 +1254,118 @@ data class PluginTranslation(
                 translation(MinecraftLocales.RU_RU, "&#dbbb18exit должен быть вне арены")
             }
         ),
+    )
+
+    @Serializable
+    data class Street(
+        @SerialName("prefix")
+        val prefix: LocalizedText = LocalizedText.shared("&7[&#DBB72BPLOT&7] "),
+        @SerialName("claimed")
+        val claimed: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(MinecraftLocales.EN_US, "&#42f596The plot is yours")
+                translation(MinecraftLocales.RU_RU, "&#42f596Участок ваш")
+            }
+        ),
+        @SerialName("not_plot")
+        val notPlot: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(
+                    MinecraftLocales.EN_US,
+                    "&#db2c18There is no plot here: this is a road or land outside the street"
+                )
+                translation(MinecraftLocales.RU_RU, "&#db2c18Здесь нет участка: это дорога или земля вне улицы")
+            }
+        ),
+        @SerialName("other_town")
+        val otherTown: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(MinecraftLocales.EN_US, "&#db2c18This plot belongs to another town")
+                translation(MinecraftLocales.RU_RU, "&#db2c18Это участок другого города")
+            }
+        ),
+        @SerialName("occupied")
+        val occupied: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(MinecraftLocales.EN_US, "&#db2c18This plot is already taken")
+                translation(MinecraftLocales.RU_RU, "&#db2c18Этот участок уже занят")
+            }
+        ),
+        @SerialName("already_has_plot")
+        val alreadyHasPlot: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(MinecraftLocales.EN_US, "&#db2c18You already have a plot, only one per player")
+                translation(MinecraftLocales.RU_RU, "&#db2c18У вас уже есть участок, на игрока только один")
+            }
+        ),
+        @SerialName("unavailable")
+        val unavailable: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(MinecraftLocales.EN_US, "&#dbbb18The street is unavailable right now, try again later")
+                translation(MinecraftLocales.RU_RU, "&#dbbb18Улица сейчас недоступна, попробуйте позже")
+            }
+        ),
+        @SerialName("npc_placed")
+        val npcPlaced: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(MinecraftLocales.EN_US, "&#42f596The NPC is placed")
+                translation(MinecraftLocales.RU_RU, "&#42f596НПС поставлен")
+            }
+        ),
+        @SerialName("npc_moved")
+        val npcMoved: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(MinecraftLocales.EN_US, "&#42f596The NPC is moved here")
+                translation(MinecraftLocales.RU_RU, "&#42f596НПС перенесён сюда")
+            }
+        ),
+        @SerialName("npc_removed")
+        val npcRemoved: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(MinecraftLocales.EN_US, "&#42f596The NPC is removed")
+                translation(MinecraftLocales.RU_RU, "&#42f596НПС убран")
+            }
+        ),
+        @SerialName("npc_missing")
+        val npcMissing: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(MinecraftLocales.EN_US, "&#dbbb18You do not have this NPC")
+                translation(MinecraftLocales.RU_RU, "&#dbbb18У вас нет такого НПС")
+            }
+        ),
+        @SerialName("not_own_plot")
+        val notOwnPlot: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(MinecraftLocales.EN_US, "&#db2c18NPCs can only be placed on your own plot")
+                translation(MinecraftLocales.RU_RU, "&#db2c18НПС можно ставить только на своём участке")
+            }
+        ),
+        @SerialName("npcs_loading")
+        val npcsLoading: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(MinecraftLocales.EN_US, "&#dbbb18NPCs are still loading, try again in a minute")
+                translation(MinecraftLocales.RU_RU, "&#dbbb18НПС ещё загружаются, попробуйте через минуту")
+            }
+        ),
+        @SerialName("unsafe_name")
+        val unsafeName: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(
+                    MinecraftLocales.EN_US,
+                    "&#db2c18Your nickname cannot be used in an NPC command: only A-Z, 0-9 and _ . - are allowed"
+                )
+                translation(
+                    MinecraftLocales.RU_RU,
+                    "&#db2c18Ваш ник нельзя подставить в команду НПС: разрешены только латиница, цифры и _ . -"
+                )
+            }
+        ),
+        @SerialName("npc_failed")
+        val npcFailed: LocalizedText = prefix.concat(
+            LocalizedText.build {
+                translation(MinecraftLocales.EN_US, "&#db2c18Could not change the NPC, tell the administration")
+                translation(MinecraftLocales.RU_RU, "&#db2c18Не получилось изменить НПС, сообщите администрации")
+            }
+        )
     )
 }
