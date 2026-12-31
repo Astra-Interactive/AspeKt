@@ -64,6 +64,7 @@ dependencies {
     shadow(projects.modules.restrictions)
     shadow(projects.modules.sethome.api)
     shadow(projects.modules.sit)
+    shadow(projects.modules.street)
     shadow(projects.modules.treecapitator)
     shadow(projects.modules.command.api)
     shadow(projects.modules.command.bukkit)

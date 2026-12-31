@@ -19,6 +19,8 @@ enum class PluginPermission(override val value: String) : Permission {
     SET_BALANCE("aspekt.economy.set"),
     RTP_BYPASS("aspekt.rtpbypass"),
     GATHERING_MANAGE("aspekt.gathering.manage"),
+    PLOT_CLAIM("aspekt.plot.claim"),
+    PLOT_NPC("aspekt.plot.npc"),
 
     SET_HOME("aspekt.sethome"),
     DEL_HOME("aspekt.delhome"),

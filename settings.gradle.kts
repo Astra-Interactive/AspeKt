@@ -45,6 +45,8 @@ dependencyResolutionManagement {
         maven("https://maven.fabricmc.net/")
         maven("https://maven.playpro.com")
         maven("https://jitpack.io")
+        maven("https://repo.william278.net/releases")
+        maven("https://repo.fancyinnovations.com/releases")
     }
 }
 
@@ -101,3 +103,4 @@ include(
 )
 include(":modules:invisible-item-frames")
 include(":modules:gathering")
+include(":modules:street")
