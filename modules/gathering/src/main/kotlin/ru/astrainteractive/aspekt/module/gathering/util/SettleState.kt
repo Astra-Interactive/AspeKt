@@ -30,7 +30,7 @@ private fun GatheringState.endImpossibleRunning(now: Instant): GatheringStep {
 private fun settleRunning(state: GatheringState, settings: GatheringSettings, now: Instant): GatheringStep {
     val running = state.running ?: return GatheringStep(state = state, notices = emptyList())
     val gathering = settings.findGathering(running.id)
-    val isRemoved = gathering == null && running.id !in settings.catalog.errorById
+    val isRemoved = gathering == null && running.id !in settings.invalidIds
     val duration = gathering?.duration?.takeIf { !running.isDurationOverridden } ?: running.duration
     val current = running.copy(duration = duration)
     val overdue = now - current.computeEnd()

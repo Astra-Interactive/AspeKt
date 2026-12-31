@@ -168,7 +168,7 @@ internal class StartGatheringUseCase(
             val settings = settingsKrate.cachedValue ?: return@withLock StartGatheringResult.Unavailable
             val gathering = settings.findGathering(id)
             if (gathering == null) {
-                StartGatheringResult.NotFound(id = id, knownIds = settings.catalog.gatherings.map(Gathering::id))
+                StartGatheringResult.NotFound(id = id, knownIds = settings.gatherings.values.map(Gathering::id))
             } else {
                 start(
                     gathering = gathering,

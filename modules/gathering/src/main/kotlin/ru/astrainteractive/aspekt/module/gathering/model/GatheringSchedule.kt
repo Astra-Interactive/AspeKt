@@ -1,7 +1,10 @@
+@file:UseContextualSerialization(LocalTime::class, ZoneId::class)
+
 package ru.astrainteractive.aspekt.module.gathering.model
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.UseContextualSerialization
 import java.time.DayOfWeek
 import java.time.LocalTime
 import java.time.ZoneId
@@ -10,13 +13,10 @@ import kotlin.time.Duration.Companion.days
 @Serializable
 internal data class GatheringSchedule(
     @SerialName("day")
-    @Serializable(with = DayOfWeekSerializer::class)
     val day: DayOfWeek,
     @SerialName("time")
-    @Serializable(with = LocalTimeSerializer::class)
     val time: LocalTime,
     @SerialName("time_zone")
-    @Serializable(with = ZoneIdSerializer::class)
     val timeZone: ZoneId
 ) {
     companion object {

@@ -22,7 +22,6 @@ import ru.astrainteractive.aspekt.module.gathering.usecase.StartGatheringUseCase
 import ru.astrainteractive.aspekt.module.gathering.util.parseDuration
 import ru.astrainteractive.aspekt.module.gathering.util.roundUp
 import ru.astrainteractive.astralibs.command.api.brigadier.command.MultiplatformCommand
-import ru.astrainteractive.astralibs.command.api.exception.LocalizableComponentCommandException
 import ru.astrainteractive.astralibs.localization.component.LocalizableComponent
 import ru.astrainteractive.astralibs.server.KAudience
 import ru.astrainteractive.klibs.kstorage.api.CachedKrate
@@ -79,10 +78,9 @@ internal class StartLiteralArgumentBuilder(
                 ) { idArg ->
                     hints {
                         settingsKrate.cachedValue
-                            ?.catalog
                             ?.gatherings
                             .orEmpty()
-                            .map { gathering -> gathering.id.value }
+                            .map { entry -> entry.key.value }
                     }
                     runs(commandExceptionHandler::onException) { ctx ->
                         ctx.requirePermission(PluginPermission.GATHERING_MANAGE)
@@ -101,7 +99,8 @@ internal class StartLiteralArgumentBuilder(
                             ctx.requirePermission(PluginPermission.GATHERING_MANAGE)
                             val raw = ctx.requireArgument(durationArg)
                             val duration = parseDuration(raw, Gathering.ALLOWED_DURATION).getOrElse { _ ->
-                                throw LocalizableComponentCommandException(translation.gathering.wrongDuration(raw))
+                                ctx.getSender().sendMessage(translation.gathering.wrongDuration(raw))
+                                return@runs
                             }
                             start(
                                 sender = ctx.getSender(),

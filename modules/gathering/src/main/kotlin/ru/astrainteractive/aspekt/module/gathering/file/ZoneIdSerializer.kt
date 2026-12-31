@@ -1,4 +1,4 @@
-package ru.astrainteractive.aspekt.module.gathering.model
+package ru.astrainteractive.aspekt.module.gathering.file
 
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerializationException

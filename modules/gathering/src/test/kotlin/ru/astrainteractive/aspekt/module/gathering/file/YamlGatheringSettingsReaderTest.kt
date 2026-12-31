@@ -2,8 +2,7 @@
 
 package ru.astrainteractive.aspekt.module.gathering.file
 
-import com.charleskorn.kaml.Yaml
-import com.charleskorn.kaml.YamlConfiguration
+import ru.astrainteractive.aspekt.module.gathering.di.GatheringFormatModule
 import ru.astrainteractive.aspekt.module.gathering.fake.FakeClock
 import ru.astrainteractive.aspekt.module.gathering.fake.FakeLogHandler
 import ru.astrainteractive.aspekt.module.gathering.model.Gathering
@@ -28,11 +27,10 @@ import kotlin.time.Instant
 class YamlGatheringSettingsReaderTest {
     private val folder = Files.createTempDirectory("gathering_settings_test").toFile()
     private val file = File(folder, "gathering.yml")
-    private val yaml = Yaml(configuration = YamlConfiguration(encodeDefaults = true, strictMode = false))
     private val clock = FakeClock(Instant.parse("2026-12-24T12:00:00Z"))
     private val reader = YamlGatheringSettingsReader(
         file = file,
-        yaml = yaml,
+        yaml = GatheringFormatModule().yaml,
         clock = clock
     )
     private val logHandler = FakeLogHandler()
@@ -111,9 +109,9 @@ class YamlGatheringSettingsReaderTest {
 
         val settings = assertNotNull(reader.read())
 
-        assertEquals(listOf(GatheringId("sunday")), settings.catalog.gatherings.map(Gathering::id))
-        assertEquals(2.hours, settings.catalog.gatherings.single().duration)
-        assertEquals(setOf(GatheringId("broken")), settings.catalog.errorById.keys)
+        assertEquals(listOf(GatheringId("sunday")), settings.gatherings.values.map(Gathering::id))
+        assertEquals(2.hours, settings.gatherings.values.single().duration)
+        assertEquals(setOf(GatheringId("broken")), settings.invalidIds)
     }
 
     @Test
@@ -131,7 +129,7 @@ class YamlGatheringSettingsReaderTest {
         assertEquals(OverlapPolicy.REFUSE, first.overlap)
         assertEquals(first.tickInterval, second.tickInterval)
         assertEquals(first.overlap, second.overlap)
-        assertTrue(second.catalog.gatherings.isEmpty())
+        assertTrue(second.gatherings.isEmpty())
     }
 
     @Test
@@ -200,8 +198,8 @@ class YamlGatheringSettingsReaderTest {
     private fun assertBrokenGatheringSkipped(value: String) {
         val settings = assertNotNull(reader.read(), value)
 
-        assertEquals(listOf(GatheringId("sunday")), settings.catalog.gatherings.map(Gathering::id))
-        assertEquals(setOf(GatheringId("broken")), settings.catalog.errorById.keys)
+        assertEquals(listOf(GatheringId("sunday")), settings.gatherings.values.map(Gathering::id))
+        assertEquals(setOf(GatheringId("broken")), settings.invalidIds)
         val severe = logHandler.records.filter { record -> record.level == Level.SEVERE }
         assertEquals(
             1,
@@ -250,8 +248,8 @@ class YamlGatheringSettingsReaderTest {
 
             val settings = assertNotNull(reader.read(), value)
 
-            assertEquals(listOf(GatheringId("sunday")), settings.catalog.gatherings.map(Gathering::id))
-            assertTrue(settings.catalog.errorById.isEmpty())
+            assertEquals(listOf(GatheringId("sunday")), settings.gatherings.values.map(Gathering::id))
+            assertTrue(settings.invalidIds.isEmpty())
         }
     }
 

@@ -69,7 +69,7 @@ internal fun findOverlappedOccurrence(
     state: GatheringState,
     now: Instant
 ): GatheringOccurrence? {
-    return settings.catalog.gatherings
+    return settings.gatherings.values
         .filter { gathering -> gathering.id != running.id }
         .mapNotNull { gathering ->
             findNearestOccurrence(

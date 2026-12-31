@@ -1,6 +1,5 @@
 package ru.astrainteractive.aspekt.module.gathering.di
 
-import com.charleskorn.kaml.Yaml
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import ru.astrainteractive.aspekt.core.di.BukkitCoreModule
@@ -33,9 +32,10 @@ class GatheringModule(
     coreModule: CoreModule,
     bukkitCoreModule: BukkitCoreModule
 ) {
+    private val formatModule = GatheringFormatModule()
     private val settingsReader = YamlGatheringSettingsReader(
         file = resolveConfigurationFile(coreModule.dataFolder),
-        yaml = Yaml(configuration = Yaml.default.configuration.copy(encodeDefaults = true, strictMode = false)),
+        yaml = formatModule.yaml,
         clock = Clock.System
     )
     private val settingsKrate = DefaultMutableKrate<GatheringSettings?>(

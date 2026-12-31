@@ -13,9 +13,7 @@ import ru.astrainteractive.aspekt.module.gathering.model.EarlyStartPolicy
 import ru.astrainteractive.aspekt.module.gathering.model.Gathering
 import ru.astrainteractive.aspekt.module.gathering.model.GatheringBarColor
 import ru.astrainteractive.aspekt.module.gathering.model.GatheringBarStyle
-import ru.astrainteractive.aspekt.module.gathering.model.GatheringCatalog
 import ru.astrainteractive.aspekt.module.gathering.model.GatheringId
-import ru.astrainteractive.aspekt.module.gathering.model.GatheringIdError
 import ru.astrainteractive.aspekt.module.gathering.model.GatheringNotice
 import ru.astrainteractive.aspekt.module.gathering.model.GatheringSchedule
 import ru.astrainteractive.aspekt.module.gathering.model.GatheringSettings
@@ -131,10 +129,8 @@ class AdvanceGatheringUseCaseTest {
             overlap = overlap,
             timeFormat = "HH:mm",
             dateTimeFormat = "dd.MM HH:mm",
-            catalog = GatheringCatalog(
-                gatherings = gatherings,
-                errorById = invalidIds.associateWith { id -> GatheringIdError(id.value) }
-            )
+            gatherings = gatherings.associateBy(Gathering::id),
+            invalidIds = invalidIds
         )
     }
 
