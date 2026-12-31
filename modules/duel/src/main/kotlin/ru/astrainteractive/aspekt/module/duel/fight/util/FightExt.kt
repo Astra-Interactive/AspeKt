@@ -7,7 +7,9 @@ import ru.astrainteractive.aspekt.module.duel.fight.model.FightStage
 import ru.astrainteractive.aspekt.module.duel.fight.model.Fighter
 import ru.astrainteractive.aspekt.module.duel.model.DuelConfiguration
 import ru.astrainteractive.aspekt.module.pvpguard.api.model.PlayerId
+import ru.astrainteractive.klibs.mikro.core.util.tryCast
 import kotlin.math.ceil
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
@@ -40,10 +42,15 @@ internal fun Fight.concede(loser: PlayerId): Fight {
     return finish(FightOutcome.Victory(winner = selectOpponentId(loser), loser = loser))
 }
 
-internal fun Fight.leave(id: PlayerId): Fight {
+internal fun Fight.leave(id: PlayerId, now: Instant): Fight {
+    if (stage.isOver()) return this
     val isCountdown = stage is FightStage.Countdown
     val isResultless = rules.countdown.quitOutcome == DuelConfiguration.Countdown.QuitOutcome.NO_RESULT
-    return if (hasFighter(id) && isCountdown && isResultless) finish(FightOutcome.NoResult) else concede(id)
+    val left = if (hasFighter(id) && isCountdown && isResultless) finish(FightOutcome.NoResult) else concede(id)
+    val foughtFor = stage.tryCast<FightStage.Active>()
+        ?.let { active -> rules.timeLimit.durationSeconds.seconds - (active.endsAt - now) }
+        ?: Duration.ZERO
+    return left.copy(isWinCounted = foughtFor >= rules.finish.minWinDurationSeconds.seconds)
 }
 
 internal fun Fight.advance(now: Instant, health: FightHealth): Fight {

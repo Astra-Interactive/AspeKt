@@ -18,6 +18,7 @@ import ru.astrainteractive.aspekt.core.listener.fake.FakeServer
 import ru.astrainteractive.aspekt.module.duel.fake.FakeDuelConfigurationRepository
 import ru.astrainteractive.aspekt.module.duel.fight.event.FightMovementListener
 import ru.astrainteractive.aspekt.module.duel.fight.fake.FakeArenaTransfer
+import ru.astrainteractive.aspekt.module.duel.fight.fake.FakeClock
 import ru.astrainteractive.aspekt.module.duel.fight.fake.FakeFighterGateway
 import ru.astrainteractive.aspekt.module.duel.fight.memory.InMemoryFightCache
 import ru.astrainteractive.aspekt.module.duel.fight.model.Fight
@@ -59,7 +60,8 @@ class DuelSessionListenerTest {
             queueCache = InMemoryQueueCache(),
             fightCache = fightCache,
             fighterGateway = FakeFighterGateway(),
-            arenaTransfer = arenaTransfer
+            arenaTransfer = arenaTransfer,
+            clock = FakeClock(Instant.parse("2026-01-01T00:00:00Z"))
         ),
         mainScope = mainScope,
         plugin = plugin

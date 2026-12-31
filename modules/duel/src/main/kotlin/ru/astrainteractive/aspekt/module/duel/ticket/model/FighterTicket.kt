@@ -21,6 +21,8 @@ internal data class FighterTicket(
     val absorption: Double = 0.0,
     @SerialName("clipped_health")
     val clippedHealth: Double = 0.0,
+    @SerialName("condition")
+    val condition: PlayerCondition? = null,
     @SerialName("stray_items")
     val strayItems: List<StrayItem> = emptyList()
 )

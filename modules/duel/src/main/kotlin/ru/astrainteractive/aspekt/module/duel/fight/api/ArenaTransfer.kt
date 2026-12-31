@@ -7,7 +7,7 @@ import ru.astrainteractive.aspekt.module.duel.ticket.model.ReleaseReason
 import ru.astrainteractive.aspekt.module.pvpguard.api.model.PlayerId
 
 internal interface ArenaTransfer {
-    fun enter(fighter: Fighter, arena: Arena, rules: DuelConfiguration.Start): Boolean
+    fun enter(fighter: Fighter, arena: Arena, rules: DuelConfiguration): Boolean
 
     fun release(id: PlayerId, reason: ReleaseReason): Boolean
 }

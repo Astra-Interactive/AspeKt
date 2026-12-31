@@ -8,5 +8,6 @@ internal data class Fight(
     val second: Fighter,
     val arena: Arena,
     val rules: DuelConfiguration,
-    val stage: FightStage
+    val stage: FightStage,
+    val isWinCounted: Boolean
 )

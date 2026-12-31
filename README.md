@@ -378,7 +378,9 @@ start:
   restore_food: true
   remove_effects: true  # Take all effects off before the fight. With any value both get the effects from before the fight after it, with the same time left
 finish:
-  restore_loser_health: true
+  restore_condition: true # After the fight, health, food, saturation, exhaustion and fire of both fighters are what they were before it
+  restore_loser_health: true # Only with restore_condition: false
+  min_win_duration_seconds: 30 # 0..3600: an earlier surrender or quit is a defeat that adds no win. A knockout always counts
 items:
   spend_durability: false
   can_drop: false
@@ -413,7 +415,7 @@ commands:
 - The game mode of a fighter cannot be changed until the fight is over, and flight switched on in the fight is taken away.
 - Changed points and settings apply from the next fight.
 - `/aesreload` with a broken `duel.yml` or `duel_wins.yml`, switching the module off and stopping the server close the fight without a result and take both players out. The reason is in the log: a wrong value is named with its key, duels stay closed until it is corrected, and the file is not changed.
-- After a crash the players keep their items, get their effects back and appear at the exit when they join. This needs the module to be switched on. A player who has left the arena by then, for example while the module was off, stays where they are and keeps the present effects; the effects from before the fight are added to them. With `remove_effects: false` nothing is added, because nothing was removed.
+- After a crash the players keep their items, get their effects and their condition back and appear at the exit when they join. This needs the module to be switched on. A player who has left the arena by then, for example while the module was off, stays where they are and keeps the present effects; the effects from before the fight are added to them. With `remove_effects: false` nothing is added, because nothing was removed.
 - If the saved data of an unfinished duel cannot be read, it is kept, the reason is in the log on every join, and the player is not admitted to duels.
 - A player who joins the server inside the arena is moved to the exit.
 - A player who was falling or gliding when the fight started returns to the exit.

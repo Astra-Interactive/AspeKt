@@ -18,7 +18,7 @@ internal class FakeArenaTransfer(
     val released = mutableListOf<Release>()
     var duringRelease: (PlayerId) -> Unit = {}
 
-    override fun enter(fighter: Fighter, arena: Arena, rules: DuelConfiguration.Start): Boolean {
+    override fun enter(fighter: Fighter, arena: Arena, rules: DuelConfiguration): Boolean {
         val isEntered = fighter.id !in refusedIds
         if (isEntered) entered += fighter.id
         return isEntered

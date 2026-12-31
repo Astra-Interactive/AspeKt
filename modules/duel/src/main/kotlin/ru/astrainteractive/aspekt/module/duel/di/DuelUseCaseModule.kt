@@ -79,13 +79,15 @@ internal class DuelUseCaseModule(
     )
     val leaveDuelUseCase = LeaveDuelUseCase(
         fightCache = duelDataModule.fightCache,
-        queueCache = duelDataModule.queueCache
+        queueCache = duelDataModule.queueCache,
+        clock = Clock.System
     )
     val disconnectPlayerUseCase = DisconnectPlayerUseCase(
         queueCache = duelDataModule.queueCache,
         fightCache = duelDataModule.fightCache,
         fighterGateway = duelDataModule.fighterGateway,
-        arenaTransfer = duelDataModule.arenaTransfer
+        arenaTransfer = duelDataModule.arenaTransfer,
+        clock = Clock.System
     )
     val stopDuelsUseCase = StopDuelsUseCase(
         fightCache = duelDataModule.fightCache,

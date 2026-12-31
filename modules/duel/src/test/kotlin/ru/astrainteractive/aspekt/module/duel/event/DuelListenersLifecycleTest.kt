@@ -12,6 +12,7 @@ import ru.astrainteractive.aspekt.module.duel.fake.FakeDuelConfigurationReposito
 import ru.astrainteractive.aspekt.module.duel.fight.event.FightBlockListener
 import ru.astrainteractive.aspekt.module.duel.fight.event.FightMovementListener
 import ru.astrainteractive.aspekt.module.duel.fight.fake.FakeArenaTransfer
+import ru.astrainteractive.aspekt.module.duel.fight.fake.FakeClock
 import ru.astrainteractive.aspekt.module.duel.fight.fake.FakeFighterGateway
 import ru.astrainteractive.aspekt.module.duel.fight.memory.InMemoryFightCache
 import ru.astrainteractive.aspekt.module.duel.fight.usecase.DisconnectPlayerUseCase
@@ -26,6 +27,7 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.Instant
 
 class DuelListenersLifecycleTest {
     private val fakeServer = FakeServer()
@@ -57,7 +59,8 @@ class DuelListenersLifecycleTest {
                 queueCache = InMemoryQueueCache(),
                 fightCache = fightCache,
                 fighterGateway = fighterGateway,
-                arenaTransfer = arenaTransfer
+                arenaTransfer = arenaTransfer,
+                clock = FakeClock(Instant.parse("2026-01-01T00:00:00Z"))
             ),
             mainScope = mainScope,
             plugin = plugin

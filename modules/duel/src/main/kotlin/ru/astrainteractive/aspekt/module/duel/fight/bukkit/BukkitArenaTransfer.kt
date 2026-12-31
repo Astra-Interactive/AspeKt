@@ -24,6 +24,7 @@ import ru.astrainteractive.aspekt.module.duel.ticket.util.isBoundToFight
 import ru.astrainteractive.aspekt.module.duel.ticket.util.isLeftInPlace
 import ru.astrainteractive.aspekt.module.duel.ticket.util.selectEffectRestoration
 import ru.astrainteractive.aspekt.module.duel.ticket.util.selectReleaseDestinations
+import ru.astrainteractive.aspekt.module.duel.ticket.util.toPlayerCondition
 import ru.astrainteractive.aspekt.module.duel.ticket.util.toPotionEffect
 import ru.astrainteractive.aspekt.module.duel.ticket.util.toRemovedEffect
 import ru.astrainteractive.aspekt.module.duel.ticket.util.unfoldFromDeepest
@@ -33,6 +34,7 @@ import ru.astrainteractive.aspekt.module.pvpguard.api.model.PlayerId
 import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
 import ru.astrainteractive.klibs.mikro.core.logging.Logger
 import kotlin.math.max
+import kotlin.math.min
 
 internal class BukkitArenaTransfer(
     private val ticketRepository: TicketRepository,
@@ -77,10 +79,19 @@ internal class BukkitArenaTransfer(
         )
     }
 
+    private fun giveConditionBack(player: Player, ticket: FighterTicket) {
+        val condition = ticket.condition ?: return
+        if (condition.health > 0) player.health = min(condition.health, resolveMaxHealth(player))
+        player.foodLevel = condition.foodLevel
+        player.saturation = condition.saturation
+        player.exhaustion = condition.exhaustion
+        player.fireTicks = condition.fireTicks
+    }
+
     override fun enter(
         fighter: Fighter,
         arena: Arena,
-        rules: DuelConfiguration.Start
+        rules: DuelConfiguration
     ): Boolean {
         val player = Bukkit.getPlayer(fighter.id.uuid) ?: return false
         player.leaveVehicle()
@@ -93,8 +104,8 @@ internal class BukkitArenaTransfer(
             returnPoint = if (canReturn) location else arena.exit,
             effects = player.activePotionEffects.map(PotionEffect::toRemovedEffect),
             absorption = player.absorptionAmount,
-            shouldRemoveEffects = rules.shouldRemoveEffects
-        )
+            shouldRemoveEffects = rules.start.shouldRemoveEffects
+        ).copy(condition = player.toPlayerCondition().takeIf { rules.finish.shouldRestoreCondition })
         if (!ticketRepository.save(fighter.id, ticket)) return false
         strayItemGateway.collectHeldItems(fighter.id)
         player.closeInventory()
@@ -104,9 +115,9 @@ internal class BukkitArenaTransfer(
             return false
         }
         player.gameMode = gameMode
-        if (rules.shouldRestoreHealth) player.health = resolveMaxHealth(player)
-        if (rules.shouldRemoveEffects) removeEffects(player)
-        if (rules.shouldRestoreFood) {
+        if (rules.start.shouldRestoreHealth) player.health = resolveMaxHealth(player)
+        if (rules.start.shouldRemoveEffects) removeEffects(player)
+        if (rules.start.shouldRestoreFood) {
             player.foodLevel = FULL_FOOD_LEVEL
             player.saturation = STARTING_SATURATION
             player.exhaustion = 0f
@@ -151,13 +162,19 @@ internal class BukkitArenaTransfer(
             ticket = ticket,
             restoration = ticket.selectEffectRestoration(isLeftInPlace)
         )
+        giveConditionBack(player, ticket)
         val leftovers = strayItemGateway.giveBack(id)
         val canDrop = reason != ReleaseReason.QUIT && !Bukkit.isStopping()
         if (leftovers.isEmpty() || canDrop) {
             ticketRepository.delete(id)
             strayItemGateway.drop(id, leftovers)
         } else {
-            ticketRepository.save(id, ticket.copy(removedEffects = null, strayItems = leftovers))
+            val keptTicket = ticket.copy(
+                removedEffects = null,
+                condition = null,
+                strayItems = leftovers
+            )
+            ticketRepository.save(id, keptTicket)
         }
         if (reason != ReleaseReason.QUIT) player.saveData()
         return true

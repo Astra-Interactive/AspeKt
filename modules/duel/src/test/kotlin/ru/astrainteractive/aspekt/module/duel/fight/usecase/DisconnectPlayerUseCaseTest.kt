@@ -3,6 +3,7 @@
 package ru.astrainteractive.aspekt.module.duel.fight.usecase
 
 import ru.astrainteractive.aspekt.module.duel.fight.fake.FakeArenaTransfer
+import ru.astrainteractive.aspekt.module.duel.fight.fake.FakeClock
 import ru.astrainteractive.aspekt.module.duel.fight.fake.FakeFighterGateway
 import ru.astrainteractive.aspekt.module.duel.fight.memory.InMemoryFightCache
 import ru.astrainteractive.aspekt.module.duel.fight.model.FightOutcome
@@ -24,7 +25,8 @@ class DisconnectPlayerUseCaseTest {
         queueCache = InMemoryQueueCache(),
         fightCache = fightCache,
         fighterGateway = FakeFighterGateway(),
-        arenaTransfer = arenaTransfer
+        arenaTransfer = arenaTransfer,
+        clock = FakeClock(Instant.parse("2026-01-01T00:00:00Z"))
     )
 
     @Test
