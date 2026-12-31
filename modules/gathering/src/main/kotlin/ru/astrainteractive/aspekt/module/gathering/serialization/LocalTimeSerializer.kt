@@ -1,4 +1,6 @@
-package ru.astrainteractive.aspekt.module.gathering.file
+@file:Suppress("KindShape")
+
+package ru.astrainteractive.aspekt.module.gathering.serialization
 
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerializationException

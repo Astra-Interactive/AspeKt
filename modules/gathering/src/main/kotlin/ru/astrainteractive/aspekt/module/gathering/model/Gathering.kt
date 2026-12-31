@@ -1,11 +1,10 @@
-@file:UseContextualSerialization(Duration::class)
-
 package ru.astrainteractive.aspekt.module.gathering.model
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
-import kotlinx.serialization.UseContextualSerialization
+import ru.astrainteractive.aspekt.module.gathering.serialization.GatheringDurationListSerializer
+import ru.astrainteractive.aspekt.module.gathering.serialization.GatheringDurationSerializer
 import ru.astrainteractive.astralibs.localization.text.LocalizedText
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
@@ -28,10 +27,12 @@ internal data class Gathering(
     @SerialName("bar_drains")
     val isBarDraining: Boolean = true,
     @SerialName("duration")
+    @Serializable(with = GatheringDurationSerializer::class)
     val duration: Duration,
     @SerialName("schedule")
     val schedule: GatheringSchedule? = null,
     @SerialName("announce_before")
+    @Serializable(with = GatheringDurationListSerializer::class)
     val announceBefore: List<Duration> = listOf(
         1.days,
         1.hours,
@@ -40,6 +41,5 @@ internal data class Gathering(
 ) {
     companion object {
         val ALLOWED_DURATION = 1.seconds..7.days.minus(1.seconds)
-        val DURATION_PATTERN = Regex("(\\d{1,6}[wdhms])+")
     }
 }

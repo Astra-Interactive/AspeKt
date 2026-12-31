@@ -1,13 +1,19 @@
 @file:Suppress("FunctionNaming")
 
-package ru.astrainteractive.aspekt.module.gathering.file
+package ru.astrainteractive.aspekt.module.gathering.util
 
-import ru.astrainteractive.aspekt.module.gathering.di.GatheringFormatModule
+import com.charleskorn.kaml.PolymorphismStyle
+import com.charleskorn.kaml.Yaml
+import kotlinx.serialization.serializer
+import ru.astrainteractive.aspekt.core.util.readOrCreate
 import ru.astrainteractive.aspekt.module.gathering.fake.FakeClock
 import ru.astrainteractive.aspekt.module.gathering.fake.FakeLogHandler
 import ru.astrainteractive.aspekt.module.gathering.model.Gathering
 import ru.astrainteractive.aspekt.module.gathering.model.GatheringId
+import ru.astrainteractive.aspekt.module.gathering.model.GatheringSettings
 import ru.astrainteractive.aspekt.module.gathering.model.OverlapPolicy
+import ru.astrainteractive.astralibs.util.YamlStringFormat
+import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
 import java.io.File
 import java.nio.file.Files
 import java.util.logging.Level
@@ -19,27 +25,38 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
-class YamlGatheringSettingsReaderTest {
+class GatheringSettingsExtTest {
     private val folder = Files.createTempDirectory("gathering_settings_test").toFile()
     private val file = File(folder, "gathering.yml")
     private val clock = FakeClock(Instant.parse("2026-12-24T12:00:00Z"))
-    private val reader = YamlGatheringSettingsReader(
-        file = file,
-        yaml = GatheringFormatModule().yaml,
-        clock = clock
+    private val yamlFormat = YamlStringFormat(
+        configuration = Yaml.default.configuration.copy(
+            encodeDefaults = true,
+            strictMode = false,
+            polymorphismStyle = PolymorphismStyle.Property
+        )
     )
     private val logHandler = FakeLogHandler()
-    private val logger = Logger.getLogger("AspeKt-YamlGatheringSettingsReader")
+    private val logger = Logger.getLogger("AspeKt-GatheringSettingsExtTest")
 
     @AfterTest
     fun cleanup() {
         logger.removeHandler(logHandler)
         folder.deleteRecursively()
+    }
+
+    private fun read(): GatheringSettings? {
+        return yamlFormat
+            .readOrCreate(
+                serializer = serializer<GatheringSettings>(),
+                file = file,
+                factory = ::GatheringSettings
+            )
+            ?.toUsableSettings(now = clock.now(), logger = JUtiltLogger("AspeKt-GatheringSettingsExtTest"))
     }
 
     @Test
@@ -76,7 +93,7 @@ class YamlGatheringSettingsReaderTest {
             """.trimIndent()
         )
 
-        assertNotNull(reader.read())
+        assertNotNull(read())
 
         val warnings = logHandler.records.filter { record -> record.level == Level.WARNING }
         assertEquals(1, warnings.size)
@@ -87,9 +104,8 @@ class YamlGatheringSettingsReaderTest {
     }
 
     @Test
-    fun GIVEN_one_good_and_one_bad_gathering_WHEN_read_THEN_bad_one_is_invalid() {
-        file.writeText(
-            """
+    fun GIVEN_unreadable_value_in_one_gathering_WHEN_read_THEN_settings_are_null_and_file_is_kept() {
+        val original = """
             is_enabled: true
             gatherings:
               sunday:
@@ -104,24 +120,22 @@ class YamlGatheringSettingsReaderTest {
                 name: "Broken"
                 bar_text: "Broken"
                 duration: "90"
-            """.trimIndent()
-        )
+        """.trimIndent()
+        file.writeText(original)
 
-        val settings = assertNotNull(reader.read())
+        assertNull(read())
 
-        assertEquals(listOf(GatheringId("sunday")), settings.gatherings.values.map(Gathering::id))
-        assertEquals(2.hours, settings.gatherings.values.single().duration)
-        assertEquals(setOf(GatheringId("broken")), settings.invalidIds)
+        assertEquals(original, file.readText())
     }
 
     @Test
-    fun GIVEN_only_enabled_flag_WHEN_read_THEN_file_is_filled_with_all_keys_and_stays_unchanged() {
-        file.writeText("is_enabled: true\n")
+    fun GIVEN_empty_file_WHEN_read_THEN_file_is_filled_with_all_keys_and_stays_unchanged() {
+        file.writeText("")
 
-        val first = assertNotNull(reader.read())
+        val first = assertNotNull(read())
         val filled = file.readText()
         REQUIRED_KEYS.forEach { key -> assertTrue(filled.contains("$key:"), key) }
-        val second = assertNotNull(reader.read())
+        val second = assertNotNull(read())
 
         assertEquals(filled, file.readText())
         assertEquals(1.seconds, first.tickInterval)
@@ -145,7 +159,7 @@ class YamlGatheringSettingsReaderTest {
         """.trimIndent()
         file.writeText(original)
 
-        assertNotNull(reader.read())
+        assertNotNull(read())
 
         assertEquals(original, file.readText())
     }
@@ -155,7 +169,7 @@ class YamlGatheringSettingsReaderTest {
         val broken = "is_enabled: [true\ngatherings: {"
         file.writeText(broken)
 
-        assertNull(reader.read())
+        assertNull(read())
 
         assertEquals(broken, file.readText())
     }
@@ -170,7 +184,7 @@ class YamlGatheringSettingsReaderTest {
             """.trimIndent()
         )
 
-        assertNull(reader.read())
+        assertNull(read())
     }
 
     private fun writeSundayAndBroken(brokenDuration: String, brokenAnnounceBefore: String) {
@@ -196,7 +210,7 @@ class YamlGatheringSettingsReaderTest {
     }
 
     private fun assertBrokenGatheringSkipped(value: String) {
-        val settings = assertNotNull(reader.read(), value)
+        val settings = assertNotNull(read(), value)
 
         assertEquals(listOf(GatheringId("sunday")), settings.gatherings.values.map(Gathering::id))
         assertEquals(setOf(GatheringId("broken")), settings.invalidIds)
@@ -246,7 +260,7 @@ class YamlGatheringSettingsReaderTest {
                 """.trimIndent()
             )
 
-            val settings = assertNotNull(reader.read(), value)
+            val settings = assertNotNull(read(), value)
 
             assertEquals(listOf(GatheringId("sunday")), settings.gatherings.values.map(Gathering::id))
             assertTrue(settings.invalidIds.isEmpty())
@@ -264,7 +278,7 @@ class YamlGatheringSettingsReaderTest {
             """.trimIndent()
         )
 
-        assertNull(reader.read())
+        assertNull(read())
 
         val severe = logHandler.records.filter { record -> record.level == Level.SEVERE }
         assertEquals(1, severe.size)

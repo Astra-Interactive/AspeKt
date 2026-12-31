@@ -2,8 +2,10 @@ package ru.astrainteractive.aspekt.module.gathering.di
 
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.serialization.serializer
 import ru.astrainteractive.aspekt.core.di.BukkitCoreModule
 import ru.astrainteractive.aspekt.core.di.CoreModule
+import ru.astrainteractive.aspekt.core.util.readOrCreate
 import ru.astrainteractive.aspekt.module.gathering.api.GatheringBarDisplay
 import ru.astrainteractive.aspekt.module.gathering.api.GatheringNotifier
 import ru.astrainteractive.aspekt.module.gathering.api.GatheringStateRepository
@@ -12,13 +14,13 @@ import ru.astrainteractive.aspekt.module.gathering.bukkit.BukkitGatheringNotifie
 import ru.astrainteractive.aspekt.module.gathering.command.di.GatheringCommandModule
 import ru.astrainteractive.aspekt.module.gathering.event.GatheringListener
 import ru.astrainteractive.aspekt.module.gathering.file.FileGatheringStateRepository
-import ru.astrainteractive.aspekt.module.gathering.file.YamlGatheringSettingsReader
 import ru.astrainteractive.aspekt.module.gathering.model.GatheringSettings
 import ru.astrainteractive.aspekt.module.gathering.service.GatheringServiceTask
 import ru.astrainteractive.aspekt.module.gathering.usecase.AdvanceGatheringUseCase
 import ru.astrainteractive.aspekt.module.gathering.usecase.FindGatheringStatusUseCase
 import ru.astrainteractive.aspekt.module.gathering.usecase.StartGatheringUseCase
 import ru.astrainteractive.aspekt.module.gathering.usecase.StopGatheringUseCase
+import ru.astrainteractive.aspekt.module.gathering.util.toUsableSettings
 import ru.astrainteractive.astralibs.lifecycle.Lifecycle
 import ru.astrainteractive.astralibs.service.IntervalService
 import ru.astrainteractive.klibs.kstorage.api.asStateFlowKrate
@@ -32,15 +34,18 @@ class GatheringModule(
     coreModule: CoreModule,
     bukkitCoreModule: BukkitCoreModule
 ) {
-    private val formatModule = GatheringFormatModule()
-    private val settingsReader = YamlGatheringSettingsReader(
-        file = resolveConfigurationFile(coreModule.dataFolder),
-        yaml = formatModule.yaml,
-        clock = Clock.System
-    )
+    private val logger = JUtiltLogger("AspeKt-GatheringModule")
     private val settingsKrate = DefaultMutableKrate<GatheringSettings?>(
         factory = { null },
-        loader = settingsReader::read
+        loader = {
+            coreModule.yamlFormat
+                .readOrCreate(
+                    serializer = serializer<GatheringSettings>(),
+                    file = resolveConfigurationFile(coreModule.dataFolder),
+                    factory = ::GatheringSettings
+                )
+                ?.toUsableSettings(now = Clock.System.now(), logger = logger)
+        }
     ).asStateFlowKrate()
 
     private val stateRepository: GatheringStateRepository = FileGatheringStateRepository(
