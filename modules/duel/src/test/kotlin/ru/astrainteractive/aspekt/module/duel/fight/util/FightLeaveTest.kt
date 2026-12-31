@@ -31,7 +31,7 @@ class FightLeaveTest {
             rules = rulesWithQuitOutcome(DuelConfiguration.Countdown.QuitOutcome.DEFEAT)
         )
 
-        val left = fight.leave(FIRST_PLAYER_ID)
+        val left = fight.leave(FIRST_PLAYER_ID, TEST_INSTANT)
 
         assertEquals(secondWinsOverFirst, left.stage)
     }
@@ -43,7 +43,7 @@ class FightLeaveTest {
             rules = rulesWithQuitOutcome(DuelConfiguration.Countdown.QuitOutcome.NO_RESULT)
         )
 
-        val left = fight.leave(FIRST_PLAYER_ID)
+        val left = fight.leave(FIRST_PLAYER_ID, TEST_INSTANT)
 
         assertEquals(FightStage.Finished(FightOutcome.NoResult), left.stage)
     }
@@ -55,7 +55,7 @@ class FightLeaveTest {
             rules = rulesWithQuitOutcome(DuelConfiguration.Countdown.QuitOutcome.NO_RESULT)
         )
 
-        val left = fight.leave(FIRST_PLAYER_ID)
+        val left = fight.leave(FIRST_PLAYER_ID, TEST_INSTANT)
 
         assertEquals(secondWinsOverFirst, left.stage)
     }

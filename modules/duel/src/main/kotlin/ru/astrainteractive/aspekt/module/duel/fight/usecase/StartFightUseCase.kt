@@ -35,7 +35,8 @@ internal class StartFightUseCase(
             second = Fighter(id = pair.second, start = arena.secondStart),
             arena = arena,
             rules = rules,
-            stage = FightStage.Countdown(endsAt = clock.now(), announcedSeconds = null)
+            stage = FightStage.Countdown(endsAt = clock.now(), announcedSeconds = null),
+            isWinCounted = true
         )
     }
 
@@ -45,7 +46,7 @@ internal class StartFightUseCase(
             val isEntered = arenaTransfer.enter(
                 fighter = fighter,
                 arena = fight.arena,
-                rules = fight.rules.start
+                rules = fight.rules
             )
             !isEntered
         }

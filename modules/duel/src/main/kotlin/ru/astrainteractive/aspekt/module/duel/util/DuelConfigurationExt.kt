@@ -12,6 +12,10 @@ internal fun DuelConfiguration.findArena(): Arena? {
         ?.arena
 }
 
+internal fun DuelConfiguration.Finish.isLoserHealed(): Boolean {
+    return shouldRestoreLoserHealth && !shouldRestoreCondition
+}
+
 internal fun DuelConfiguration.findProblems(): List<String> {
     val pointProblems = listOfNotNull(
         arena.firstCorner?.findProblems("arena.pos1"),
@@ -22,6 +26,7 @@ internal fun DuelConfiguration.findProblems(): List<String> {
     ).flatten()
     val countdownSeconds = 0..DuelConfiguration.Countdown.MAX_DURATION_SECONDS
     val limitSeconds = 1..DuelConfiguration.TimeLimit.MAX_DURATION_SECONDS
+    val minWinSeconds = 0..DuelConfiguration.TimeLimit.MAX_DURATION_SECONDS
     val lowestHeight = DuelConfiguration.Bounds.LOWEST_MIN_HEIGHT
     val hasEmptyCommand = commands.allowed.any { command -> command.trim().removePrefix("/").isBlank() }
     return pointProblems + listOfNotNull(
@@ -29,6 +34,8 @@ internal fun DuelConfiguration.findProblems(): List<String> {
             .takeIf { countdown.durationSeconds !in countdownSeconds },
         "time_limit.duration_seconds must be in $limitSeconds, it is ${timeLimit.durationSeconds}"
             .takeIf { timeLimit.durationSeconds !in limitSeconds },
+        "finish.min_win_duration_seconds must be in $minWinSeconds, it is ${finish.minWinDurationSeconds}"
+            .takeIf { finish.minWinDurationSeconds !in minWinSeconds },
         "bounds.min_height must be $lowestHeight or more, it is ${bounds.minHeight}"
             .takeIf { bounds.minHeight < lowestHeight },
         "commands.allowed must not hold an entry without a command".takeIf { hasEmptyCommand }

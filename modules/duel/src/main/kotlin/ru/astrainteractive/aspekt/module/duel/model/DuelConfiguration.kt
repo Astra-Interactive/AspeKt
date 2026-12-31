@@ -71,7 +71,11 @@ internal data class DuelConfiguration(
     @Serializable
     data class Finish(
         @SerialName("restore_loser_health")
-        val shouldRestoreLoserHealth: Boolean = true
+        val shouldRestoreLoserHealth: Boolean = true,
+        @SerialName("restore_condition")
+        val shouldRestoreCondition: Boolean = true,
+        @SerialName("min_win_duration_seconds")
+        val minWinDurationSeconds: Int = 30
     )
 
     @Serializable

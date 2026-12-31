@@ -104,7 +104,8 @@ internal fun testFight(
         second = Fighter(id = secondPlayerId, start = arena.secondStart),
         arena = arena,
         rules = rules,
-        stage = stage
+        stage = stage,
+        isWinCounted = true
     )
 }
 
