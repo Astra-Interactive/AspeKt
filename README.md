@@ -514,7 +514,7 @@ Weekly gatherings: players are told in advance, and while a gathering runs every
 | `/gathering start <id> [duration]` | `aspekt.gathering.manage` | Start a gathering by hand; without a duration the one of the file is taken |
 | `/gathering stop`                  | `aspekt.gathering.manage` | Stop the running gathering                                                 |
 
-**Config** (`gathering.yml`) — created with these defaults when the module is first switched on; a file of an older version that holds only `is_enabled` is filled in the same way. After that the plugin never rewrites the file, so your comments stay:
+**Config** (`gathering.yml`) — created with these defaults when the module is first switched on. After that the plugin never rewrites the file, so your comments stay; a missing key uses its default:
 
 ```yaml
 tick_interval: 1s              # How often the bar and the schedule are updated, from 1s to 1m
@@ -523,6 +523,8 @@ missed_announcements: SINGLE   # SINGLE — one message with the real time left 
 missed_announcements_wait_for_players: true # Hold a missed message until somebody is online
 start_message: true            # Tell everyone when a gathering starts
 end_message: false             # Tell everyone when a gathering ends
+notice_commands: []            # Console commands for every message to the players, %message% is its text
+notice_commands_locale: null   # The language of %message% for these commands, for example ru_ru; null — the default language
 restart_after_stop: false      # true — stopping an early start keeps the scheduled start of the same day
 early_start: OWN_DURATION      # OWN_DURATION — an early start lasts its own duration | SCHEDULED_END — until the scheduled end
 early_start_window: 3h         # A start by hand this long before the schedule counts as the scheduled one;
@@ -556,6 +558,21 @@ gatherings:
 
 `name`, `bar_text` and `duration` are required. `name` and `bar_text` may be a map of language codes, as in [Localization](#localization). The bar is one for everyone, so its text is in one language, the first one of the map; the other messages are in the `gathering` section of `translations.yml`.
 
+**Notice commands** repeat the messages somewhere else, for example in Telegram and Discord through another plugin:
+
+```yaml
+notice_commands: ["mbsend all %message%"]
+notice_commands_locale: ru_ru
+```
+
+- `%message%` is the chat message without colours, in one line. Commands are written without `/`.
+- Every command runs once per message, whether anybody is online or not: for each `announce_before` moment, for a start when `start_message` is `true` and for an end when `end_message` is `true`. A message that is not sent to the chat runs no command. A late message follows `missed_announcements`; while `missed_announcements_wait_for_players` is `true`, it waits for a player, and so do its commands.
+- `notice_commands_locale` is the language of `%message%`, a code like `ru_ru` or `en_us`: of the message and the time units from the `gathering` section of `translations.yml` and of the `name` of the gathering. A text without that language is sent in its default language, the first one of its map. Players still read the chat in their client language.
+- Without `notice_commands_locale`, or when it is `null` or blank, every text is sent in its default language.
+- A value that is not a language code (`ru-ru`, `русский`) pauses the gatherings until it is fixed, like any other value that cannot be read; the reason is in the console.
+- An unknown or failed command is written to the console log, the gathering goes on.
+- A file without these keys works as before; add them by hand.
+
 **Mechanics:**
 
 - A restart does not repeat a message and does not lose a running gathering: it goes on with the time that is left. The state is in `.temp/gathering.json`.
@@ -563,7 +580,7 @@ gatherings:
 - One gathering runs at a time. A scheduled one whose start is covered by the running one is skipped (`manual_overlap: REPLACE` is the exception for a start by hand): it is not announced and `/gathering` does not show it as the next one. When the running one ends or is stopped before that start, the messages go on as usual. Give scheduled gatherings times that do not overlap: until the first one starts, the second one is announced too; when the file is loaded, the console names every overlapping pair.
 - A stopped gathering does not start again on the same day if it was started by the schedule or by hand with the start counted as the scheduled one (the reply says so); `restart_after_stop` changes that for an early start. After a start by hand that was not counted the scheduled one starts as usual.
 - `/aesreload` applies the whole file, the duration too: the end is counted again from the start. A duration given in the command is kept. A running gathering that was removed from the file ends.
-- A gathering with a wrong value is skipped and the reason is in the console; the others go on. If it was already running, it goes on without the bar until the value is fixed. While the file itself cannot be read, nothing starts and no bar is shown. A file the plugin may only read works too, the missing keys are just not filled in.
+- A value that cannot be read (`duration: 1x`, `day: SUNDEY`, a missing `name`) pauses all gatherings: nothing starts and no bar is shown until it is fixed, the reason is in the console and the file is not changed. A gathering with a wrong id or a duration out of range is only skipped, the others go on; if it was already running, it goes on without the bar until the value is fixed.
 
 ---
 

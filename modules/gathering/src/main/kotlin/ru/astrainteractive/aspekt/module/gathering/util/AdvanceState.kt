@@ -87,7 +87,7 @@ internal fun advanceState(
         settings = settings,
         now = now
     )
-    val started = settings.gatherings
+    val started = settings.gatherings.values
         .mapNotNull { gathering ->
             findDueOccurrence(
                 gathering = gathering,
@@ -105,7 +105,7 @@ internal fun advanceState(
             )
             GatheringStep(state = next.state, notices = step.notices + next.notices)
         }
-    return settings.gatherings.fold(started) { step, gathering ->
+    return settings.gatherings.values.fold(started) { step, gathering ->
         val next = announceNext(
             gathering = gathering,
             state = step.state,

@@ -28,7 +28,7 @@ import ru.astrainteractive.klibs.kstorage.api.impl.DefaultMutableKrate
 import java.time.DayOfWeek
 import java.time.LocalTime
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
+import java.util.Locale
 import java.util.logging.Level
 import java.util.logging.Logger
 import kotlin.test.AfterTest
@@ -133,14 +133,15 @@ class StopGatheringUseCaseTest {
             isWaitingForPlayers = true,
             isStartMessageSent = true,
             isEndMessageSent = false,
+            noticeCommands = emptyList(),
+            noticeCommandsLocale = Locale.ROOT,
             isRestartedAfterStop = isRestartedAfterStop,
             earlyStart = EarlyStartPolicy.OWN_DURATION,
             earlyStartWindow = 3.hours,
             overlap = OverlapPolicy.REFUSE,
-            timeFormat = DateTimeFormatter.ofPattern("HH:mm"),
-            dateTimeFormat = DateTimeFormatter.ofPattern("dd.MM HH:mm"),
-            gatherings = gatherings,
-            invalidIds = emptySet()
+            timeFormat = "HH:mm",
+            dateTimeFormat = "dd.MM HH:mm",
+            gatherings = gatherings.associateBy(Gathering::id)
         )
     }
 
