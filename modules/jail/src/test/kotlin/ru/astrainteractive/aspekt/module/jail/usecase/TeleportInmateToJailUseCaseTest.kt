@@ -10,9 +10,11 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import ru.astrainteractive.aspekt.module.jail.fake.FakeJailRepository
-import ru.astrainteractive.aspekt.module.jail.fake.FakeOnlineKPlayer
-import ru.astrainteractive.aspekt.module.jail.fake.FakePlatformServer
+import ru.astrainteractive.astralibs.server.annotation.InternalPlatformApi
 import ru.astrainteractive.astralibs.server.location.KLocation
+import ru.astrainteractive.astralibs.server.player.OnlineKPlayer
+import ru.astrainteractive.astralibs.testing.player.FakeOnlineKPlayer
+import ru.astrainteractive.astralibs.testing.server.FakePlatformServer
 import ru.astrainteractive.klibs.mikro.core.dispatchers.DefaultKotlinDispatchers
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -20,17 +22,17 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-@OptIn(ExperimentalCoroutinesApi::class)
+@OptIn(ExperimentalCoroutinesApi::class, InternalPlatformApi::class)
 class TeleportInmateToJailUseCaseTest {
     private val player = FakeOnlineKPlayer(uuid = JailTestData.inmateUuid, name = "Prisoner")
 
     private fun useCase(
         repository: FakeJailRepository,
-        onlinePlayers: List<FakeOnlineKPlayer>
+        onlinePlayers: List<OnlineKPlayer>
     ): TeleportInmateToJailUseCase {
         return TeleportInmateToJailUseCase(
             jailRepository = repository,
-            platformServer = FakePlatformServer(onlinePlayers),
+            platformServer = FakePlatformServer(onlinePlayers = onlinePlayers),
             dispatchers = DefaultKotlinDispatchers
         )
     }
@@ -64,7 +66,7 @@ class TeleportInmateToJailUseCaseTest {
                         worldName = "world"
                     )
                 ),
-                player.teleports
+                player.teleportedTo
             )
         }
     }
@@ -76,7 +78,7 @@ class TeleportInmateToJailUseCaseTest {
 
             useCase(repository, onlinePlayers = listOf(player)).invoke(JailTestData.inmate)
 
-            assertTrue(player.teleports.isEmpty())
+            assertTrue(player.teleportedTo.isEmpty())
         }
     }
 
@@ -90,7 +92,7 @@ class TeleportInmateToJailUseCaseTest {
 
             useCase(repository, onlinePlayers = emptyList()).invoke(JailTestData.inmate)
 
-            assertTrue(player.teleports.isEmpty())
+            assertTrue(player.teleportedTo.isEmpty())
         }
     }
 
@@ -102,22 +104,24 @@ class TeleportInmateToJailUseCaseTest {
 
             useCase(repository, onlinePlayers = listOf(player)).invoke(inmate)
 
-            assertTrue(player.teleports.isEmpty())
+            assertTrue(player.teleportedTo.isEmpty())
         }
     }
 
     @Test
     fun GIVEN_teleport_fails_WHEN_teleported_to_jail_THEN_no_exception_and_no_teleport(): TestResult {
         return runTest {
-            player.isTeleportFailing = true
+            val failingPlayer = object : OnlineKPlayer by player {
+                override fun teleport(kLocation: KLocation) = error("Teleport failed")
+            }
             val repository = FakeJailRepository(
                 jails = listOf(JailTestData.jail),
                 inmates = listOf(JailTestData.inmate)
             )
 
-            useCase(repository, onlinePlayers = listOf(player)).invoke(JailTestData.inmate)
+            useCase(repository, onlinePlayers = listOf(failingPlayer)).invoke(JailTestData.inmate)
 
-            assertTrue(player.teleports.isEmpty())
+            assertTrue(player.teleportedTo.isEmpty())
         }
     }
 
