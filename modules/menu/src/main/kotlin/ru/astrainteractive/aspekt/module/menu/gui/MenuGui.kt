@@ -8,7 +8,6 @@ import kotlinx.coroutines.withContext
 import net.kyori.adventure.text.Component
 import org.bukkit.Bukkit
 import org.bukkit.entity.Player
-import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.event.inventory.InventoryOpenEvent
 import org.bukkit.inventory.ItemStack
 import ru.astrainteractive.aspekt.core.plugin.model.PluginNamedPermission
@@ -47,17 +46,13 @@ internal class MenuGui(
     override val menuScope: CoroutineScope = CoroutineFeature.Default(dispatchers.Main).withTimings()
     override val childComponents: List<CoroutineScope> = emptyList()
     override val inventorySize: InventorySize = menuModel.size
+    override val cancelClicksByDefault: Boolean = true
     override val title: Component = kyoriComponentSerializer.toComponent(menuModel.title)
     private val playerHolder: PlayerHolder = DefaultPlayerHolder(player)
 
     @Suppress("VariableNaming")
     private val PLACEHOLDERS: Map<String, String>
         get() = mapOf("{PLAYER}" to playerHolder.player.name)
-
-    override fun onInventoryClickEvent(e: InventoryClickEvent) {
-        super.onInventoryClickEvent(e)
-        e.isCancelled = true
-    }
 
     private fun MenuConfiguration.MenuItem.toItemStackOrNull(): ItemStack? {
         val menuItem = this

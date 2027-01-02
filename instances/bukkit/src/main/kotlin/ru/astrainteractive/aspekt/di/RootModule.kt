@@ -15,9 +15,12 @@ import ru.astrainteractive.astralibs.command.api.registrar.PaperCommandRegistrar
 import ru.astrainteractive.astralibs.coroutines.DefaultBukkitDispatchers
 import ru.astrainteractive.astralibs.lifecycle.Lifecycle
 import ru.astrainteractive.astralibs.lifecycle.LifecyclePlugin
+import ru.astrainteractive.astralibs.lifecycle.asLifecycle
 import ru.astrainteractive.astralibs.server.bridge.BukkitPlatformServer
+import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
+import ru.astrainteractive.klibs.mikro.core.logging.Logger
 
-internal class RootModule(plugin: LifecyclePlugin) {
+internal class RootModule(plugin: LifecyclePlugin) : Logger by JUtiltLogger("AspeKt-RootModule") {
     private val coreModule: CoreModule = CoreModule(
         dataFolder = plugin.dataFolder,
         dispatchers = DefaultBukkitDispatchers(plugin),
@@ -35,25 +38,26 @@ internal class RootModule(plugin: LifecyclePlugin) {
     }
     private val featureModules = FeatureModules(coreModule = coreModule, bukkitCoreModule = bukkitCoreModule)
 
-    private val lifecycles: List<Lifecycle>
-        get() = listOf(
+    private val composite: Lifecycle by lazy {
+        listOf(
             coreModule.lifecycle,
             bukkitCoreModule.lifecycle,
             bukkitCommandsModule.lifecycle,
             commandModule.lifecycle,
             featureModules.lifecycle
-        )
+        ).asLifecycle(logger = this)
+    }
 
     val lifecycle = Lifecycle.Lambda(
         onEnable = {
-            lifecycles.forEach(Lifecycle::onEnable)
+            composite.onEnable()
         },
         onReload = {
-            lifecycles.forEach(Lifecycle::onReload)
+            composite.onReload()
             Bukkit.getOnlinePlayers().forEach(Player::closeInventory)
         },
         onDisable = {
-            lifecycles.reversed().forEach(Lifecycle::onDisable)
+            composite.onDisable()
             HandlerList.unregisterAll(bukkitCoreModule.plugin)
             Bukkit.getOnlinePlayers().forEach(Player::closeInventory)
         }

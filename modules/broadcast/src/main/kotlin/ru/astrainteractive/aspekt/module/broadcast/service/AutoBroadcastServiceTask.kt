@@ -9,6 +9,8 @@ import net.kyori.adventure.bossbar.BossBar
 import net.kyori.adventure.text.Component
 import org.bukkit.Bukkit
 import ru.astrainteractive.aspekt.module.broadcast.model.AnnouncementsConfiguration
+import ru.astrainteractive.astralibs.server.bridge.PlatformServer
+import ru.astrainteractive.astralibs.server.bridge.broadcast
 import ru.astrainteractive.astralibs.service.ServiceTask
 import ru.astrainteractive.klibs.kstorage.api.CachedKrate
 import ru.astrainteractive.klibs.kstorage.api.getValue
@@ -22,6 +24,7 @@ import ru.astrainteractive.aspekt.module.broadcast.model.AnnouncementsConfigurat
 
 internal class AutoBroadcastServiceTask(
     announcementsConfigKrate: CachedKrate<AnnouncementsConfiguration>,
+    private val platformServer: PlatformServer,
     private val ioScope: CoroutineScope,
     private val dispatchers: KotlinDispatchers
 ) : ServiceTask, Logger by JUtiltLogger("AspeKt-AutoBroadcastServiceTask") {
@@ -90,9 +93,7 @@ internal class AutoBroadcastServiceTask(
             }
 
             is AnnouncementsConfiguration.Announcement.Text -> {
-                Bukkit.getOnlinePlayers().forEach { player ->
-                    player.sendMessage(announcement.text.toComponent(player.locale()))
-                }
+                platformServer.broadcast(announcement.text)
             }
         }
     }

@@ -1,7 +1,6 @@
 package ru.astrainteractive.aspekt.module.gathering.bukkit
 
 import kotlinx.coroutines.withContext
-import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
 import org.bukkit.Bukkit
 import ru.astrainteractive.aspekt.core.plugin.model.PluginTranslation
 import ru.astrainteractive.aspekt.core.plugin.util.approaching
@@ -14,7 +13,10 @@ import ru.astrainteractive.aspekt.module.gathering.util.isSentToChat
 import ru.astrainteractive.aspekt.module.gathering.util.roundUp
 import ru.astrainteractive.aspekt.module.gathering.util.toLogDescription
 import ru.astrainteractive.astralibs.localization.component.LocalizableComponent
+import ru.astrainteractive.astralibs.localization.component.toPlainText
 import ru.astrainteractive.astralibs.localization.text.LocalizedText
+import ru.astrainteractive.astralibs.server.bridge.PlatformServer
+import ru.astrainteractive.astralibs.server.bridge.broadcast
 import ru.astrainteractive.klibs.kstorage.api.CachedKrate
 import ru.astrainteractive.klibs.kstorage.api.getValue
 import ru.astrainteractive.klibs.mikro.core.dispatchers.KotlinDispatchers
@@ -25,6 +27,7 @@ import java.util.Locale
 internal class BukkitGatheringNotifier(
     translationKrate: CachedKrate<PluginTranslation>,
     private val settingsKrate: CachedKrate<GatheringSettings?>,
+    private val platformServer: PlatformServer,
     private val dispatchers: KotlinDispatchers
 ) : GatheringNotifier,
     Logger by JUtiltLogger("AspeKt-BukkitGatheringNotifier") {
@@ -38,9 +41,7 @@ internal class BukkitGatheringNotifier(
 
     private suspend fun runCommands(templates: List<String>, message: LocalizableComponent, locale: Locale) {
         if (templates.isEmpty()) return
-        val text = PlainTextComponentSerializer.plainText()
-            .serialize(message.toComponent(locale))
-            .replace(LINE_BREAK, " ")
+        val text = message.toPlainText(locale).replace(LINE_BREAK, " ")
         val commands = templates.map { template -> template.replace(MESSAGE_PLACEHOLDER, text) }
         withContext(dispatchers.Main) {
             if (Bukkit.isPrimaryThread()) {
@@ -77,7 +78,7 @@ internal class BukkitGatheringNotifier(
 
             is GatheringNotice.ImpossibleRunningEnded -> return
         }
-        Bukkit.getOnlinePlayers().forEach { player -> player.sendMessage(message.toComponent(player.locale())) }
+        platformServer.broadcast(message)
         runCommands(
             templates = settings.noticeCommands.orEmpty(),
             message = message,

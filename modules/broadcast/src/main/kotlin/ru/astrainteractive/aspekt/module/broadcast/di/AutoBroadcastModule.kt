@@ -19,6 +19,7 @@ class AutoBroadcastModule(coreModule: CoreModule) {
 
     private val autoBroadcastServiceTask = AutoBroadcastServiceTask(
         announcementsConfigKrate = announcementsConfigKrate,
+        platformServer = coreModule.platformServer,
         ioScope = coreModule.ioScope,
         dispatchers = coreModule.dispatchers
     )

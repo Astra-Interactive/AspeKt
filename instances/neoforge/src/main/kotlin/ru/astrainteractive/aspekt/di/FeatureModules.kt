@@ -1,7 +1,5 @@
 package ru.astrainteractive.aspekt.di
 
-import com.charleskorn.kaml.PolymorphismStyle
-import com.charleskorn.kaml.Yaml
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.serializer
@@ -18,6 +16,7 @@ import ru.astrainteractive.aspekt.module.rtp.minecraft.search.MinecraftSafeLocat
 import ru.astrainteractive.aspekt.module.sethome.api.di.SetHomeModule
 import ru.astrainteractive.aspekt.module.tpa.api.di.TpaModule
 import ru.astrainteractive.astralibs.lifecycle.Lifecycle
+import ru.astrainteractive.astralibs.lifecycle.asLifecycle
 import ru.astrainteractive.astralibs.util.YamlStringFormat
 import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
 import ru.astrainteractive.klibs.mikro.core.logging.Logger
@@ -97,13 +96,7 @@ internal class FeatureModules(
 
     private fun buildAuthLifecycle(): Lifecycle {
         val dataFolder = coreModule.dataFolder.resolve("auth").also(File::mkdirs)
-        val stringFormat = YamlStringFormat(
-            configuration = Yaml.default.configuration.copy(
-                encodeDefaults = true,
-                strictMode = false,
-                polymorphismStyle = PolymorphismStyle.Property
-            )
-        )
+        val stringFormat = YamlStringFormat.withPropertyPolymorphism()
         val authExposedModule = AuthExposedModule(ioScope = coreModule.ioScope, dataFolder = dataFolder)
         val authApiModule = AuthApiModule(
             authRepository = authExposedModule.authRepository,
@@ -116,21 +109,11 @@ internal class FeatureModules(
             coreModule = coreModule,
             commandRegistrarContext = coreModule.commandRegistrarContext
         )
-        val lifecycles = listOf(
+        return listOf(
             authExposedModule.lifecycle,
             authApiModule.lifecycle,
             forgeAuthModule.lifecycle
-        )
-        return Lifecycle.Lambda(
-            onEnable = { lifecycles.forEach(Lifecycle::onEnable) },
-            onReload = { lifecycles.forEach(Lifecycle::onReload) },
-            onDisable = {
-                lifecycles.reversed().forEach { lifecycle ->
-                    runCatching(lifecycle::onDisable)
-                        .onFailure { t -> error(t) { "A part of the auth module was not disabled completely" } }
-                }
-            }
-        )
+        ).asLifecycle(logger = this)
     }
 
     @Serializable
