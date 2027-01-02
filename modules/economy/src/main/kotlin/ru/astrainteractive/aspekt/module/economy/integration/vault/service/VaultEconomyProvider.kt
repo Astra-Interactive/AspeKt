@@ -10,11 +10,11 @@ import net.milkbowl.vault.economy.EconomyResponse
 import org.bukkit.Bukkit
 import org.bukkit.OfflinePlayer
 import ru.astrainteractive.aspekt.core.economy.api.CurrencyEconomy
-import ru.astrainteractive.aspekt.core.economy.model.CurrencyId
 import ru.astrainteractive.aspekt.module.economy.api.EconomyRepository
 import ru.astrainteractive.aspekt.module.economy.model.Currency
 import ru.astrainteractive.aspekt.module.economy.model.EconomyPlayer
 import ru.astrainteractive.aspekt.module.economy.model.PlayerCurrency
+import ru.astrainteractive.astralibs.economy.CurrencyId
 import ru.astrainteractive.klibs.mikro.core.dispatchers.KotlinDispatchers
 import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
 import ru.astrainteractive.klibs.mikro.core.logging.Logger

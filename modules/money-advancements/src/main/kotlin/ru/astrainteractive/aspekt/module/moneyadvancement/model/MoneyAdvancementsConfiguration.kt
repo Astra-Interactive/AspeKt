@@ -3,7 +3,7 @@ package ru.astrainteractive.aspekt.module.moneyadvancement.model
 import com.charleskorn.kaml.YamlComment
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import ru.astrainteractive.aspekt.core.economy.model.CurrencyId
+import ru.astrainteractive.astralibs.economy.CurrencyId
 
 @Serializable
 internal data class MoneyAdvancementsConfiguration(

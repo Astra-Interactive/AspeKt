@@ -34,8 +34,7 @@ internal class JailCommandModule(
             teleportInmateToJailUseCase = teleportInmateToJailUseCase,
             multiplatformCommand = coreModule.multiplatformCommand,
             platformServer = coreModule.platformServer,
-            clock = Clock.System,
-            commandExceptionHandler = coreModule.commandExceptionHandler
+            clock = Clock.System
         ).build().run(::add)
     }
 

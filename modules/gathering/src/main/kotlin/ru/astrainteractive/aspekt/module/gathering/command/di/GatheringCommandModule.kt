@@ -44,11 +44,9 @@ internal class GatheringCommandModule(
                 settingsKrate = settingsKrate,
                 scope = moduleIoScope,
                 startGatheringUseCase = startGatheringUseCase,
-                multiplatformCommand = coreModule.multiplatformCommand,
-                commandExceptionHandler = coreModule.commandExceptionHandler
+                multiplatformCommand = coreModule.multiplatformCommand
             ),
-            multiplatformCommand = coreModule.multiplatformCommand,
-            commandExceptionHandler = coreModule.commandExceptionHandler
+            multiplatformCommand = coreModule.multiplatformCommand
         ).build().run(::add)
     }
 

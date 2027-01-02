@@ -13,9 +13,10 @@ import org.bukkit.event.entity.EntityDeathEvent
 import org.bukkit.event.entity.EntityPickupItemEvent
 import org.bukkit.event.inventory.InventoryMoveItemEvent
 import org.bukkit.event.inventory.InventoryPickupItemEvent
-import ru.astrainteractive.aspekt.core.economy.api.CurrencyEconomyProviderFactory
 import ru.astrainteractive.aspekt.core.plugin.model.PluginTranslation
 import ru.astrainteractive.aspekt.core.plugin.util.pickedUp
+import ru.astrainteractive.astralibs.economy.CurrencyId
+import ru.astrainteractive.astralibs.economy.EconomyFacadeResolver
 import ru.astrainteractive.astralibs.event.EventListener
 import ru.astrainteractive.astralibs.server.util.asKAudience
 import ru.astrainteractive.klibs.kstorage.api.CachedKrate
@@ -27,7 +28,7 @@ import ru.astrainteractive.klibs.mikro.core.util.tryCast
 internal class MoneyDropEvent(
     translationKrate: CachedKrate<PluginTranslation>,
     val moneyDropper: MoneyDropper,
-    val currencyEconomyProviderFactory: CurrencyEconomyProviderFactory,
+    val economyFacadeResolver: EconomyFacadeResolver,
     val ioScope: CoroutineScope
 ) : EventListener,
     Logger by JUtiltLogger("AspeKt-MoneyDropEvent") {
@@ -57,8 +58,8 @@ internal class MoneyDropEvent(
         e.isCancelled = true
         ioScope.launch {
             val economyProvider = when (val currencyId = moneyDropper.findMoneyCurrency(item)) {
-                null -> currencyEconomyProviderFactory.findDefault()
-                else -> currencyEconomyProviderFactory.findByCurrencyId(currencyId)
+                null -> economyFacadeResolver.findDefault()
+                else -> economyFacadeResolver.findByCurrencyId(CurrencyId(currencyId))
             }
             economyProvider?.addMoney(player.uniqueId, money * amount)
         }

@@ -30,8 +30,7 @@ internal class EconomyCommandModule(
             executor = executor,
             translationKrate = coreModule.translationKrate,
             multiplatformCommand = coreModule.multiplatformCommand,
-            platformServer = coreModule.platformServer,
-            commandExceptionHandler = coreModule.commandExceptionHandler
+            platformServer = coreModule.platformServer
         ).build().run(::add)
     }
 

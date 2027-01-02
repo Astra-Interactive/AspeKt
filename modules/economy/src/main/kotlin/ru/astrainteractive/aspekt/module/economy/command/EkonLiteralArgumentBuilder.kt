@@ -6,7 +6,6 @@ import com.mojang.brigadier.arguments.StringArgumentType
 import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import org.bukkit.Bukkit
 import org.bukkit.entity.Player
-import ru.astrainteractive.aspekt.core.command.api.CommandExceptionHandler
 import ru.astrainteractive.aspekt.core.plugin.model.PluginPermission
 import ru.astrainteractive.aspekt.core.plugin.model.PluginTranslation
 import ru.astrainteractive.aspekt.module.economy.api.CurrencyCache
@@ -23,8 +22,7 @@ internal class EkonLiteralArgumentBuilder(
     private val currencyCache: CurrencyCache,
     private val executor: EkonCommandExecutor,
     private val multiplatformCommand: MultiplatformCommand,
-    private val platformServer: PlatformServer,
-    private val commandExceptionHandler: CommandExceptionHandler
+    private val platformServer: PlatformServer
 ) {
     private val translation by translationKrate
     private fun currencyNames(): List<String> = currencyCache.loadAllCurrencies().map(Currency::name)
@@ -33,12 +31,12 @@ internal class EkonLiteralArgumentBuilder(
     fun build(): LiteralArgumentBuilder<Any> {
         return with(multiplatformCommand) {
             command("ekon") {
-                runs(commandExceptionHandler::onException) { ctx ->
+                runs { ctx ->
                     ctx.requirePermission(PluginPermission.ADMIN_CLAIM)
                     ctx.getSender().sendMessage(translation.commandError.wrongUsage)
                 }
                 literal("list") {
-                    runs(commandExceptionHandler::onException) { ctx ->
+                    runs { ctx ->
                         ctx.requirePermission(PluginPermission.ADMIN_CLAIM)
                         executor.execute(EkonCommand.ListCurrencies(ctx.getSender()))
                     }
@@ -49,7 +47,7 @@ internal class EkonLiteralArgumentBuilder(
                         StringArgumentType.string()
                     ) { currencyArg ->
                         hints { currencyNames() }
-                        runs(commandExceptionHandler::onException) { ctx ->
+                        runs { ctx ->
                             ctx.requirePermission(PluginPermission.ADMIN_CLAIM)
                             val currencyName = ctx.requireArgument(currencyArg)
                             val currency = currencyCache.loadAllCurrencies()
@@ -69,7 +67,7 @@ internal class EkonLiteralArgumentBuilder(
                             "page",
                             IntegerArgumentType.integer(0)
                         ) { pageArg ->
-                            runs(commandExceptionHandler::onException) { ctx ->
+                            runs { ctx ->
                                 ctx.requirePermission(PluginPermission.ADMIN_CLAIM)
                                 val currencyName = ctx.requireArgument(currencyArg)
                                 val page = ctx.requireArgument(pageArg)
@@ -101,7 +99,7 @@ internal class EkonLiteralArgumentBuilder(
                             StringArgumentType.string()
                         ) { playerArg ->
                             hints { Bukkit.getOnlinePlayers().map(Player::getName) }
-                            runs(commandExceptionHandler::onException) { ctx ->
+                            runs { ctx ->
                                 ctx.requirePermission(PluginPermission.ADMIN_CLAIM)
                                 val currencyName = ctx.requireArgument(currencyArg)
                                 val currency = currencyCache.loadAllCurrencies().firstOrNull { candidate ->
@@ -140,7 +138,7 @@ internal class EkonLiteralArgumentBuilder(
                                 "amount",
                                 DoubleArgumentType.doubleArg()
                             ) { amountArg ->
-                                runs(commandExceptionHandler::onException) { ctx ->
+                                runs { ctx ->
                                     ctx.requirePermission(PluginPermission.SET_BALANCE)
                                     val currencyName = ctx.requireArgument(currencyArg)
                                     val currency = currencyCache.loadAllCurrencies().firstOrNull { candidate ->
@@ -182,7 +180,7 @@ internal class EkonLiteralArgumentBuilder(
                                 "amount",
                                 DoubleArgumentType.doubleArg()
                             ) { amountArg ->
-                                runs(commandExceptionHandler::onException) { ctx ->
+                                runs { ctx ->
                                     ctx.requirePermission(PluginPermission.SET_BALANCE)
                                     val currencyName = ctx.requireArgument(currencyArg)
                                     val currency = currencyCache.loadAllCurrencies().firstOrNull { candidate ->

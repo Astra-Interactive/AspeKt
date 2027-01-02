@@ -8,6 +8,7 @@ import ru.astrainteractive.aspekt.module.economy.database.di.EconomyDatabaseModu
 import ru.astrainteractive.aspekt.module.economy.integration.papi.di.PapiIntegrationModule
 import ru.astrainteractive.aspekt.module.economy.service.di.EconomyServiceModule
 import ru.astrainteractive.astralibs.lifecycle.Lifecycle
+import ru.astrainteractive.astralibs.lifecycle.asLifecycle
 import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
 import ru.astrainteractive.klibs.mikro.core.logging.Logger
 
@@ -32,7 +33,8 @@ class EconomyModule(
 
     private val papiIntegrationModule: PapiIntegrationModule = PapiIntegrationModule(
         databaseModule = databaseModule,
-        coreModule = coreModule
+        coreModule = coreModule,
+        pluginStatusProvider = bukkitCoreModule.pluginStatusProvider
     )
 
     private val serviceModule = EconomyServiceModule(
@@ -42,21 +44,20 @@ class EconomyModule(
         bukkitCoreModule = bukkitCoreModule
     )
 
-    private val lifecycles: List<Lifecycle>
-        get() = listOf(
-            economyConfigModule.lifecycle,
-            databaseModule.lifecycle,
-            commandModule.lifecycle,
-            papiIntegrationModule.lifecycle,
-            serviceModule.lifecycle
-        )
+    private val composite: Lifecycle = listOf(
+        economyConfigModule.lifecycle,
+        databaseModule.lifecycle,
+        commandModule.lifecycle,
+        papiIntegrationModule.lifecycle,
+        serviceModule.lifecycle
+    ).asLifecycle(logger = this)
 
     val lifecycle: Lifecycle = Lifecycle.Lambda(
-        onEnable = { lifecycles.forEach(Lifecycle::onEnable) },
+        onEnable = { composite.onEnable() },
         onReload = {
-            lifecycles.forEach(Lifecycle::onReload)
+            composite.onReload()
             error { "#onReload - reload of economy module may break everything! Consider full server reload." }
         },
-        onDisable = { lifecycles.reversed().forEach(Lifecycle::onDisable) }
+        onDisable = { composite.onDisable() }
     )
 }

@@ -23,8 +23,7 @@ internal class AntiSwearCommandModule(
             ioScope = coreModule.ioScope,
             swearRepository = swearRepository,
             multiplatformCommand = coreModule.multiplatformCommand,
-            platformServer = coreModule.platformServer,
-            commandExceptionHandler = coreModule.commandExceptionHandler
+            platformServer = coreModule.platformServer
         ).build()
     )
 

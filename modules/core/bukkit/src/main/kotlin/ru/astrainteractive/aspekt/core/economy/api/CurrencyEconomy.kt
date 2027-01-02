@@ -1,6 +1,6 @@
 package ru.astrainteractive.aspekt.core.economy.api
 
-import ru.astrainteractive.aspekt.core.economy.model.CurrencyId
+import ru.astrainteractive.astralibs.economy.CurrencyId
 
 interface CurrencyEconomy {
     val currencyId: CurrencyId

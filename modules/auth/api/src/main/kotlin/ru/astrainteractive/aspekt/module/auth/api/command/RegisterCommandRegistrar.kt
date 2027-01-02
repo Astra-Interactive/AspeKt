@@ -4,7 +4,6 @@ import com.mojang.brigadier.arguments.StringArgumentType
 import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import ru.astrainteractive.aspekt.core.command.api.CommandExceptionHandler
 import ru.astrainteractive.aspekt.module.auth.api.api.AuthStateRepository
 import ru.astrainteractive.aspekt.module.auth.api.model.AuthTranslation
 import ru.astrainteractive.aspekt.module.auth.api.util.sha256
@@ -19,8 +18,7 @@ internal class RegisterCommandRegistrar(
     private val ioScope: CoroutineScope,
     private val authRepository: AuthRepository,
     private val authStateRepository: AuthStateRepository,
-    private val multiplatformCommand: MultiplatformCommand,
-    private val commandExceptionHandler: CommandExceptionHandler
+    private val multiplatformCommand: MultiplatformCommand
 ) {
     private val translation by translationKrate
 
@@ -35,7 +33,7 @@ internal class RegisterCommandRegistrar(
                             alias = "password_confirm",
                             type = StringArgumentType.string(),
                             block = {
-                                runs(commandExceptionHandler::onException) { ctx ->
+                                runs { ctx ->
                                     ioScope.launch {
                                         val player = ctx.requirePlayer()
                                         val passwordSha = ctx.requireArgument(passwordArg).sha256()

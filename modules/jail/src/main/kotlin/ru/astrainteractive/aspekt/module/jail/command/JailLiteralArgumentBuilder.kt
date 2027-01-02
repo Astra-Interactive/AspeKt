@@ -5,7 +5,6 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.bukkit.Bukkit
-import ru.astrainteractive.aspekt.core.command.api.CommandExceptionHandler
 import ru.astrainteractive.aspekt.core.plugin.model.PluginPermission
 import ru.astrainteractive.aspekt.core.plugin.model.PluginTranslation
 import ru.astrainteractive.aspekt.core.plugin.util.created
@@ -41,8 +40,7 @@ internal class JailLiteralArgumentBuilder(
     private val teleportInmateToJailUseCase: TeleportInmateToJailUseCase,
     private val multiplatformCommand: MultiplatformCommand,
     private val platformServer: PlatformServer,
-    private val clock: Clock,
-    private val commandExceptionHandler: CommandExceptionHandler
+    private val clock: Clock
 ) {
     private val translation by translationKrate
 
@@ -51,7 +49,7 @@ internal class JailLiteralArgumentBuilder(
         return with(multiplatformCommand) {
             command("jail") {
                 literal("list") {
-                    runs(commandExceptionHandler::onException) { ctx ->
+                    runs { ctx ->
                         ctx.requirePermission(PluginPermission.JAIL_LIST)
                         scope.launch {
                             val jails = jailRepository.loadJails().getOrNull().orEmpty().map(Jail::name)
@@ -65,7 +63,7 @@ internal class JailLiteralArgumentBuilder(
                         "jail",
                         StringArgumentType.string()
                     ) { jailArg ->
-                        runs(commandExceptionHandler::onException) { ctx ->
+                        runs { ctx ->
                             ctx.requirePermission(PluginPermission.JAIL_CREATE)
                             val player = ctx.requirePlayer()
                             val jail = Jail(
@@ -90,7 +88,7 @@ internal class JailLiteralArgumentBuilder(
                         StringArgumentType.string()
                     ) { jailArg ->
                         hints { jailCache.findJails().map(Jail::name) }
-                        runs(commandExceptionHandler::onException) { ctx ->
+                        runs { ctx ->
                             ctx.requirePermission(PluginPermission.JAIL_DELETE)
                             scope.launch {
                                 val jailName = ctx.requireArgument(jailArg)
@@ -115,7 +113,7 @@ internal class JailLiteralArgumentBuilder(
                         StringArgumentType.string()
                     ) { playerArg ->
                         hints { platformServer.getOnlinePlayers().map(OnlineKPlayer::name) }
-                        runs(commandExceptionHandler::onException) { ctx ->
+                        runs { ctx ->
                             ctx.requirePermission(PluginPermission.JAIL_FREE)
                             scope.launch {
                                 val offlinePlayerToFree = ctx.requireArgument(playerArg, OfflinePlayerArgumentConverter)
@@ -155,7 +153,7 @@ internal class JailLiteralArgumentBuilder(
                                 StringArgumentType.string()
                             ) { timeArg ->
                                 hints { listOf("TIME:1s,1m,1h10m") }
-                                runs(commandExceptionHandler::onException) { ctx ->
+                                runs { ctx ->
                                     ctx.requirePermission(PluginPermission.JAIL_INMATE)
                                     scope.launch {
                                         val jailName = ctx.requireArgument(jailArg)

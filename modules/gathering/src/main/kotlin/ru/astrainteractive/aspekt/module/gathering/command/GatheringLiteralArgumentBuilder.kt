@@ -3,7 +3,6 @@ package ru.astrainteractive.aspekt.module.gathering.command
 import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import ru.astrainteractive.aspekt.core.command.api.CommandExceptionHandler
 import ru.astrainteractive.aspekt.core.plugin.model.PluginPermission
 import ru.astrainteractive.aspekt.core.plugin.model.PluginTranslation
 import ru.astrainteractive.aspekt.core.plugin.util.statusNext
@@ -25,8 +24,7 @@ internal class GatheringLiteralArgumentBuilder(
     private val findGatheringStatusUseCase: FindGatheringStatusUseCase,
     private val stopGatheringUseCase: StopGatheringUseCase,
     private val startLiteralArgumentBuilder: StartLiteralArgumentBuilder,
-    private val multiplatformCommand: MultiplatformCommand,
-    private val commandExceptionHandler: CommandExceptionHandler
+    private val multiplatformCommand: MultiplatformCommand
 ) {
     private val translation by translationKrate
 
@@ -51,7 +49,7 @@ internal class GatheringLiteralArgumentBuilder(
     fun build(): LiteralArgumentBuilder<Any> {
         return with(multiplatformCommand) {
             command("gathering") {
-                runs(commandExceptionHandler::onException) { ctx ->
+                runs { ctx ->
                     val sender = ctx.getSender()
                     scope.launch {
                         buildStatusReply(findGatheringStatusUseCase.invoke()).forEach(sender::sendMessage)
@@ -59,7 +57,7 @@ internal class GatheringLiteralArgumentBuilder(
                 }
                 startLiteralArgumentBuilder.appendTo(this)
                 literal("stop") {
-                    runs(commandExceptionHandler::onException) { ctx ->
+                    runs { ctx ->
                         ctx.requirePermission(PluginPermission.GATHERING_MANAGE)
                         val sender = ctx.getSender()
                         scope.launch {

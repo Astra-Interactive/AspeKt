@@ -1,7 +1,6 @@
 package ru.astrainteractive.aspekt.module.duel.command
 
 import com.mojang.brigadier.builder.LiteralArgumentBuilder
-import ru.astrainteractive.aspekt.core.command.api.CommandExceptionHandler
 import ru.astrainteractive.aspekt.core.plugin.model.PluginPermission
 import ru.astrainteractive.aspekt.core.plugin.model.PluginTranslation
 import ru.astrainteractive.aspekt.core.plugin.util.queued
@@ -22,8 +21,7 @@ internal class DuelLiteralArgumentBuilder(
     private val joinQueueUseCase: JoinQueueUseCase,
     private val leaveDuelUseCase: LeaveDuelUseCase,
     private val setPointCommandExecutor: SetPointCommandExecutor,
-    private val multiplatformCommand: MultiplatformCommand,
-    private val commandExceptionHandler: CommandExceptionHandler
+    private val multiplatformCommand: MultiplatformCommand
 ) {
     private val translation by translationKrate
 
@@ -31,7 +29,7 @@ internal class DuelLiteralArgumentBuilder(
         return with(multiplatformCommand) {
             command("duel") {
                 literal("join") {
-                    runs(commandExceptionHandler::onException) { ctx ->
+                    runs { ctx ->
                         val player = ctx.requirePlayer()
                         val result = joinQueueUseCase.invoke(PlayerId(player.uuid))
                         val message: LocalizableComponent = when (result) {
@@ -45,7 +43,7 @@ internal class DuelLiteralArgumentBuilder(
                     }
                 }
                 literal("leave") {
-                    runs(commandExceptionHandler::onException) { ctx ->
+                    runs { ctx ->
                         val player = ctx.requirePlayer()
                         val message: LocalizableComponent? = when (leaveDuelUseCase.invoke(PlayerId(player.uuid))) {
                             LeaveResult.LEFT_FIGHT -> null
@@ -58,7 +56,7 @@ internal class DuelLiteralArgumentBuilder(
                 literal("set") {
                     ArenaPointKind.entries.forEach { kind ->
                         literal(kind.label) {
-                            runs(commandExceptionHandler::onException) { ctx ->
+                            runs { ctx ->
                                 ctx.requirePermission(PluginPermission.DUEL_SET)
                                 setPointCommandExecutor.execute(ctx.requirePlayer(), kind)
                             }

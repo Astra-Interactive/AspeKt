@@ -2,7 +2,6 @@ package ru.astrainteractive.aspekt.module.menu.command
 
 import com.mojang.brigadier.arguments.StringArgumentType
 import com.mojang.brigadier.builder.LiteralArgumentBuilder
-import ru.astrainteractive.aspekt.core.command.api.CommandExceptionHandler
 import ru.astrainteractive.aspekt.core.plugin.model.PluginTranslation
 import ru.astrainteractive.aspekt.module.menu.model.MenuConfiguration
 import ru.astrainteractive.aspekt.module.menu.router.api.MenuRouter
@@ -14,8 +13,7 @@ internal class MenuLiteralArgumentBuilder(
     translationKrate: CachedKrate<PluginTranslation>,
     private val menuRouter: MenuRouter,
     menuModelsKrate: CachedKrate<List<MenuConfiguration>>,
-    private val multiplatformCommand: MultiplatformCommand,
-    private val commandExceptionHandler: CommandExceptionHandler
+    private val multiplatformCommand: MultiplatformCommand
 ) {
     private val translation by translationKrate
     private val menuModels by menuModelsKrate
@@ -29,7 +27,7 @@ internal class MenuLiteralArgumentBuilder(
     fun build(): LiteralArgumentBuilder<Any> {
         return with(multiplatformCommand) {
             command("menu") {
-                runs(commandExceptionHandler::onException) { ctx ->
+                runs { ctx ->
                     val player = ctx.requirePlayer()
                     val menuModel = findMenu(MAIN_MENU_COMMAND)
                     if (menuModel == null) {
@@ -43,7 +41,7 @@ internal class MenuLiteralArgumentBuilder(
                     StringArgumentType.string()
                 ) { menuArg ->
                     hints { menuModels.map(MenuConfiguration::command) }
-                    runs(commandExceptionHandler::onException) { ctx ->
+                    runs { ctx ->
                         val player = ctx.requirePlayer()
                         val menuModel = findMenu(ctx.requireArgument(menuArg))
                         if (menuModel == null) {

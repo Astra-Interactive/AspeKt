@@ -1,15 +1,15 @@
 package ru.astrainteractive.aspekt.module.chatgame.usecase
 
-import ru.astrainteractive.aspekt.core.economy.api.CurrencyEconomyProviderFactory
 import ru.astrainteractive.aspekt.module.chatgame.model.Reward
 import ru.astrainteractive.aspekt.module.chatgame.util.randomAmount
+import ru.astrainteractive.astralibs.economy.EconomyFacadeResolver
 import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
 import ru.astrainteractive.klibs.mikro.core.logging.Logger
 import java.util.UUID
 import kotlin.random.Random
 
 internal class PayMoneyRewardUseCase(
-    private val currencyEconomyProviderFactory: CurrencyEconomyProviderFactory,
+    private val economyFacadeResolver: EconomyFacadeResolver,
     private val random: Random
 ) : Logger by JUtiltLogger("AspeKt-PayMoneyRewardUseCase") {
 
@@ -20,8 +20,8 @@ internal class PayMoneyRewardUseCase(
         }
         val currencyName = reward.currencyId?.value ?: "default"
         val economy = when (val currencyId = reward.currencyId) {
-            null -> currencyEconomyProviderFactory.findDefault()
-            else -> currencyEconomyProviderFactory.findByCurrencyId(currencyId.value)
+            null -> economyFacadeResolver.findDefault()
+            else -> economyFacadeResolver.findByCurrencyId(currencyId)
         }
         if (economy == null) {
             error { "#pay no economy serves the $currencyName currency, the reward of $playerUuid is not paid" }

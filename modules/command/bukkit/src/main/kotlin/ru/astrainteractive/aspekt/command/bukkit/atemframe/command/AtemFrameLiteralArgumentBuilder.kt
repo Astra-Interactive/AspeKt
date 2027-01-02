@@ -5,15 +5,13 @@ import com.mojang.brigadier.arguments.DoubleArgumentType
 import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import net.kyori.adventure.text.Component
 import org.bukkit.entity.ItemFrame
-import ru.astrainteractive.aspekt.core.command.api.CommandExceptionHandler
 import ru.astrainteractive.aspekt.core.plugin.model.PluginPermission
 import ru.astrainteractive.astralibs.command.api.brigadier.command.MultiplatformCommand
 import ru.astrainteractive.astralibs.server.player.OnlineKPlayer
 import ru.astrainteractive.astralibs.server.util.asBukkitLocation
 
 internal class AtemFrameLiteralArgumentBuilder(
-    private val multiplatformCommand: MultiplatformCommand,
-    private val commandExceptionHandler: CommandExceptionHandler
+    private val multiplatformCommand: MultiplatformCommand
 ) {
 
     private fun execute(
@@ -37,7 +35,7 @@ internal class AtemFrameLiteralArgumentBuilder(
     fun build(): LiteralArgumentBuilder<Any> {
         return with(multiplatformCommand) {
             command("atemframe") {
-                runs(commandExceptionHandler::onException) { ctx ->
+                runs { ctx ->
                     ctx.requirePermission(PluginPermission.ATEM_FRAME)
                     execute(player = ctx.requirePlayer())
                 }
@@ -45,7 +43,7 @@ internal class AtemFrameLiteralArgumentBuilder(
                     "isVisible",
                     BoolArgumentType.bool()
                 ) { isVisibleArg ->
-                    runs(commandExceptionHandler::onException) { ctx ->
+                    runs { ctx ->
                         ctx.requirePermission(PluginPermission.ATEM_FRAME)
                         execute(player = ctx.requirePlayer(), isVisible = ctx.requireArgument(isVisibleArg))
                     }
@@ -53,7 +51,7 @@ internal class AtemFrameLiteralArgumentBuilder(
                         "isFixed",
                         BoolArgumentType.bool()
                     ) { isFixedArg ->
-                        runs(commandExceptionHandler::onException) { ctx ->
+                        runs { ctx ->
                             ctx.requirePermission(PluginPermission.ATEM_FRAME)
                             execute(
                                 player = ctx.requirePlayer(),
@@ -65,7 +63,7 @@ internal class AtemFrameLiteralArgumentBuilder(
                             "radius",
                             DoubleArgumentType.doubleArg(0.0)
                         ) { radiusArg ->
-                            runs(commandExceptionHandler::onException) { ctx ->
+                            runs { ctx ->
                                 ctx.requirePermission(PluginPermission.ATEM_FRAME)
                                 execute(
                                     player = ctx.requirePlayer(),

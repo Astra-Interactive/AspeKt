@@ -4,6 +4,9 @@ package ru.astrainteractive.aspekt.core.plugin.model
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import ru.astrainteractive.astralibs.command.api.exception.CommandErrorMessages
+import ru.astrainteractive.astralibs.command.api.reload.ReloadMessages
+import ru.astrainteractive.astralibs.localization.component.LocalizableComponent
 import ru.astrainteractive.astralibs.localization.locale.MinecraftLocales
 import ru.astrainteractive.astralibs.localization.text.LocalizedText
 
@@ -53,14 +56,14 @@ data class PluginTranslation(
         @SerialName("prefix")
         val prefix: LocalizedText = LocalizedText.shared("&7[&#DBB72BAspeKt&7] "),
         @SerialName("no_permission")
-        val noPermission: LocalizedText = prefix.concat(
+        override val noPermission: LocalizedText = prefix.concat(
             LocalizedText.build {
                 translation(MinecraftLocales.RU_RU, "&#db2c18У вас нет прав!")
                 translation(MinecraftLocales.EN_US, "&#db2c18You don't have permission!")
             }
         ),
         @SerialName("wrong_usage")
-        val wrongUsage: LocalizedText = prefix.concat(
+        override val wrongUsage: LocalizedText = prefix.concat(
             LocalizedText.build {
                 translation(MinecraftLocales.RU_RU, "&#db2c18Команда введена неверно!")
                 translation(MinecraftLocales.EN_US, "&#db2c18Wrong usage!")
@@ -74,47 +77,50 @@ data class PluginTranslation(
             }
         ),
         @SerialName("player_not_found")
-        val playerNotFound: LocalizedText = prefix.concat(
+        override val playerNotFound: LocalizedText = prefix.concat(
             LocalizedText.build {
                 translation(MinecraftLocales.RU_RU, "&#db2c18Игрок не найден!")
                 translation(MinecraftLocales.EN_US, "&#db2c18Player not found!")
             }
         ),
         @SerialName("invalid_argument")
-        val invalidArgument: LocalizedText = prefix.concat(
+        override val invalidArgument: LocalizedText = prefix.concat(
             LocalizedText.build {
                 translation(MinecraftLocales.RU_RU, "&#db2c18Неверное значение аргумента!")
                 translation(MinecraftLocales.EN_US, "&#db2c18Invalid argument value!")
             }
         ),
         @SerialName("unknown_error")
-        val unknownError: LocalizedText = prefix.concat(
+        override val unknownError: LocalizedText = prefix.concat(
             LocalizedText.build {
                 translation(MinecraftLocales.RU_RU, "&#db2c18Команда не сработала: неизвестная ошибка")
                 translation(MinecraftLocales.EN_US, "&#db2c18The command failed with an unknown error")
             }
         ),
-    )
+    ) : CommandErrorMessages {
+        override val playersOnly: LocalizableComponent
+            get() = onlyPlayerCommand
+    }
 
     @Serializable
     data class Reload(
         @SerialName("prefix")
         val prefix: LocalizedText = LocalizedText.shared("&7[&#DBB72BAspeKt&7] "),
         @SerialName("started")
-        val started: LocalizedText = prefix.concat(
+        override val started: LocalizedText = prefix.concat(
             LocalizedText.build {
                 translation(MinecraftLocales.RU_RU, "&#dbbb18Перезагружаю плагин")
                 translation(MinecraftLocales.EN_US, "&#dbbb18Reloading the plugin")
             }
         ),
         @SerialName("completed")
-        val completed: LocalizedText = prefix.concat(
+        override val completed: LocalizedText = prefix.concat(
             LocalizedText.build {
                 translation(MinecraftLocales.RU_RU, "&#42f596Плагин перезагружен")
                 translation(MinecraftLocales.EN_US, "&#42f596Reload complete")
             }
         ),
-    )
+    ) : ReloadMessages
 
     @Serializable
     data class Gathering(

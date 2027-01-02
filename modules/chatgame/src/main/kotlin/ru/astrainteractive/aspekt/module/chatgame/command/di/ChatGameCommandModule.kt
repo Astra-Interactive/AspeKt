@@ -28,12 +28,11 @@ internal class ChatGameCommandModule(
             translationKrate = coreModule.translationKrate,
             chatGameConfigKrate = chatGameConfigKrate,
             payMoneyRewardUseCase = PayMoneyRewardUseCase(
-                currencyEconomyProviderFactory = bukkitCoreModule.currencyEconomyProviderFactory,
+                economyFacadeResolver = bukkitCoreModule.economyFacadeResolver,
                 random = Random.Default
             ),
             ioScope = coreModule.ioScope,
-            multiplatformCommand = coreModule.multiplatformCommand,
-            commandExceptionHandler = coreModule.commandExceptionHandler
+            multiplatformCommand = coreModule.multiplatformCommand
         ).build().run(::add)
     }
 

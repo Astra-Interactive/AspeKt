@@ -7,7 +7,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.sync.Mutex
 import org.bukkit.Bukkit
-import ru.astrainteractive.aspekt.core.command.api.CommandExceptionHandler
 import ru.astrainteractive.aspekt.core.plugin.model.PluginTranslation
 import ru.astrainteractive.aspekt.core.plugin.util.moneyRewarded
 import ru.astrainteractive.aspekt.module.chatgame.api.ChatGameStore
@@ -29,8 +28,7 @@ internal class ChatGameLiteralArgumentBuilder(
     chatGameConfigKrate: CachedKrate<ChatGameConfig>,
     private val payMoneyRewardUseCase: PayMoneyRewardUseCase,
     private val ioScope: CoroutineScope,
-    private val multiplatformCommand: MultiplatformCommand,
-    private val commandExceptionHandler: CommandExceptionHandler
+    private val multiplatformCommand: MultiplatformCommand
 ) {
     private val translation by translationKrate
     private val chatGameConfig by chatGameConfigKrate
@@ -69,7 +67,7 @@ internal class ChatGameLiteralArgumentBuilder(
     fun build(): LiteralArgumentBuilder<Any> {
         return with(multiplatformCommand) {
             command("quiz") {
-                runs(commandExceptionHandler::onException) { ctx ->
+                runs { ctx ->
                     val player = ctx.requirePlayer()
                     checkAnswer(player, "")
                 }
@@ -77,7 +75,7 @@ internal class ChatGameLiteralArgumentBuilder(
                     "answer",
                     StringArgumentType.greedyString()
                 ) { answerArg ->
-                    runs(commandExceptionHandler::onException) { ctx ->
+                    runs { ctx ->
                         val player = ctx.requirePlayer()
                         val answer = ctx.requireArgument(answerArg)
                         checkAnswer(player, answer)
