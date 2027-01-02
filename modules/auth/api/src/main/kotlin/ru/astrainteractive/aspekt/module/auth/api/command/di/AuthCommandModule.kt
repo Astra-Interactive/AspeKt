@@ -3,7 +3,6 @@ package ru.astrainteractive.aspekt.module.auth.api.command.di
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import ru.astrainteractive.aspekt.core.command.api.CommandExceptionHandler
 import ru.astrainteractive.aspekt.module.auth.api.api.AuthStateRepository
 import ru.astrainteractive.aspekt.module.auth.api.command.LoginCommandRegistrar
 import ru.astrainteractive.aspekt.module.auth.api.command.RegisterCommandRegistrar
@@ -25,7 +24,6 @@ class AuthCommandModule(
     ioScope: CoroutineScope,
     platformServer: PlatformServer,
     multiplatformCommand: MultiplatformCommand,
-    commandExceptionHandler: CommandExceptionHandler,
     unconfinedScope: CoroutineScope,
     commandRegistrarContext: CommandRegistrarContext
 ) {
@@ -37,16 +35,14 @@ class AuthCommandModule(
             authRepository = authRepository,
             authStateRepository = authStateRepository,
             translationKrate = translationKrate,
-            multiplatformCommand = multiplatformCommand,
-            commandExceptionHandler = commandExceptionHandler
+            multiplatformCommand = multiplatformCommand
         ).buildNodes().run(::addAll)
         RegisterCommandRegistrar(
             ioScope = ioScope,
             authRepository = authRepository,
             authStateRepository = authStateRepository,
             translationKrate = translationKrate,
-            multiplatformCommand = multiplatformCommand,
-            commandExceptionHandler = commandExceptionHandler
+            multiplatformCommand = multiplatformCommand
         ).buildNodes().run(::addAll)
         UnregisterCommandRegistrar(
             ioScope = ioScope,
@@ -54,8 +50,7 @@ class AuthCommandModule(
             authStateRepository = authStateRepository,
             platformServer = platformServer,
             translationKrate = translationKrate,
-            multiplatformCommand = multiplatformCommand,
-            commandExceptionHandler = commandExceptionHandler
+            multiplatformCommand = multiplatformCommand
         ).buildNodes().run(::addAll)
     }
 

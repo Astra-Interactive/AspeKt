@@ -31,7 +31,10 @@ class DuelModule(
         duelDataModule = duelDataModule,
         duelUseCaseModule = duelUseCaseModule
     )
-    private val papiIntegrationModule = PapiIntegrationModule(duelDataModule)
+    private val papiIntegrationModule = PapiIntegrationModule(
+        duelDataModule = duelDataModule,
+        pluginStatusProvider = bukkitCoreModule.pluginStatusProvider
+    )
     private val duelTaskModule = DuelTaskModule(coreModule, duelUseCaseModule)
 
     private val disableSteps = listOf(

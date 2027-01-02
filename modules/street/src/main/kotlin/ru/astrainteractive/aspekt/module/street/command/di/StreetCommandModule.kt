@@ -31,8 +31,7 @@ internal class StreetCommandModule(
             claimPlotUseCase = claimPlotUseCase,
             placeStreetNpcUseCase = placeStreetNpcUseCase,
             npcGateway = npcGateway,
-            multiplatformCommand = coreModule.multiplatformCommand,
-            commandExceptionHandler = coreModule.commandExceptionHandler
+            multiplatformCommand = coreModule.multiplatformCommand
         ).build().run(::add)
     }
 

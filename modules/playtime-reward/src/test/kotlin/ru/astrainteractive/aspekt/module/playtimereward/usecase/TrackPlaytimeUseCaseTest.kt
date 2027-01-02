@@ -7,11 +7,11 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import ru.astrainteractive.aspekt.core.plugin.model.PluginTranslation
 import ru.astrainteractive.aspekt.module.playtimereward.fake.FakeClock
-import ru.astrainteractive.aspekt.module.playtimereward.fake.FakeEconomyFacade
-import ru.astrainteractive.aspekt.module.playtimereward.fake.FakeOnlineKPlayer
 import ru.astrainteractive.aspekt.module.playtimereward.krate.KratePlaytimeRewardRepository
 import ru.astrainteractive.aspekt.module.playtimereward.model.PlaytimeEvent
 import ru.astrainteractive.aspekt.module.playtimereward.model.PlaytimeRewardConfiguration
+import ru.astrainteractive.astralibs.testing.economy.FakeEconomyFacade
+import ru.astrainteractive.astralibs.testing.player.FakeOnlineKPlayer
 import ru.astrainteractive.klibs.kstorage.api.asCachedKrate
 import ru.astrainteractive.klibs.kstorage.api.impl.DefaultMutableKrate
 import java.nio.file.Files
@@ -19,6 +19,7 @@ import java.util.UUID
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
@@ -61,8 +62,8 @@ class TrackPlaytimeUseCaseTest {
 
             useCase.invoke(player, PlaytimeEvent.Checked)
 
-            assertEquals(5.0, economy.deposits[player.uuid])
-            assertEquals(1, player.messages.size)
+            assertEquals(5.0, economy.balanceOf(player.uuid))
+            assertEquals(1, player.sentComponents.size)
             assertEquals(0.minutes, repository.krateOf(player).getValue().timePlayed)
         }
     }
@@ -75,8 +76,8 @@ class TrackPlaytimeUseCaseTest {
 
             useCase.invoke(player, PlaytimeEvent.Checked)
 
-            assertTrue(economy.deposits.isEmpty())
-            assertTrue(player.messages.isEmpty())
+            assertNull(economy.balanceOf(player.uuid))
+            assertTrue(player.sentComponents.isEmpty())
             assertEquals(30.minutes, repository.krateOf(player).getValue().timePlayed)
         }
     }
@@ -93,7 +94,7 @@ class TrackPlaytimeUseCaseTest {
 
             useCase.invoke(player, PlaytimeEvent.Checked)
 
-            assertTrue(economy.deposits.isEmpty())
+            assertNull(economy.balanceOf(player.uuid))
             assertEquals(50.minutes, repository.krateOf(player).getValue().timePlayed)
         }
     }

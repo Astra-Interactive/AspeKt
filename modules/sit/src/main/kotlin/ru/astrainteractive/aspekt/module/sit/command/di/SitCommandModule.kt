@@ -20,8 +20,7 @@ internal class SitCommandModule(
     private val nodes = buildList {
         SitLiteralArgumentBuilder(
             playerSeats = playerSeats,
-            multiplatformCommand = coreModule.multiplatformCommand,
-            commandExceptionHandler = coreModule.commandExceptionHandler
+            multiplatformCommand = coreModule.multiplatformCommand
         ).build().run(::add)
     }
 

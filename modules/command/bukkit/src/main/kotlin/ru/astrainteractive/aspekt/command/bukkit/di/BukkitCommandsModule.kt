@@ -22,26 +22,15 @@ class BukkitCommandsModule(
     private val nodes = listOf(
         RtpLiteralArgumentBuilder(
             translationKrate = coreModule.translationKrate,
-            multiplatformCommand = coreModule.multiplatformCommand,
-            commandExceptionHandler = coreModule.commandExceptionHandler
+            multiplatformCommand = coreModule.multiplatformCommand
         ).build(),
-        AtemFrameLiteralArgumentBuilder(
-            multiplatformCommand = coreModule.multiplatformCommand,
-            commandExceptionHandler = coreModule.commandExceptionHandler
-        ).build(),
-        MaxOnlineLiteralArgumentBuilder(
-            multiplatformCommand = coreModule.multiplatformCommand,
-            commandExceptionHandler = coreModule.commandExceptionHandler
-        ).build(),
+        AtemFrameLiteralArgumentBuilder(multiplatformCommand = coreModule.multiplatformCommand).build(),
+        MaxOnlineLiteralArgumentBuilder(multiplatformCommand = coreModule.multiplatformCommand).build(),
         TellChatLiteralArgumentBuilder(
             multiplatformCommand = coreModule.multiplatformCommand,
-            kyoriKrate = coreModule.kyoriKrate,
-            commandExceptionHandler = coreModule.commandExceptionHandler
+            kyoriKrate = coreModule.kyoriKrate
         ).build(),
-        RtpBypassLiteralArgumentBuilder(
-            multiplatformCommand = coreModule.multiplatformCommand,
-            commandExceptionHandler = coreModule.commandExceptionHandler
-        ).build()
+        RtpBypassLiteralArgumentBuilder(multiplatformCommand = coreModule.multiplatformCommand).build()
     )
 
     @Suppress("TrivialLambdaReference")

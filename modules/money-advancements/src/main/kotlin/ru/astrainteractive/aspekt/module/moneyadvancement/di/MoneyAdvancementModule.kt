@@ -20,7 +20,7 @@ class MoneyAdvancementModule(
         .asCachedMutableKrate()
 
     private val moneyAdvancementEvent = MoneyAdvancementEvent(
-        currencyEconomyProviderFactory = bukkitCoreModule.currencyEconomyProviderFactory,
+        economyFacadeResolver = bukkitCoreModule.economyFacadeResolver,
         translationKrate = coreModule.translationKrate,
         dispatchers = coreModule.dispatchers,
         mAdvConfigKrate = mAdvConfigKrate,

@@ -3,20 +3,18 @@
 package ru.astrainteractive.aspekt.module.rtp.api.command
 
 import com.mojang.brigadier.builder.LiteralArgumentBuilder
-import ru.astrainteractive.aspekt.core.command.api.CommandExceptionHandler
 import ru.astrainteractive.aspekt.module.rtp.api.api.SafeLocationProvider
 import ru.astrainteractive.astralibs.command.api.brigadier.command.MultiplatformCommand
 
 internal class RtpCommandRegistrar(
     private val executor: RtpCommandExecutor,
     private val safeLocationProvider: SafeLocationProvider,
-    private val multiplatformCommand: MultiplatformCommand,
-    private val commandExceptionHandler: CommandExceptionHandler
+    private val multiplatformCommand: MultiplatformCommand
 ) {
     fun buildNodes(): List<LiteralArgumentBuilder<Any>> {
         val node = with(multiplatformCommand) {
             command(alias = "rtp") {
-                runs(commandExceptionHandler::onException) { ctx ->
+                runs { ctx ->
                     val player = ctx.requirePlayer()
                     val input = RtpCommand(player = player, ticksPerSecond = safeLocationProvider.resolveNextTickTime())
                     executor.execute(input)

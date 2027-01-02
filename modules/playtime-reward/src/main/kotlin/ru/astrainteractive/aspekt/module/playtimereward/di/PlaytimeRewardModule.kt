@@ -36,7 +36,7 @@ class PlaytimeRewardModule(
             stringFormat = coreModule.jsonStringFormat,
             clock = Clock.System
         ),
-        economyFacade = bukkitCoreModule.currencyEconomyProviderFactory.findDefault(),
+        economyFacade = bukkitCoreModule.economyFacadeResolver.findDefault(),
         playtimeRewardConfigurationKrate = configKrate,
         pluginTranslationKrate = coreModule.translationKrate
     )

@@ -34,8 +34,7 @@ internal class DuelCommandModule(
             joinQueueUseCase = duelUseCaseModule.joinQueueUseCase,
             leaveDuelUseCase = duelUseCaseModule.leaveDuelUseCase,
             setPointCommandExecutor = setPointCommandExecutor,
-            multiplatformCommand = coreModule.multiplatformCommand,
-            commandExceptionHandler = coreModule.commandExceptionHandler
+            multiplatformCommand = coreModule.multiplatformCommand
         ).build()
     )
 

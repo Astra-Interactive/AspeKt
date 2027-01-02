@@ -2,7 +2,6 @@ package ru.astrainteractive.aspekt.module.street.command
 
 import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import org.bukkit.Bukkit
-import ru.astrainteractive.aspekt.core.command.api.CommandExceptionHandler
 import ru.astrainteractive.aspekt.core.plugin.model.PluginPermission
 import ru.astrainteractive.aspekt.core.plugin.model.PluginTranslation
 import ru.astrainteractive.aspekt.module.pvpguard.api.model.PlayerId
@@ -26,8 +25,7 @@ internal class StreetLiteralArgumentBuilder(
     private val claimPlotUseCase: ClaimPlotUseCase,
     private val placeStreetNpcUseCase: PlaceStreetNpcUseCase,
     private val npcGateway: StreetNpcGateway,
-    private val multiplatformCommand: MultiplatformCommand,
-    private val commandExceptionHandler: CommandExceptionHandler
+    private val multiplatformCommand: MultiplatformCommand
 ) {
     private val translation by translationKrate
 
@@ -79,7 +77,7 @@ internal class StreetLiteralArgumentBuilder(
         return with(multiplatformCommand) {
             command("plot") {
                 literal("claim") {
-                    runs(commandExceptionHandler::onException) { ctx ->
+                    runs { ctx ->
                         ctx.requirePermission(PluginPermission.PLOT_CLAIM)
                         val player = ctx.requirePlayer()
                         player.sendMessage(claim(player))
@@ -88,7 +86,7 @@ internal class StreetLiteralArgumentBuilder(
                 literal("npc") {
                     StreetNpcKind.entries.forEach { kind ->
                         literal(kind.label) {
-                            runs(commandExceptionHandler::onException) { ctx ->
+                            runs { ctx ->
                                 ctx.requirePermission(PluginPermission.PLOT_NPC)
                                 val player = ctx.requirePlayer()
                                 player.sendMessage(place(player, kind))
@@ -98,7 +96,7 @@ internal class StreetLiteralArgumentBuilder(
                     literal("remove") {
                         StreetNpcKind.entries.forEach { kind ->
                             literal(kind.label) {
-                                runs(commandExceptionHandler::onException) { ctx ->
+                                runs { ctx ->
                                     ctx.requirePermission(PluginPermission.PLOT_NPC)
                                     val player = ctx.requirePlayer()
                                     player.sendMessage(remove(player, kind))

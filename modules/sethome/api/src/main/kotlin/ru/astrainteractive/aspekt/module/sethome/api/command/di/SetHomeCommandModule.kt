@@ -3,7 +3,6 @@ package ru.astrainteractive.aspekt.module.sethome.api.command.di
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import ru.astrainteractive.aspekt.core.command.api.CommandExceptionHandler
 import ru.astrainteractive.aspekt.module.sethome.api.api.PlayerHomesRepository
 import ru.astrainteractive.aspekt.module.sethome.api.command.HomeCommandExecutor
 import ru.astrainteractive.aspekt.module.sethome.api.command.SetHomeCommandRegistrar
@@ -17,7 +16,6 @@ internal class SetHomeCommandModule(
     playerHomesRepository: PlayerHomesRepository,
     executor: HomeCommandExecutor,
     multiplatformCommand: MultiplatformCommand,
-    commandExceptionHandler: CommandExceptionHandler,
     unconfinedScope: CoroutineScope,
     commandRegistrarContext: CommandRegistrarContext
 ) {
@@ -26,8 +24,7 @@ internal class SetHomeCommandModule(
     private val nodes = SetHomeCommandRegistrar(
         playerHomesRepository = playerHomesRepository,
         executor = executor,
-        multiplatformCommand = multiplatformCommand,
-        commandExceptionHandler = commandExceptionHandler
+        multiplatformCommand = multiplatformCommand
     ).buildNodes()
 
     @Suppress("TrivialLambdaReference")

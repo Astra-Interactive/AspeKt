@@ -11,6 +11,7 @@ import ru.astrainteractive.astralibs.command.registrar.NeoForgeCommandRegistrarC
 import ru.astrainteractive.astralibs.coroutines.MinecraftDispatchers
 import ru.astrainteractive.astralibs.lifecycle.ForgeLifecycleServer
 import ru.astrainteractive.astralibs.lifecycle.Lifecycle
+import ru.astrainteractive.astralibs.lifecycle.asLifecycle
 import ru.astrainteractive.astralibs.server.bridge.MinecraftPlatformServer
 import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
 import ru.astrainteractive.klibs.mikro.core.logging.Logger
@@ -38,22 +39,11 @@ internal class RootModule(
     }
     private val featureModules = FeatureModules(coreModule = coreModule)
 
-    private val lifecycles: List<Lifecycle>
-        get() = listOf(
+    val lifecycle: Lifecycle by lazy {
+        listOf(
             coreModule.lifecycle,
             commandModule.lifecycle,
             featureModules.lifecycle
-        )
-
-    val lifecycle = Lifecycle.Lambda(
-        onEnable = {
-            lifecycles.forEach(Lifecycle::onEnable)
-        },
-        onReload = {
-            lifecycles.forEach(Lifecycle::onReload)
-        },
-        onDisable = {
-            lifecycles.reversed().forEach(Lifecycle::onDisable)
-        }
-    )
+        ).asLifecycle(logger = this)
+    }
 }

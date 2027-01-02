@@ -4,7 +4,6 @@ import com.mojang.brigadier.arguments.StringArgumentType
 import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import ru.astrainteractive.aspekt.core.command.api.CommandExceptionHandler
 import ru.astrainteractive.aspekt.core.plugin.model.PluginPermission
 import ru.astrainteractive.aspekt.core.plugin.model.PluginTranslation
 import ru.astrainteractive.aspekt.core.plugin.util.alreadyRunning
@@ -33,8 +32,7 @@ internal class StartLiteralArgumentBuilder(
     private val settingsKrate: CachedKrate<GatheringSettings?>,
     private val scope: CoroutineScope,
     private val startGatheringUseCase: StartGatheringUseCase,
-    private val multiplatformCommand: MultiplatformCommand,
-    private val commandExceptionHandler: CommandExceptionHandler
+    private val multiplatformCommand: MultiplatformCommand
 ) {
     private val translation by translationKrate
 
@@ -82,7 +80,7 @@ internal class StartLiteralArgumentBuilder(
                             .orEmpty()
                             .map { entry -> entry.key.value }
                     }
-                    runs(commandExceptionHandler::onException) { ctx ->
+                    runs { ctx ->
                         ctx.requirePermission(PluginPermission.GATHERING_MANAGE)
                         start(
                             sender = ctx.getSender(),
@@ -95,7 +93,7 @@ internal class StartLiteralArgumentBuilder(
                         StringArgumentType.word()
                     ) { durationArg ->
                         hints { DURATION_HINTS }
-                        runs(commandExceptionHandler::onException) { ctx ->
+                        runs { ctx ->
                             ctx.requirePermission(PluginPermission.GATHERING_MANAGE)
                             val raw = ctx.requireArgument(durationArg)
                             val duration = parseDuration(raw, Gathering.ALLOWED_DURATION).getOrElse { _ ->

@@ -39,7 +39,6 @@ class SetHomeModule(
         playerHomesRepository = playerHomesRepository,
         executor = homeCommandExecutor,
         multiplatformCommand = coreModule.multiplatformCommand,
-        commandExceptionHandler = coreModule.commandExceptionHandler,
         unconfinedScope = coreModule.unconfinedScope
     )
 

@@ -6,7 +6,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.bukkit.Bukkit
 import org.bukkit.entity.Player
-import ru.astrainteractive.aspekt.core.command.api.CommandExceptionHandler
 import ru.astrainteractive.aspekt.core.plugin.model.PluginTranslation
 import ru.astrainteractive.aspekt.core.plugin.util.disabledFor
 import ru.astrainteractive.aspekt.core.plugin.util.enabledFor
@@ -26,8 +25,7 @@ internal class SwearFilterLiteralArgumentBuilder(
     private val ioScope: CoroutineScope,
     private val swearRepository: SwearRepository,
     private val multiplatformCommand: MultiplatformCommand,
-    private val platformServer: PlatformServer,
-    private val commandExceptionHandler: CommandExceptionHandler
+    private val platformServer: PlatformServer
 ) {
     private val translation by translationKrate
 
@@ -59,7 +57,7 @@ internal class SwearFilterLiteralArgumentBuilder(
                     StringArgumentType.string()
                 ) { onOffArg ->
                     hints { listOf("on", "off") }
-                    runs(commandExceptionHandler::onException) { ctx ->
+                    runs { ctx ->
                         val value = ctx.requireArgument(onOffArg, OnOffArgumentConverter)
                         execute(
                             sender = ctx.getSender(),
@@ -72,7 +70,7 @@ internal class SwearFilterLiteralArgumentBuilder(
                         StringArgumentType.string()
                     ) { playerArg ->
                         hints { Bukkit.getOnlinePlayers().map(Player::getName) }
-                        runs(commandExceptionHandler::onException) { ctx ->
+                        runs { ctx ->
                             val targetPlayer = ctx.requireArgument(
                                 bArgument = playerArg,
                                 converter = OnlineKPlayerArgumentConverter(platformServer)

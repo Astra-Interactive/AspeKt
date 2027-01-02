@@ -6,13 +6,12 @@ import kotlinx.coroutines.CoroutineScope
 import org.bukkit.OfflinePlayer
 import ru.astrainteractive.aspekt.module.economy.api.EconomyRepository
 import ru.astrainteractive.aspekt.module.economy.integration.papi.api.Placeholder
-import ru.astrainteractive.aspekt.module.economy.integration.papi.api.PlaceholderRegistration
 import ru.astrainteractive.astralibs.expansion.KPlaceholderExpansion
 
 internal class EconomyPlaceholderExtension(
     repository: EconomyRepository,
     scope: CoroutineScope
-) : PlaceholderRegistration, KPlaceholderExpansion(
+) : KPlaceholderExpansion(
     "aspekt",
     "RomanMakeev",
     "1.0.0"

@@ -44,8 +44,7 @@ class RtpModule(
     private val nodes = RtpCommandRegistrar(
         executor = executor,
         safeLocationProvider = safeLocationProvider,
-        multiplatformCommand = multiplatformCommand,
-        commandExceptionHandler = coreModule.commandExceptionHandler
+        multiplatformCommand = multiplatformCommand
     ).buildNodes()
 
     @Suppress("TrivialLambdaReference")

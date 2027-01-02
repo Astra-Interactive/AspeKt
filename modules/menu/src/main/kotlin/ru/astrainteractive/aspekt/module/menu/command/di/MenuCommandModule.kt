@@ -26,13 +26,9 @@ internal class MenuCommandModule(
             translationKrate = coreModule.translationKrate,
             menuRouter = menuRouter,
             menuModelsKrate = menuModelsKrate,
-            multiplatformCommand = coreModule.multiplatformCommand,
-            commandExceptionHandler = coreModule.commandExceptionHandler
+            multiplatformCommand = coreModule.multiplatformCommand
         ).build(),
-        InvCloseLiteralArgumentBuilder(
-            multiplatformCommand = coreModule.multiplatformCommand,
-            commandExceptionHandler = coreModule.commandExceptionHandler
-        ).build()
+        InvCloseLiteralArgumentBuilder(multiplatformCommand = coreModule.multiplatformCommand).build()
     )
 
     @Suppress("TrivialLambdaReference")

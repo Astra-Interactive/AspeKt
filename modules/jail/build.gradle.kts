@@ -28,6 +28,7 @@ dependencies {
     implementation(projects.modules.core.bukkit)
 
     testImplementation(libs.kotlin.coroutines.test)
+    testImplementation(libs.minecraft.astralibs.test.fixtures)
     testImplementation(libs.minecraft.kyori.api)
     testImplementation(libs.tests.kotlin.test)
 }

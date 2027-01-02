@@ -6,39 +6,42 @@ import com.mojang.brigadier.Command
 import com.mojang.brigadier.CommandDispatcher
 import com.mojang.brigadier.arguments.StringArgumentType
 import com.mojang.brigadier.builder.LiteralArgumentBuilder
-import ru.astrainteractive.aspekt.core.command.fake.FakeMultiplatformCommands
-import ru.astrainteractive.aspekt.core.command.fake.RecordingConsoleKCommandSender
 import ru.astrainteractive.aspekt.core.plugin.model.PluginPermission
 import ru.astrainteractive.aspekt.core.plugin.model.PluginTranslation
 import ru.astrainteractive.astralibs.command.api.argumenttype.IntArgumentConverter
 import ru.astrainteractive.astralibs.command.api.brigadier.command.MultiplatformCommand
 import ru.astrainteractive.astralibs.command.api.exception.BadArgumentException
 import ru.astrainteractive.astralibs.command.api.exception.CommandException
+import ru.astrainteractive.astralibs.command.api.exception.DefaultCommandExceptionHandler
 import ru.astrainteractive.astralibs.command.api.exception.LocalizableComponentCommandException
 import ru.astrainteractive.astralibs.command.api.exception.NoPlayerException
 import ru.astrainteractive.astralibs.command.api.exception.NoPotionEffectTypeException
 import ru.astrainteractive.astralibs.localization.component.LocalizableComponent
 import ru.astrainteractive.astralibs.localization.text.LocalizedText
+import ru.astrainteractive.astralibs.testing.command.FakeMultiplatformCommands
+import ru.astrainteractive.astralibs.testing.command.RecordingConsoleKCommandSender
 import ru.astrainteractive.klibs.kstorage.api.asCachedMutableKrate
 import ru.astrainteractive.klibs.kstorage.api.impl.DefaultMutableKrate
+import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class TranslationCommandExceptionHandlerTest {
     private val sender = RecordingConsoleKCommandSender()
-    private val multiplatformCommand = MultiplatformCommand(FakeMultiplatformCommands(sender))
+    private val rawMultiplatformCommand = MultiplatformCommand(FakeMultiplatformCommands { sender })
     private val translationKrate = DefaultMutableKrate(
         factory = ::PluginTranslation,
         loader = { null }
     ).asCachedMutableKrate()
-    private val handler = TranslationCommandExceptionHandler(
-        multiplatformCommand = multiplatformCommand,
-        translationKrate = translationKrate
+    private val handler = DefaultCommandExceptionHandler(
+        multiplatformCommand = rawMultiplatformCommand,
+        messagesProvider = { translationKrate.cachedValue.commandError }
     )
+    private val multiplatformCommand = rawMultiplatformCommand.withFailureHandler(handler::onFailure)
     private val commandError = PluginTranslation().commandError
 
     private fun assertSenderReadOnly(message: LocalizableComponent) {
-        assertEquals(listOf(message), sender.messages)
+        assertEquals(listOf(message.toComponent(Locale.ROOT)), sender.sentComponents)
     }
 
     private fun execute(command: LiteralArgumentBuilder<Any>, input: String): Int {
@@ -48,7 +51,7 @@ class TranslationCommandExceptionHandlerTest {
     }
 
     private fun executeFailing(t: Throwable) {
-        val command = with(multiplatformCommand) { command("fail") { runs(handler::onException) { _ -> throw t } } }
+        val command = with(multiplatformCommand) { command("fail") { runs { _ -> throw t } } }
         execute(command, "fail")
     }
 
@@ -56,7 +59,7 @@ class TranslationCommandExceptionHandlerTest {
     fun GIVEN_sender_without_permission_WHEN_command_requires_it_THEN_sender_reads_no_permission() {
         val command = with(multiplatformCommand) {
             command("reload") {
-                runs(handler::onException) { ctx -> ctx.requirePermission(PluginPermission.RELOAD) }
+                runs { ctx -> ctx.requirePermission(PluginPermission.RELOAD) }
             }
         }
 
@@ -68,11 +71,7 @@ class TranslationCommandExceptionHandlerTest {
     @Test
     fun GIVEN_console_WHEN_command_requires_player_THEN_console_reads_only_player_command() {
         @Suppress("TrivialLambdaReference")
-        val command = with(multiplatformCommand) {
-            command("sit") {
-                runs(handler::onException) { ctx -> ctx.requirePlayer() }
-            }
-        }
+        val command = with(multiplatformCommand) { command("sit") { runs { ctx -> ctx.requirePlayer() } } }
 
         execute(command, "sit")
 
@@ -94,7 +93,7 @@ class TranslationCommandExceptionHandlerTest {
                     "amount",
                     StringArgumentType.string()
                 ) { amountArg ->
-                    runs(handler::onException) { ctx -> ctx.requireArgument(amountArg, IntArgumentConverter) }
+                    runs { ctx -> ctx.requireArgument(amountArg, IntArgumentConverter) }
                 }
             }
         }
@@ -143,7 +142,7 @@ class TranslationCommandExceptionHandlerTest {
         )
         val command = with(multiplatformCommand) {
             command("pay") {
-                runs(handler::onException) { ctx -> ctx.requireArgument(missingArgument) }
+                runs { ctx -> ctx.requireArgument(missingArgument) }
             }
         }
 
@@ -173,16 +172,13 @@ class TranslationCommandExceptionHandlerTest {
 
     @Test
     fun GIVEN_sender_that_can_not_be_resolved_WHEN_command_fails_THEN_command_still_completes() {
-        val unresolvableCommand = MultiplatformCommand(FakeMultiplatformCommands(sender = null))
-        val unresolvableHandler = TranslationCommandExceptionHandler(
-            multiplatformCommand = unresolvableCommand,
-            translationKrate = translationKrate
+        val unresolvableRawCommand = MultiplatformCommand(FakeMultiplatformCommands())
+        val unresolvableHandler = DefaultCommandExceptionHandler(
+            multiplatformCommand = unresolvableRawCommand,
+            messagesProvider = { translationKrate.cachedValue.commandError }
         )
-        val command = with(unresolvableCommand) {
-            command("reload") {
-                runs(unresolvableHandler::onException) { _ -> throw NoPlayerException("Notch") }
-            }
-        }
+        val unresolvableCommand = unresolvableRawCommand.withFailureHandler(unresolvableHandler::onFailure)
+        val command = with(unresolvableCommand) { command("reload") { runs { _ -> throw NoPlayerException("Notch") } } }
 
         val result = execute(command, "reload")
 

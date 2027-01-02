@@ -2,8 +2,6 @@
 
 package ru.astrainteractive.aspekt.module.gathering.util
 
-import com.charleskorn.kaml.PolymorphismStyle
-import com.charleskorn.kaml.Yaml
 import kotlinx.serialization.serializer
 import ru.astrainteractive.aspekt.core.util.readOrCreate
 import ru.astrainteractive.aspekt.module.gathering.fake.FakeClock
@@ -33,13 +31,7 @@ class GatheringSettingsExtTest {
     private val folder = Files.createTempDirectory("gathering_settings_test").toFile()
     private val file = File(folder, "gathering.yml")
     private val clock = FakeClock(Instant.parse("2026-12-24T12:00:00Z"))
-    private val yamlFormat = YamlStringFormat(
-        configuration = Yaml.default.configuration.copy(
-            encodeDefaults = true,
-            strictMode = false,
-            polymorphismStyle = PolymorphismStyle.Property
-        )
-    )
+    private val yamlFormat = YamlStringFormat.withPropertyPolymorphism()
     private val logHandler = FakeLogHandler()
     private val logger = Logger.getLogger("AspeKt-GatheringSettingsExtTest")
 

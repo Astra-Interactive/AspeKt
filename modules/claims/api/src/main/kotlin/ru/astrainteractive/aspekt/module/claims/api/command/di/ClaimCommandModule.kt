@@ -37,8 +37,7 @@ class ClaimCommandModule(
         claimsRepository = claimModule.claimsRepository,
         platformServer = coreModule.platformServer,
         multiplatformCommand = coreModule.multiplatformCommand,
-        chunkProvider = chunkProvider,
-        commandExceptionHandler = coreModule.commandExceptionHandler
+        chunkProvider = chunkProvider
     ).buildNodes()
 
     @Suppress("TrivialLambdaReference")

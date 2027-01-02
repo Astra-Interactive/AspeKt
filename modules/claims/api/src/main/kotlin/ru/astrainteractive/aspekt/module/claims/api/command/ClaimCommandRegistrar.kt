@@ -3,7 +3,6 @@ package ru.astrainteractive.aspekt.module.claims.api.command
 import com.mojang.brigadier.arguments.BoolArgumentType
 import com.mojang.brigadier.arguments.StringArgumentType
 import com.mojang.brigadier.builder.LiteralArgumentBuilder
-import ru.astrainteractive.aspekt.core.command.api.CommandExceptionHandler
 import ru.astrainteractive.aspekt.core.plugin.model.PluginPermission
 import ru.astrainteractive.aspekt.module.claims.api.api.ChunkProvider
 import ru.astrainteractive.aspekt.module.claims.api.api.ClaimsRepository
@@ -23,8 +22,7 @@ internal class ClaimCommandRegistrar(
     private val claimsRepository: ClaimsRepository,
     private val platformServer: PlatformServer,
     private val multiplatformCommand: MultiplatformCommand,
-    private val chunkProvider: ChunkProvider,
-    private val commandExceptionHandler: CommandExceptionHandler
+    private val chunkProvider: ChunkProvider
 ) {
 
     @Suppress("LongMethod")
@@ -42,7 +40,7 @@ internal class ClaimCommandRegistrar(
                             BoolArgumentType.bool()
                         ) { boolArg ->
                             hints { listOf("true", "false") }
-                            runs(commandExceptionHandler::onException) { ctx ->
+                            runs { ctx ->
                                 ctx.requirePermission(PluginPermission.ADMIN_CLAIM)
                                 val flag = ctx.requireArgument(chunkFlagArg, ChunkFlagArgumentConverter)
                                 val value = ctx.requireArgument(boolArg)
@@ -65,7 +63,7 @@ internal class ClaimCommandRegistrar(
                         StringArgumentType.string()
                     ) { playerArg ->
                         hints { platformServer.getOnlinePlayers().map(OnlineKPlayer::name) }
-                        runs(commandExceptionHandler::onException) { ctx ->
+                        runs { ctx ->
                             ctx.requirePermission(PluginPermission.ADMIN_CLAIM)
                             val ownerPlayer = ctx.requirePlayer()
                             val memberPlayerName = ctx.requireArgument(playerArg)
@@ -96,7 +94,7 @@ internal class ClaimCommandRegistrar(
                                 ?.map(ClaimPlayer::username)
                                 .orEmpty()
                         }
-                        runs(commandExceptionHandler::onException) { ctx ->
+                        runs { ctx ->
                             ctx.requirePermission(PluginPermission.ADMIN_CLAIM)
                             val ownerPlayer = ctx.requirePlayer()
                             val memberPlayerName = ctx.requireArgument(playerArg)
@@ -114,7 +112,7 @@ internal class ClaimCommandRegistrar(
                     }
                 }
                 literal(ClaimCommandArgument.MAP.value) {
-                    runs(commandExceptionHandler::onException) { ctx ->
+                    runs { ctx ->
                         ctx.requirePermission(PluginPermission.ADMIN_CLAIM)
                         val player = ctx.requirePlayer()
                         claimCommandExecutor.execute(
@@ -126,7 +124,7 @@ internal class ClaimCommandRegistrar(
                     }
                 }
                 literal(ClaimCommandArgument.CLAIM.value) {
-                    runs(commandExceptionHandler::onException) { ctx ->
+                    runs { ctx ->
                         ctx.requirePermission(PluginPermission.ADMIN_CLAIM)
                         val player = ctx.requirePlayer()
                         claimCommandExecutor.execute(
@@ -138,7 +136,7 @@ internal class ClaimCommandRegistrar(
                     }
                 }
                 literal(ClaimCommandArgument.UNCLAIM.value) {
-                    runs(commandExceptionHandler::onException) { ctx ->
+                    runs { ctx ->
                         ctx.requirePermission(PluginPermission.ADMIN_CLAIM)
                         val player = ctx.requirePlayer()
                         claimCommandExecutor.execute(

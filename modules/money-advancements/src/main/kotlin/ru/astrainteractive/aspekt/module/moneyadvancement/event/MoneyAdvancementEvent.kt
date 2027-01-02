@@ -4,13 +4,13 @@ import io.papermc.paper.advancement.AdvancementDisplay
 import kotlinx.coroutines.launch
 import org.bukkit.event.EventHandler
 import org.bukkit.event.player.PlayerAdvancementDoneEvent
-import ru.astrainteractive.aspekt.core.economy.api.CurrencyEconomyProviderFactory
 import ru.astrainteractive.aspekt.core.plugin.model.PluginTranslation
 import ru.astrainteractive.aspekt.core.plugin.util.challengeCompleted
 import ru.astrainteractive.aspekt.core.plugin.util.goalCompleted
 import ru.astrainteractive.aspekt.core.plugin.util.taskCompleted
 import ru.astrainteractive.aspekt.module.moneyadvancement.model.MoneyAdvancementsConfiguration
 import ru.astrainteractive.astralibs.coroutines.withTimings
+import ru.astrainteractive.astralibs.economy.EconomyFacadeResolver
 import ru.astrainteractive.astralibs.event.EventListener
 import ru.astrainteractive.astralibs.server.util.asKAudience
 import ru.astrainteractive.klibs.kstorage.api.CachedKrate
@@ -22,7 +22,7 @@ import ru.astrainteractive.klibs.mikro.core.logging.Logger
 
 internal class MoneyAdvancementEvent(
     mAdvConfigKrate: CachedKrate<MoneyAdvancementsConfiguration>,
-    private val currencyEconomyProviderFactory: CurrencyEconomyProviderFactory,
+    private val economyFacadeResolver: EconomyFacadeResolver,
     translationKrate: CachedKrate<PluginTranslation>,
     dispatchers: KotlinDispatchers
 ) : EventListener,
@@ -34,8 +34,8 @@ internal class MoneyAdvancementEvent(
     @EventHandler
     fun onAdvancement(e: PlayerAdvancementDoneEvent) {
         val economy = when (val currencyId = mAdvConfig.currencyId) {
-            null -> currencyEconomyProviderFactory.findDefault()
-            else -> currencyEconomyProviderFactory.findByCurrencyId(currencyId.value)
+            null -> economyFacadeResolver.findDefault()
+            else -> economyFacadeResolver.findByCurrencyId(currencyId)
         } ?: run {
             error { "#onAdvancement economy not found" }
             return

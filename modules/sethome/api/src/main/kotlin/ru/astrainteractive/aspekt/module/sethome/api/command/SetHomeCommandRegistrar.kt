@@ -3,7 +3,6 @@ package ru.astrainteractive.aspekt.module.sethome.api.command
 import com.mojang.brigadier.arguments.StringArgumentType
 import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import com.mojang.brigadier.context.CommandContext
-import ru.astrainteractive.aspekt.core.command.api.CommandExceptionHandler
 import ru.astrainteractive.aspekt.core.plugin.model.PluginPermission
 import ru.astrainteractive.aspekt.module.sethome.api.api.PlayerHomesRepository
 import ru.astrainteractive.aspekt.module.sethome.api.model.PlayerHome
@@ -16,8 +15,7 @@ import ru.astrainteractive.klibs.mikro.core.util.tryCast
 internal class SetHomeCommandRegistrar(
     private val playerHomesRepository: PlayerHomesRepository,
     private val executor: HomeCommandExecutor,
-    private val multiplatformCommand: MultiplatformCommand,
-    private val commandExceptionHandler: CommandExceptionHandler
+    private val multiplatformCommand: MultiplatformCommand
 ) {
     private fun homeNameHints(ctx: CommandContext<Any>, permission: Permission): List<String> {
         val player = with(multiplatformCommand) { ctx.getSender() }
@@ -56,7 +54,7 @@ internal class SetHomeCommandRegistrar(
                     StringArgumentType.string()
                 ) { homeNameArg ->
                     hints { ctx -> homeNameHints(ctx, PluginPermission.HOME) }
-                    runs(commandExceptionHandler::onException) { ctx ->
+                    runs { ctx ->
                         ctx.requirePermission(PluginPermission.HOME)
                         val input = HomeCommand.TpHome(
                             playerData = ctx.requirePlayer(),
@@ -76,7 +74,7 @@ internal class SetHomeCommandRegistrar(
                     "home_name",
                     StringArgumentType.string()
                 ) { homeNameArg ->
-                    runs(commandExceptionHandler::onException) { ctx ->
+                    runs { ctx ->
                         executeSetHome(
                             ctx = ctx,
                             homeNameArg = homeNameArg,
@@ -84,7 +82,7 @@ internal class SetHomeCommandRegistrar(
                         )
                     }
                     literal("force") {
-                        runs(commandExceptionHandler::onException) { ctx ->
+                        runs { ctx ->
                             executeSetHome(
                                 ctx = ctx,
                                 homeNameArg = homeNameArg,
@@ -100,7 +98,7 @@ internal class SetHomeCommandRegistrar(
                     StringArgumentType.string()
                 ) { homeNameArg ->
                     hints { ctx -> homeNameHints(ctx, PluginPermission.DEL_HOME) }
-                    runs(commandExceptionHandler::onException) { ctx ->
+                    runs { ctx ->
                         ctx.requirePermission(PluginPermission.DEL_HOME)
                         val input = HomeCommand.DelHome(
                             playerData = ctx.requirePlayer(),

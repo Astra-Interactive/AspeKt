@@ -55,6 +55,7 @@ class GatheringModule(
     private val notifier: GatheringNotifier = BukkitGatheringNotifier(
         translationKrate = coreModule.translationKrate,
         settingsKrate = settingsKrate,
+        platformServer = coreModule.platformServer,
         dispatchers = coreModule.dispatchers
     )
     private val barDisplay: GatheringBarDisplay = BukkitGatheringBarDisplay(coreModule.dispatchers)

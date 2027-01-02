@@ -38,7 +38,7 @@ class MoneyDropModule(
     private val moneyDropEvent: MoneyDropEvent = MoneyDropEvent(
         translationKrate = coreModule.translationKrate,
         moneyDropper = moneyDropper,
-        currencyEconomyProviderFactory = bukkitCoreModule.currencyEconomyProviderFactory,
+        economyFacadeResolver = bukkitCoreModule.economyFacadeResolver,
         ioScope = coreModule.ioScope
     )
 
